@@ -4,7 +4,7 @@ mascot: Griffins
 city: Geismar
 region: baton-rouge
 lat: 30.25978951215236
-lng: -9099050574609420
+lng: -90.9905057460942
 classification: 5A
 color: "#592D80"
 logo: https://static.hudl.com/users/temp/19218098_88c8a75c8c554770b019a487bd894fd6.png
@@ -12,12 +12,14 @@ record: 8-4
 coach: Guy Mistretta
 stadium: Griffin Stadium
 founded: "2003"
-enrollment: "1700"
+enrollment: 1,703
 stats:
-  - label: Playoff Berths
-    value: "24"
+  - label: "State Titles "
+    value: "0"
   - label: District Titles
     value: "6"
+  - label: Playoff Berths
+    value: "24"
 funFacts:
   - "Notable Alumni: Landon Collins (University of Alabama - New York Giants/
     Washington Redskins - Gatorade Player of the Year)"
@@ -35,5 +37,11 @@ photos:
     image: /uploads/dsc05038.jpg
     photographer: Camden Lewis
     alt: Dutchtown vs. Prairieville Jamboree 2026.
-website: https://dutchtownhigh.ascensionschools.org/
+blurb: >-
+  The Dutchtown High School football program—known as the Griffins—competes in
+  LHSAA Division I Non-Select (Class 5A, District 5) out of Geismar, Louisiana.
+
+
+  Fielding freshman, junior varsity, and varsity teams at Griffin Field, Dutchtown has established itself as one of Ascension Parish’s most consistent Class 5A contenders. Under head coach Guy Mistretta, who took over in 2017, the program emphasizes physical line play, disciplined execution, player development, and strong second-half adjustments.
+website: https://dutchtownhigh.ascensionschools.org
 ---
