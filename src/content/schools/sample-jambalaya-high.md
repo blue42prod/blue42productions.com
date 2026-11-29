@@ -18,7 +18,7 @@ stats:
     value: "0"
   - label: District titles
     value: "0"
-  - label: Playoff trips
+  - label: Playoff Berths
     value: "2"
 funFacts:
   - "Notable Alumni: Braylon Williams (Texas A&M Texarkana)"
