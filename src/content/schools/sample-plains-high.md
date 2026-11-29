@@ -8,20 +8,22 @@ lng: -91.1565
 classification: 5A
 color: "#75BDEB"
 logo: /uploads/img_2493.jpeg
-record: 7-3
-coach: Coach Brew
-stadium: Bronco Land
+record: 9-3
+coach: David Brewerton
+stadium: Bronco Corral
 founded: "1912"
-enrollment: ""
+enrollment: 1,726
 stats:
-  - label: State titles
-    value: "2"
-  - label: District titles
-    value: "11"
-  - label: Playoff trips
-    value: "24"
+  - label: State Titles
+    value: "4"
+  - label: District Titles
+    value: "7"
+  - label: Playoff Births
+    value: "34"
 funFacts:
-  - ZHS vs. CHS long time rivalary
+  - "Notable Alumni: Trey'Dez Green (LSU)"
+  - Boston Scott (Louisiana Tech - Philadelphia Eagles)
+  - Chris Hilton Jr. (LSU - Washington Commanders)
 photos:
   - permission: true
     image: /uploads/dsc09060.jpeg
@@ -31,5 +33,12 @@ photos:
     image: /uploads/43da3d60-b122-4f6d-86c8-0baa936351ee.jpeg
     alt: Z player TD
     photographer: Ben Tannehill
-blurb: ""
+blurb: >-
+  Zachary High School’s football program is one of Louisiana’s premier Class 5A
+  powerhouses, boasting 34 state playoff appearances and four state
+  championships (2015, 2017, 2018, and 2021) under head coach David Brewerton.
+
+
+  Known for championship-caliber play and developing top Division I and NFL talent, the Broncos compete in District 4-5A out of the Bronco Corral in Zachary, Louisiana.
+website: https://zacharyhigh.org
 ---
