@@ -1,27 +1,34 @@
 ---
-title: Sample Capitol City High
-mascot: Bulldogs
+title: Central High School
+mascot: Wildcats
 city: Baton Rouge
 region: baton-rouge
-lat: 30.4515
-lng: -91.1871
+lat: 30.554759
+lng: -91.032396
 classification: 5A
-color: "#0C1330"
-founded: "1950"
-enrollment: "1,200"
-coach: Sample Coach
-stadium: Sample Memorial Stadium
-record: 8-2
+color: "#551825"
+record: 9-4
+coach: David Simoneaux
+stadium: Wildcat Stadium
+founded: "1947"
+enrollment: 1,529
 stats:
-  - label: State titles
+  - label: State Titles
     value: "2"
-  - label: District titles
-    value: "11"
-  - label: Playoff trips
-    value: "24"
+  - label: District Titles
+    value: "7"
+  - label: Playoff Births
+    value: "33"
 funFacts:
-  - Sample fun fact. Replace with something only locals know about this school.
-  - Sample fun fact. Replace with a pregame tradition, a famous alum, or a rivalry story.
+  - "Notable Alumni: Todd McClure (LSU - Atlanta Falcons)"
+  - Donnie Lewis Jr. (Tulane - Cleveland Browns)
+  - Shawn Burks (LSU - Washington Redskins)
 photos: []
-blurb: Sample school. Replace the name, pin location, stats, and photos in the admin page.
+blurb: >-
+  Established in 1947, the Central High School Wildcats football program is a
+  tradition-rich Class 5A / Division I powerhouse in Central, Louisiana.
+
+
+  Led by Head Coach David Simoneaux, the Wildcats boast two LHSAA state championships (1966, 2024), over 30 playoff appearances, and a proud legacy of developing high-character student-athletes—including Division I standouts and NFL alumni—under the Friday night lights at Wildcat Stadium.
+website: https://centralhigh.centralcss.org
 ---
