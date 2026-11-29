@@ -1,0 +1,35 @@
+---
+title: Live Oak High School
+mascot: Eagles
+city: Watson
+region: baton-rouge
+lat: 30.578272
+lng: -90.949427
+classification: 5A
+color: "#0033A0"
+record: 2-8
+coach: Randell Legette
+stadium: Live Oak Stadium
+founded: "1895"
+enrollment: 1,392
+stats:
+  - label: State Titles
+    value: "0"
+  - label: District Titles
+    value: "0"
+  - label: Playoff Births
+    value: "12"
+funFacts:
+  - "Notable Alumni: Cayden Jones (LSU)"
+  - Jalen Lee (Florida/LSU/UNLV)
+  - C.J. Davis Jr. (South Alabama/Grambling State)
+photos: []
+blurb: >-
+  Live Oak Eagles Football represents Live Oak High School in Watson, Louisiana
+  (Denham Springs), competing at the LHSAA Class 5A level within the highly
+  competitive District 4-5A.
+
+
+  Led by head coach Randell Legette, the Eagles play their home games on campus at the 3,540-seat Live Oak Stadium. Rooted in a proud, tight-knit Livingston Parish community dating back to 1895, the program has earned 12 state playoff appearances—highlighted by a historic Class 5A quarterfinal run in 2017—while consistently developing Division I and collegiate student-athletes.
+website: https://www.liveoakhigh.org
+---
