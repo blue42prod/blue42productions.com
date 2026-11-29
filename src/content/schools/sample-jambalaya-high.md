@@ -20,7 +20,9 @@ stats:
     value: "0"
   - label: Playoff trips
     value: "2"
-funFacts: []
+funFacts:
+  - "Notable Alumni: Braylon Williams (Texas A&M Texarkana)"
+  - Eric Williams (Saint Mary-of-the-Woods)
 photos: []
 blurb: "After Prairieville's first season in 2024, Coach Schmitt has turned the
   'Canes into a contender within Division 1 Non-Select. In 2026 as a #19 seed,
