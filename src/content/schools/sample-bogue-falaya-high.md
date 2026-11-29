@@ -1,29 +1,37 @@
 ---
-title: Extra
-mascot: Broncos
-city: ""
-region: northshore
-lat: 30.4755
-lng: -90.1009
+title: St. Amant
+mascot: Gators
+city: St. Amant
+region: baton-rouge
+lat: 30.222324
+lng: -90.860141
 classification: 5A
-color: "#9E1B32"
-record: 8-2
-coach: Sample Coach
-stadium: Sample Memorial Stadium
-founded: "1950"
-enrollment: 1,200
+color: "#FFCE06"
+logo: /uploads/image.jpeg
+record: 6-6
+coach: David Oliver
+stadium: St. Amant High School Football Field "The Pit"
+founded: "1978"
+enrollment: 1,847
 stats:
-  - label: State titles
-    value: "2"
-  - label: District titles
-    value: "11"
-  - label: Playoff trips
-    value: "24"
+  - label: State Titles
+    value: "0"
+  - label: District Titles
+    value: "6"
+  - label: Playoff Births
+    value: "33"
 funFacts:
-  - Sample fun fact. Replace with something only locals know about this school.
-  - Sample fun fact. Replace with a pregame tradition, a famous alum, or a
-    rivalry story.
+  - "Notable Alumni: Dylan Carpenter (LSU)"
+  - Briggs Bourgeois (Southern Mississippi
+  - LSU)
+  - Justin Manton (Louisiana-Monroe - Baltimore Ravens)
 photos: []
-blurb: Sample school. Replace the name, pin location, stats, and photos in the
-  admin page.
+blurb: >-
+  Competing at the highest level of Louisiana high school athletics in LHSAA
+  Class 5A (District 5-5A), the St. Amant High School Gators bring decades of
+  gridiron tradition and Ascension Parish pride to Friday nights at "The Pit."
+
+
+  Led by Head Coach David Oliver, the program has earned 33 state playoff appearances, multiple district championships, and deep postseason runs—including a 1956 State Runner-Up finish and a 2016 Class 5A Semifinal appearance. St. Amant football is dedicated to excellence on the field while developing disciplined, college-ready student-athletes.
+website: https://stamanthigh.ascensionschools.org
 ---
