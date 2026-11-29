@@ -17,7 +17,7 @@ stats:
     value: "5"
   - label: District Titles
     value: "31"
-  - label: Playoff Births
+  - label: Playoff Berths
     value: "40"
 funFacts:
   - "Notable Alumni: Warrick Dunn (Florida State - Tampa Bay Buccaneers/Atlanta
