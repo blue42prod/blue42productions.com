@@ -17,7 +17,7 @@ stats:
     value: "2"
   - label: District Titles
     value: "7"
-  - label: Playoff Births
+  - label: Playoff Berths
     value: "33"
 funFacts:
   - "Notable Alumni: Todd McClure (LSU - Atlanta Falcons)"
