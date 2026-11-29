@@ -18,7 +18,7 @@ stats:
     value: "0"
   - label: District Titles
     value: "6"
-  - label: Playoff Births
+  - label: Playoff Berths
     value: "33"
 funFacts:
   - "Notable Alumni: Dylan Carpenter (LSU)"
