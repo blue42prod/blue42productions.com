@@ -1,0 +1,34 @@
+---
+title: East Ascension High School
+mascot: Spartans
+city: Gonzales
+region: baton-rouge
+lat: 30.235801
+lng: -90.92164
+classification: 5A
+logo: /uploads/img_3657.jpeg
+record: 11-2
+coach: Brock Matherne
+stadium: Spartan Stadium
+founded: "1966"
+enrollment: 1,741
+stats:
+  - label: State Titles
+    value: "0"
+  - label: District Titles
+    value: "11"
+  - label: Playoff Births
+    value: "32"
+funFacts: []
+photos: []
+blurb: >-
+  Founded in 1966 in Gonzales, Louisiana, the East Ascension Spartans football
+  program is a proud Class 5A tradition on the east bank of Ascension Parish.
+  Competing in the powerhouse District 5-5A, the Spartans have earned over 30
+  LHSAA playoff appearances and more than a decade's worth of district
+  championships, including back-to-back titles in 2025 and 2026.
+
+
+  Backed by passionate community support under the Friday night lights at Spartan Stadium, EA Football is dedicated to building championship-caliber student-athletes defined by discipline, grit, and Spartan pride.
+website: https://eastascensionhigh.ascensionschools.org
+---
