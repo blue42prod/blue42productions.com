@@ -6,6 +6,7 @@ region: baton-rouge
 lat: 30.235801
 lng: -90.92164
 classification: 5A
+color: "#263A80"
 logo: /uploads/img_3657.jpeg
 record: 11-2
 coach: Brock Matherne
