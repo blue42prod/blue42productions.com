@@ -1,5 +1,5 @@
 ---
-title: Trent Hebert
+title: Trenton Hebert
 regions:
   - acadiana
 specialties:
