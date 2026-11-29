@@ -23,7 +23,11 @@ stats:
 funFacts:
   - "Notable Alumni: Braylon Williams (Texas A&M Texarkana)"
   - Eric Williams (Saint Mary-of-the-Woods)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/img_9452.jpeg
+    alt: Prairieville vs. St Amant 2026.
+    photographer: Camden Lewis
 blurb: "After Prairieville's first season in 2024, Coach Schmitt has turned the
   'Canes into a contender within Division 1 Non-Select. In 2026 as a #19 seed,
   Prairieville defeated St. Amant and Northshore to establish its longest
