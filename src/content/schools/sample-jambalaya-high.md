@@ -1,27 +1,30 @@
 ---
-title: Sample Jambalaya High
-mascot: Eagles
-city: Gonzales
+title: Prairieville High School
+mascot: Hurricanes
+city: Prairieville
 region: baton-rouge
-lat: 30.2385
-lng: -90.9201
+lat: 30.316094
+lng: -90.936807
 classification: 5A
-color: "#0A7A3B"
-founded: "1950"
-enrollment: "1,200"
-coach: Sample Coach
-stadium: Sample Memorial Stadium
-record: 8-2
+color: "#00F003"
+logo: /uploads/0ac483ac-6ce6-4f1b-8ff8-b39fedfb2412.png
+record: 8-5
+coach: Michael Schmitt
+stadium: Hurricane Stadium
+founded: "2024"
+enrollment: 1,377
 stats:
   - label: State titles
-    value: "2"
+    value: "0"
   - label: District titles
-    value: "11"
+    value: "0"
   - label: Playoff trips
-    value: "24"
-funFacts:
-  - Sample fun fact. Replace with something only locals know about this school.
-  - Sample fun fact. Replace with a pregame tradition, a famous alum, or a rivalry story.
+    value: "2"
+funFacts: []
 photos: []
-blurb: Sample school. Replace the name, pin location, stats, and photos in the admin page.
+blurb: After his first season in 2024, Coach Schmitt has turned Prairieville
+  into a contender within Division 1 Non-Select. In 2026, they made their
+  longest playoff run, reaching the quarterfinals, where they came up short
+  against Destrehan, 42-27.
+website: https://prairievillehigh.ascensionschools.org
 ---
