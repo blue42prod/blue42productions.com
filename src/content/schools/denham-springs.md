@@ -17,7 +17,7 @@ stats:
     value: "0"
   - label: District Titles
     value: "7"
-  - label: Playoff Births
+  - label: Playoff Berths
     value: "31"
 funFacts:
   - "Notable Alumni: Joey Chustz (Louisiana Tech - Jacksonville Jaguars)"
