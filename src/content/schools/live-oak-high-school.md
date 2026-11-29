@@ -17,7 +17,7 @@ stats:
     value: "0"
   - label: District Titles
     value: "0"
-  - label: Playoff Births
+  - label: Playoff Berths
     value: "12"
 funFacts:
   - "Notable Alumni: Cayden Jones (LSU)"
