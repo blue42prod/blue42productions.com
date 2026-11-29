@@ -17,7 +17,7 @@ stats:
     value: "0"
   - label: District Titles
     value: "2"
-  - label: Playoff Births
+  - label: Playoff Berths
     value: "15"
 funFacts:
   - "Notable Alumni: Brian Thomas Jr. (LSU - Jacksonville Jaguars)"
