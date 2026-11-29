@@ -19,7 +19,10 @@ stats:
     value: "11"
   - label: Playoff Births
     value: "32"
-funFacts: []
+funFacts:
+  - "Notable Alumni: Glenn Dorsey (LSU - Kansas City Chiefs)"
+  - Shawn Nelson (Southern Mississippi - New York Giants)
+  - Brysten Martinez (LSU)
 photos: []
 blurb: >-
   Founded in 1966 in Gonzales, Louisiana, the East Ascension Spartans football
