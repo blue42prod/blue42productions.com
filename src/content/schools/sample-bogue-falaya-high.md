@@ -1,5 +1,5 @@
 ---
-title: St. Amant
+title: St. Amant High School
 mascot: Gators
 city: St. Amant
 region: baton-rouge
