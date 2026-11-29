@@ -22,9 +22,9 @@ stats:
     value: "2"
 funFacts: []
 photos: []
-blurb: After his first season in 2024, Coach Schmitt has turned Prairieville
-  into a contender within Division 1 Non-Select. In 2026, they made their
-  longest playoff run, reaching the quarterfinals, where they came up short
-  against Destrehan, 42-27.
+blurb: After Prairieville's first season in 2024, Coach Schmitt has turned
+  Prairieville into a contender within Division 1 Non-Select. In 2026, they made
+  their longest playoff run, reaching the quarterfinals, where they came up
+  short against Destrehan, 42-27.
 website: https://prairievillehigh.ascensionschools.org
 ---
