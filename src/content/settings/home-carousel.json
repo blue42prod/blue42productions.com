@@ -76,7 +76,8 @@
       "caption": "Sample slide 11: replace with your photo",
       "alt": "Sample slide 11",
       "photographer": "",
-      "permission": true
+      "permission": true,
+      "image": "/uploads/dsc09322.jpg"
     },
     {
       "caption": "Sample slide 12: replace with your photo",
