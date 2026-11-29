@@ -18,7 +18,7 @@ stats:
     value: "4"
   - label: District Titles
     value: "7"
-  - label: Playoff Births
+  - label: Playoff Berths
     value: "34"
 funFacts:
   - "Notable Alumni: Trey'Dez Green (LSU)"
