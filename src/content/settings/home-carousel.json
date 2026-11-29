@@ -1,6 +1,6 @@
 {
   "shuffle": true,
-  "seconds": 8,
+  "seconds": 5,
   "photos": [
     {
       "image": "/uploads/img_3464.jpeg",
@@ -17,28 +17,28 @@
       "image": "/uploads/img_3566.jpeg"
     },
     {
-      "caption": "",
+      "caption": "Tulane",
       "alt": "Tulane player in stands",
       "photographer": "Cade Carlson",
       "permission": true,
       "image": "/uploads/img_8925.jpeg"
     },
     {
-      "caption": "",
+      "caption": "Tulane smoke",
       "alt": "Tulane player praying",
       "photographer": "Cade Carlson",
       "permission": true,
       "image": "/uploads/img_8144.jpeg"
     },
     {
-      "caption": "",
+      "caption": "Wahlahii",
       "alt": "Destrehan player with chain",
       "photographer": "Tyler Gandy",
       "permission": true,
       "image": "/uploads/img_3586.jpeg"
     },
     {
-      "caption": "",
+      "caption": "Tyler Tigers",
       "alt": "LSU player running",
       "photographer": "Tyler Gandy",
       "permission": true,
