@@ -18,7 +18,7 @@ stats:
     value: "0"
   - label: District Titles
     value: "11"
-  - label: Playoff Births
+  - label: Playoff Berths
     value: "32"
 funFacts:
   - "Notable Alumni: Glenn Dorsey (LSU - Kansas City Chiefs)"
