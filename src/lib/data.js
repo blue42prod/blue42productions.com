@@ -41,3 +41,6 @@ export const schools = load(import.meta.glob('../content/schools/*.md', { eager:
   .map(({ Content, ...s }) => ({ ...s, lat: Number(s.lat), lng: Number(s.lng), photos: (s.photos || []).filter((p) => p && p.image && p.permission === true), stats: (s.stats || []).filter((x) => x && x.label), funFacts: (s.funFacts || []).filter(Boolean) }))
   .filter((s) => s.title && Number.isFinite(s.lat) && Number.isFinite(s.lng))
   .sort((a, b) => a.title.localeCompare(b.title));
+// Media Day: a hand-picked list of schools (edited in the admin under "Media Day"). Only these show on the map when Media Day is selected.
+import mediaDayData from '../content/settings/media-day.json';
+export const mediaDay = { intro: mediaDayData.intro || '', schools: (mediaDayData.schools || []).filter((x) => x && x.school).map((x) => ({ slug: String(x.school), date: x.date || '', note: x.note || '' })) };
