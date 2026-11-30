@@ -1,14 +1,14 @@
 ---
 title: Best Jersey
 kind: jersey
-week: 2026-11-11
+week: 2026-11-30
 status: open
 options:
-  - label: Tulane All Blue
-    school: Tulane
+  - label: Mandeville Blue
+    school: Mandeville High School
     color: ""
     number: ""
-    image: /uploads/img_8564.jpeg
+    image: /uploads/dsc00213.jpg
     permission: true
   - label: Destrehan Red/Black Combo
     school: Destrehan High School
@@ -16,16 +16,16 @@ options:
     number: ""
     image: /uploads/dsc00557.jpg
     permission: true
-  - label: Monroe Red/White Combo
-    school: West Monroe
-    color: ""
-    number: ""
-    image: /uploads/dsc08222.jpg
-    permission: true
-  - label: Ruston All White
-    school: Ruston High School
+  - label: Ruston ALL WHITE
+    school: Ruston
     color: ""
     number: ""
     image: /uploads/dsc00431.jpg
+    permission: true
+  - label: Zachary ALL Black
+    school: Zachary High School
+    color: ""
+    number: ""
+    image: /uploads/dsc09060.jpeg
     permission: true
 ---
