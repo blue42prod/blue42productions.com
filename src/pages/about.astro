@@ -7,5 +7,27 @@ const paras = String(site.aboutText || '').split(/\n\s*\n/);
 <Base title="About" description="Blue 42 Productions is a Louisiana media outlet covering high school football with stories, photography, and polls.">
 <section class="pg"><div class="wrap prose"><h1 style="margin-bottom:2rem">About Blue 42</h1>{paras.map((p) => <p>{p}</p>)}
 <p>We publish players only with permission, and we remove any photo or mention on request.</p></div>
-<div class="wrap sp"><YouTube heading="See us in action." /></div></section>
+<div class="wrap sp">
+  <YouTube heading="See us in action." />
+  <p class="thanks-note">Thanks for using Blue 42</p>
+</div></section>
 </Base>
+
+<style>
+  .thanks-note {
+    display: none;
+    margin: 1.5rem 0 0;
+    color: var(--white);
+    font-size: 0.875rem;
+  }
+
+  :global(:root[data-theme="dark"]) .thanks-note {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .thanks-note {
+      display: block;
+    }
+  }
+</style>
