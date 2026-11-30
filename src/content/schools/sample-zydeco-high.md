@@ -6,6 +6,8 @@ region: southwest
 lat: 30.1774
 lng: -93.2557
 classification: 5A
+selectStatus: Non-select
+mediaDay: false
 color: "#4b9cd3"
 logo: /uploads/barbehigh.png.webp
 record: 9-2

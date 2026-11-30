@@ -6,6 +6,8 @@ region: baton-rouge
 lat: 30.497855
 lng: -90.952318
 classification: 5A
+selectStatus: Non-select
+mediaDay: false
 color: "#4F2683"
 record: 7-4
 coach: Brett Beard

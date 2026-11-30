@@ -6,6 +6,8 @@ region: north
 lat: 32.5093
 lng: -92.1193
 classification: 4A
+selectStatus: Non-select
+mediaDay: false
 color: "#0C1330"
 founded: "1950"
 enrollment: "1,200"
