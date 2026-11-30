@@ -237,6 +237,15 @@ footer{padding:4rem 0;color:var(--muted);font-size:.95rem;border-top:1px solid v
 .sch-thumbs{display:flex;gap:.4rem;overflow-x:auto}.sch-thumbs button{flex:0 0 56px;height:56px;padding:0;border:0;border-radius:10px;overflow:hidden;opacity:.6}
 .sch-thumbs button.on{opacity:1;box-shadow:0 0 0 2px var(--blue)}.sch-thumbs img{width:100%;height:100%;object-fit:cover}
 .sch-blurb{margin:0;font-size:.88rem;line-height:1.5;color:var(--muted)}
+.sch-card-stage{perspective:1100px}
+.sch-card-faces{display:grid;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.2,1)}
+.sch-card-faces.flipped,.sch-card-reverse{transform:rotateY(180deg)}
+.sch-card-front,.sch-card-reverse{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.sch-card-reverse{padding:3.75rem 1.2rem 1.2rem;overflow-wrap:anywhere}
+.sch-flip-toggle{position:absolute;top:.6rem;left:.6rem;z-index:2;display:flex;align-items:center;gap:.4rem;min-height:2rem;padding:0 .65rem;border:0;border-radius:999px;background:var(--bg);color:var(--link);font-size:.78rem;font-weight:700;box-shadow:0 0 0 1px var(--line),0 3px 10px -4px rgba(7,11,32,.45)}
+.sch-flip-toggle svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sch-flip-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.sch-card-faces{transition:none}}
 @media(max-width:640px){.sch-card{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto;max-height:70%}.sch-back{left:auto;right:1rem}}
 .sch-list-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.25rem;margin:clamp(2.5rem,6vw,4rem) 0 1.25rem}.sch-list-head p{margin:0}
 .sch-list{list-style:none;margin:0 0 2rem;padding:0;display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
