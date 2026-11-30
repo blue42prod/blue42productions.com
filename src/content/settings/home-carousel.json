@@ -1,6 +1,6 @@
 {
   "shuffle": true,
-  "seconds": 4,
+  "seconds": 3,
   "photos": [
     {
       "image": "/uploads/img_3464.jpeg",
@@ -59,11 +59,11 @@
       "image": "/uploads/img_3330.jpeg"
     },
     {
-      "caption": "",
-      "alt": "Southern Univ. player standing",
-      "photographer": "Ben Tannehill",
+      "caption": "Point",
+      "alt": "pointing dub",
+      "photographer": "Tyler Gandy",
       "permission": true,
-      "image": "/uploads/scrl_0560.jpeg"
+      "image": "/uploads/dsc00557.jpg"
     },
     {
       "caption": "Tennessee Lights",
@@ -73,65 +73,74 @@
       "image": "/uploads/dsc09493.jpg"
     },
     {
-      "caption": "Sample slide 11: replace with your photo",
-      "alt": "Sample slide 11",
-      "photographer": "",
+      "caption": "TN Point",
+      "alt": "pointing dub",
+      "photographer": "Ben Tannehill",
       "permission": true,
       "image": "/uploads/dsc09322.jpg"
     },
     {
-      "caption": "Sample slide 12: replace with your photo",
-      "alt": "Sample slide 12",
-      "photographer": "",
-      "permission": true
+      "caption": "Sunny",
+      "alt": "sunny day flick",
+      "photographer": "Cameron Lewis",
+      "permission": true,
+      "image": "/uploads/dsc05038.jpg"
     },
     {
-      "caption": "Sample slide 13: replace with your photo",
-      "alt": "Sample slide 13",
-      "photographer": "",
-      "permission": true
+      "caption": "Warehouse",
+      "alt": "warehouse media day",
+      "photographer": "Cameron Lewis",
+      "permission": true,
+      "image": "/uploads/img_2976.jpg"
     },
     {
-      "caption": "Sample slide 14: replace with your photo",
-      "alt": "Sample slide 14",
-      "photographer": "",
-      "permission": true
+      "caption": "Mande Jump",
+      "alt": " ",
+      "photographer": "Ben Tannehill",
+      "permission": true,
+      "image": "/uploads/dsc00213.jpg"
     },
     {
-      "caption": "Sample slide 15: replace with your photo",
-      "alt": "Sample slide 15",
-      "photographer": "",
-      "permission": true
+      "caption": "All Blue",
+      "alt": " ",
+      "photographer": "Ben Tannehill",
+      "permission": true,
+      "image": "/uploads/dsc00191.jpg"
     },
     {
-      "caption": "Sample slide 16: replace with your photo",
-      "alt": "Sample slide 16",
-      "photographer": "",
-      "permission": true
+      "caption": "10",
+      "alt": " ",
+      "photographer": "Ben Tannehill",
+      "permission": true,
+      "image": "/uploads/dsc09299.jpg"
     },
     {
-      "caption": "Sample slide 17: replace with your photo",
-      "alt": "Sample slide 17",
-      "photographer": "",
-      "permission": true
+      "caption": "TN SILENCE",
+      "alt": " ",
+      "photographer": "Ben Tannehill",
+      "permission": true,
+      "image": "/uploads/dsc09500.jpg"
     },
     {
-      "caption": "Sample slide 18: replace with your photo",
-      "alt": "Sample slide 18",
-      "photographer": "",
-      "permission": true
+      "caption": "Brother Martin FLEX",
+      "alt": " ",
+      "photographer": "Tyler Gandy",
+      "permission": true,
+      "image": "/uploads/img_8440.jpeg"
     },
     {
-      "caption": "Sample slide 19: replace with your photo",
-      "alt": "Sample slide 19",
-      "photographer": "",
-      "permission": true
+      "caption": "LOUD",
+      "alt": " ",
+      "photographer": "Cameron Lewis",
+      "permission": true,
+      "image": "/uploads/img_6320.jpeg"
     },
     {
-      "caption": "Sample slide 20: replace with your photo",
-      "alt": "Sample slide 20",
-      "photographer": "",
-      "permission": true
+      "caption": "EA ",
+      "alt": " ",
+      "photographer": "Tyler Gandy",
+      "permission": true,
+      "image": "/uploads/img_4549.jpeg"
     }
   ]
 }
