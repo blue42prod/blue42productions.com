@@ -42,7 +42,9 @@ Go to `your-site-address/admin` and click Login with GitHub. You will see: Stori
 - Replace every "Sample" item with real ones, or delete it. Open an item and use Delete entry.
 
 ## Accounts and email alerts
-Visitors can make a free account with the **Sign up** button in the top right corner. They enter their email and a password, and can choose which alerts they want: weekly poll results, Top 5 player stats, Photos of the Week, and other news. They confirm their email, then manage everything at `/account/`.
+Public signup is paused. To reopen it, change `publicAlertSignupEnabled` to `true` in `src/lib/alert-signup.js` and redeploy. Existing users can still log in and manage alerts.
+
+When signup is open, visitors can make a free account with the **Sign up** button in the top right corner. They enter their email and a password, and can choose which alerts they want: weekly poll results, Top 5 player stats, Photos of the Week, and other news. They confirm their email, then manage everything at `/account/`.
 
 **Turn on sending (Brevo):**
 1. Make an account at brevo.com. Under Senders, Domains & Dedicated IPs, add and verify the email address alerts come from.
