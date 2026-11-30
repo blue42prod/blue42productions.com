@@ -6,8 +6,6 @@ region: acadiana
 lat: 30.2241
 lng: -92.0198
 classification: 5A
-selectStatus: Non-select
-mediaDay: false
 color: "#C8102E"
 founded: "1950"
 enrollment: "1,200"

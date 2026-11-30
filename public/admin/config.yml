@@ -130,12 +130,7 @@ collections:
             name: region
             widget: select
             options: [{label: North Louisiana, value: north}, {label: Central, value: central}, {label: Southwest, value: southwest}, {label: Acadiana, value: acadiana}, {label: Baton Rouge Area, value: baton-rouge}, {label: Northshore, value: northshore}, {label: Greater New Orleans, value: new-orleans}]
-          - {label: "Division (sets which division this school shows under on the map page)", name: classification, widget: select, required: false, options: ["5A", "4A", "3A", "2A", "1A"]}
-      - {label: "Select or Non-select", name: selectStatus, widget: select, default: "Non-select", options: ["Non-select", "Select"]}
-      - {label: "Order in the division list (optional; lower numbers show first, blank sorts A to Z after them)", name: mapOrder, widget: number, value_type: int, required: false}
-      - {label: "Media Day held here (on = this school shows when someone picks Media Day)", name: mediaDay, widget: boolean, default: false}
-      - {label: "Media Day date or time (optional, like Aug. 14, 4 PM)", name: mediaDayDate, widget: string, required: false}
-      - {label: "Media Day note (optional, shown on the school card)", name: mediaDayNote, widget: string, required: false}
+          - {label: LHSAA class, name: classification, widget: string, required: false}
           - {label: "LHSAA division (for the division rankings)", name: division, widget: select, required: false, options: [{label: Division I, value: I}, {label: Division II, value: II}, {label: Division III, value: III}, {label: Division IV, value: IV}]}
           - {label: "Select or non-select", name: selectStatus, widget: select, required: false, options: [{label: Select, value: select}, {label: Non-select, value: non-select}]}
           - {label: Record, name: record, widget: string, required: false}
@@ -178,7 +173,7 @@ collections:
     extension: md
     format: frontmatter
     slug: "{{slug}}"
-    summary: "{{title}} ({{city}}) · {{classification}} {{selectStatus}}"
+    summary: "{{title}} ({{city}})"
     fields:
       - {label: School name, name: title, widget: string}
       - {label: Mascot, name: mascot, widget: string, required: false}
@@ -189,12 +184,7 @@ collections:
         options: [{label: North Louisiana, value: north}, {label: Central, value: central}, {label: Southwest, value: southwest}, {label: Acadiana, value: acadiana}, {label: Baton Rouge Area, value: baton-rouge}, {label: Northshore, value: northshore}, {label: Greater New Orleans, value: new-orleans}]
       - {label: "Pin latitude (in Google Maps, right-click the school and copy the first number, like 31.3113)", name: lat, widget: number, value_type: float}
       - {label: "Pin longitude (the second number, like -92.4451)", name: lng, widget: number, value_type: float}
-      - {label: "Division (sets which division this school shows under on the map page)", name: classification, widget: select, required: false, options: ["5A", "4A", "3A", "2A", "1A"]}
-      - {label: "Select or Non-select", name: selectStatus, widget: select, default: "Non-select", options: ["Non-select", "Select"]}
-      - {label: "Order in the division list (optional; lower numbers show first, blank sorts A to Z after them)", name: mapOrder, widget: number, value_type: int, required: false}
-      - {label: "Media Day held here (on = this school shows when someone picks Media Day)", name: mediaDay, widget: boolean, default: false}
-      - {label: "Media Day date or time (optional, like Aug. 14, 4 PM)", name: mediaDayDate, widget: string, required: false}
-      - {label: "Media Day note (optional, shown on the school card)", name: mediaDayNote, widget: string, required: false}
+      - {label: LHSAA class, name: classification, widget: string, required: false}
       - {label: "School color for the pin (like #1647FF)", name: color, widget: string, required: false}
       - {label: "School logo (shown on the map pin, and on the school card when there is no photo; a square logo works best)", name: logo, widget: image, required: false}
       - {label: Season record, name: record, widget: string, required: false}
@@ -223,16 +213,55 @@ collections:
       - {label: Short description, name: blurb, widget: text, required: false}
       - {label: School website, name: website, widget: string, required: false}
 
-  - name: schools-map
-    label: Schools map text
+  - name: media-day
+    label: Media Day (map)
     files:
-      - label: Map page intros
-        name: schools-map
-        file: src/content/settings/schools-map.json
+      - label: Media Day schools
+        name: media-day
+        file: src/content/settings/media-day.json
         format: json
         fields:
-          - {label: "Division intro (optional, shown above the map when someone picks a division)", name: divisionIntro, widget: string, required: false}
-          - {label: "Media Day intro (optional, shown above the map when Media Day is selected)", name: mediaDayIntro, widget: string, required: false}
+          - {label: "Short intro (shown above the map when Media Day is selected)", name: intro, widget: string, required: false}
+          - label: "Schools (only these show on the map when someone picks Media Day)"
+            name: schools
+            widget: list
+            required: false
+            summary: "{{fields.school}} {{fields.date}}"
+            fields:
+              - {label: School, name: school, widget: relation, collection: schools, value_field: "{{slug}}", search_fields: [title, city, mascot], display_fields: [title]}
+              - {label: "Media Day date or time (optional, like Aug. 14, 4 PM)", name: date, widget: string, required: false}
+              - {label: "Note (optional, shown on the school card)", name: note, widget: string, required: false}
+
+  - name: divisions
+    label: Divisions (map)
+    files:
+      - label: Divisions 1A to 5A
+        name: divisions
+        file: src/content/settings/divisions.json
+        format: json
+        fields:
+          - {label: "Short intro (optional, shown above the map when someone picks a division)", name: intro, widget: string, required: false}
+          - label: "Divisions (open one to edit it; drag schools up or down to change the order they show in on the map page)"
+            name: divisions
+            widget: list
+            allow_add: false
+            summary: "{{fields.division}}"
+            fields:
+              - {label: Division, name: division, widget: select, options: ["5A", "4A", "3A", "2A", "1A"]}
+              - label: "Select schools (shown when someone picks Select)"
+                name: select
+                widget: list
+                required: false
+                summary: "{{fields.school}}"
+                fields:
+                  - {label: School, name: school, widget: relation, collection: schools, value_field: "{{slug}}", search_fields: [title, city, mascot], display_fields: [title]}
+              - label: "Non-select schools (shown when someone picks Non-Select)"
+                name: nonSelect
+                widget: list
+                required: false
+                summary: "{{fields.school}}"
+                fields:
+                  - {label: School, name: school, widget: relation, collection: schools, value_field: "{{slug}}", search_fields: [title, city, mascot], display_fields: [title]}
 
   - name: settings
     label: Site text

@@ -6,8 +6,6 @@ region: southwest
 lat: 30.2224
 lng: -92.6571
 classification: 3A
-selectStatus: Non-select
-mediaDay: false
 color: "#9E1B32"
 founded: "1950"
 enrollment: "1,200"

@@ -6,8 +6,6 @@ region: baton-rouge
 lat: 30.554759
 lng: -91.032396
 classification: 5A
-selectStatus: Non-select
-mediaDay: false
 color: "#551825"
 record: 9-4
 coach: David Simoneaux
