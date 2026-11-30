@@ -3,6 +3,13 @@ import Base from '../layouts/Base.astro';
 import { schools, regions, regionName, mediaDay, divisions, DIVISIONS } from '../lib/data.js';
 const divBySlug = new Map();
 divisions.list.forEach((d) => { d.select.forEach((slug, i) => divBySlug.set(slug, { div: d.id, pool: 'select', order: i })); d.nonSelect.forEach((slug, i) => divBySlug.set(slug, { div: d.id, pool: 'non-select', order: i })); });
+// A school's own Select / Non-select setting (in the admin under "Schools (map)") overrides which pool it sits in; its division stays the same.
+// Schools moved this way list after the ones already in that pool, in the same relative order.
+schools.forEach((s) => {
+  const want = /^select$/i.test(String(s.selectStatus || '').trim()) ? 'select' : /^non[- ]?select$/i.test(String(s.selectStatus || '').trim()) ? 'non-select' : '';
+  const d = divBySlug.get(s.slug);
+  if (d && want && d.pool !== want) divBySlug.set(s.slug, { ...d, pool: want, order: 1000 + d.order });
+});
 const mediaBySlug = new Map(mediaDay.schools.map((m) => [m.slug, m]));
 const regionData = regions.map((r) => ({ id: r.id, name: r.name, label: r.label, bounds: r.bounds, count: schools.filter((s) => s.region === r.id).length }));
 const schoolData = schools.map((s) => ({
