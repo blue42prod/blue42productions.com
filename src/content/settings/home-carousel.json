@@ -1,10 +1,10 @@
 {
-  "shuffle": false,
+  "shuffle": true,
   "seconds": 5,
   "photos": [
     {
       "image": "/uploads/dsc02785.jpg",
-      "caption": "Purple Ashes",
+      "caption": "The ASH Trojans take the field against the West Monroe Rebels",
       "alt": "The ASH Trojans take the field against the West Monroe Rebels",
       "photographer": "Camden Lewis",
       "permission": true
@@ -24,123 +24,46 @@
       "image": "/uploads/dsc00818.jpg"
     },
     {
-      "caption": "Tulane smoke",
-      "alt": "Tulane player praying",
-      "photographer": "Cade Carlson",
-      "permission": true,
-      "image": "/uploads/img_8144.jpeg"
-    },
-    {
-      "caption": "Malachi Dabney",
+      "caption": "Destrehan RB Malachi Dabney wins influencer AJ Greene's GLD chain for earning the MVP award against Hahnville.",
       "alt": "Destrehan RB Malachi Dabney wins influencer AJ Greene's GLD chain for earning the MVP award against Hahnville.",
       "photographer": "Tyler Gandy",
       "permission": true,
       "image": "/uploads/img_3586.jpeg"
     },
     {
-      "caption": "Tyler Tigers",
-      "alt": "LSU player running",
-      "photographer": "Tyler Gandy",
-      "permission": true,
-      "image": "/uploads/img_3587.jpeg"
-    },
-    {
-      "caption": "Tyler Inspire Nola",
-      "alt": "Edna Karr player holding up heart",
+      "caption": "Jermond Macklin, RB, Edna Karr, scores to extend the lead vs. Ruston in the Superdome.",
+      "alt": "Jermond Macklin, RB, Edna Karr, scores to extend the lead vs. Ruston in the Superdome.",
       "photographer": "Tyler Gandy",
       "permission": true,
       "image": "/uploads/img_3585.jpeg"
     },
     {
-      "caption": "Skippers",
-      "alt": " ",
+      "caption": "The Skippers celebrate an advance to the Semi-Finals over the Zachary Broncos.",
+      "alt": " The Skippers celebrate an advance to the Semi-Finals over the Zachary Broncos.",
       "photographer": "Ben Tannehill",
       "permission": true,
       "image": "/uploads/dsc00136.jpg"
     },
     {
-      "caption": "Point",
-      "alt": "pointing dub",
-      "photographer": "Tyler Gandy",
-      "permission": true,
-      "image": "/uploads/dsc00557.jpg"
-    },
-    {
-      "caption": "Tennessee Lights",
-      "alt": "TN lights interview",
-      "photographer": "Ben Tannehill",
-      "permission": true,
-      "image": "/uploads/dsc09493.jpg"
-    },
-    {
-      "caption": "TN Point",
-      "alt": "pointing dub",
-      "photographer": "Ben Tannehill",
-      "permission": true,
-      "image": "/uploads/dsc09322.jpg"
-    },
-    {
-      "caption": "Sunny",
-      "alt": "sunny day flick",
-      "photographer": "Cameron Lewis",
+      "caption": "Gavin Sansberry, CB for the Dutchtown Griffins warms up to face the Prairieville Hurricanes in the Jamboree.",
+      "alt": "Gavin Sansberry, CB for the Dutchtown Griffins warms up to face the Prairieville Hurricanes in the Jamboree.",
+      "photographer": "Camden Lewis",
       "permission": true,
       "image": "/uploads/dsc05038.jpg"
     },
     {
-      "caption": "Warehouse",
-      "alt": "warehouse media day",
-      "photographer": "Cameron Lewis",
+      "caption": "Baker Buffaloes Media Day in an airport hangar.",
+      "alt": "Baker Buffaloes Media Day in an airport hangar.",
+      "photographer": "Zach L.",
       "permission": true,
       "image": "/uploads/img_2976.jpg"
     },
     {
-      "caption": "Mande Jump",
-      "alt": " ",
-      "photographer": "Ben Tannehill",
-      "permission": true,
-      "image": "/uploads/dsc00213.jpg"
-    },
-    {
-      "caption": "All Blue",
-      "alt": " ",
-      "photographer": "Ben Tannehill",
-      "permission": true,
-      "image": "/uploads/dsc00191.jpg"
-    },
-    {
-      "caption": "10",
-      "alt": " ",
-      "photographer": "Ben Tannehill",
-      "permission": true,
-      "image": "/uploads/dsc09299.jpg"
-    },
-    {
-      "caption": "TN silence",
-      "alt": " ",
-      "photographer": "Ben Tannehill",
-      "permission": true,
-      "image": "/uploads/dsc09500.jpg"
-    },
-    {
-      "caption": "Brother Martin FLEX",
-      "alt": " ",
+      "caption": "#7 Player in the country Easton Royal celebrates after big time game.",
+      "alt": "#7 Player in the country Easton Royal celebrates after big time game.",
       "photographer": "Cade Carlson",
       "permission": true,
       "image": "/uploads/img_8440.jpeg"
-    },
-    {
-      "caption": "LOUD",
-      "alt": " ",
-      "photographer": "Cameron Lewis",
-      "permission": true,
-      "image": "/uploads/img_6320.jpeg"
-    },
-    {
-      "caption": "EA ",
-      "alt": " ",
-      "photographer": "Tyler Gandy",
-      "permission": true,
-      "image": "/uploads/img_4549.jpeg"
     }
   ]
 }
