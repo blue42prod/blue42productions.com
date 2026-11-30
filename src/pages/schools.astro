@@ -316,8 +316,7 @@ function cardHtml(s: School) {
   const hero = photo
     ? `<img class="sch-hero" src="${esc(photo.image)}" alt="${esc(photo.alt)}">`
     : `<span class="sch-hero sch-hero-ph" style="--sc:${s.color};--si:${ink(s.color)}">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : `<b>${esc(initials(s.title))}</b>`}</span>`;
-  return `
-    <button type="button" class="sch-x" aria-label="Close" ${pinned ? '' : 'hidden'}>&times;</button>
+  const front = `
     <div class="sch-top" style="--sc:${s.color};--si:${ink(s.color)}">${hero}
       ${photo && photo.photographer ? `<span class="sch-credit">Photo: ${esc(photo.photographer)}</span>` : ''}
     </div>
@@ -330,9 +329,19 @@ function cardHtml(s: School) {
       ${s.stats.length ? `<div class="sch-stats">${s.stats.map((x) => `<span><b>${esc(x.value || '-')}</b>${esc(x.label)}</span>`).join('')}</div>` : ''}
       ${s.funFacts.length ? `<div class="sch-fun"><span>Fun facts</span><ul>${s.funFacts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
       ${s.photos.length > 1 ? `<div class="sch-thumbs">${s.photos.slice(0, 6).map((p, i) => `<button type="button" data-i="${i}" aria-label="Show photo ${i + 1}"${i === 0 ? ' class="on"' : ''}><img src="${esc(p.image)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
-      ${s.blurb ? `<p class="sch-blurb">${esc(s.blurb)}</p>` : ''}
       ${s.website ? `<a class="lnk" href="${esc(s.website)}" rel="noopener" target="_blank">School website &#8599;</a>` : ''}
     </div>`;
+  return `
+    <button type="button" class="sch-x" aria-label="Close" ${pinned ? '' : 'hidden'}>&times;</button>
+    ${s.blurb.trim() ? `
+      <button type="button" class="sch-flip-toggle" aria-controls="sch-description" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 5v6h6"/></svg>
+        <span>Read description</span>
+      </button>
+      <div class="sch-card-stage"><div class="sch-card-faces">
+        <div class="sch-card-front">${front}</div>
+        <div class="sch-card-reverse" id="sch-description" inert><p class="sch-blurb">${esc(s.blurb)}</p></div>
+      </div></div>` : front}`;
 }
 
 function place(s: School) {
@@ -349,10 +358,30 @@ function open(s: School, pin: boolean) {
   pinned = pin; shown = s;
   card.innerHTML = cardHtml(s);
   card.hidden = false;
+  card.scrollTop = 0;
   card.classList.toggle('pinned', pin);
   markers.forEach((m, k) => m.getElement()?.classList.toggle('on', k === s.slug));
   place(s);
-  card.querySelector('.sch-x')?.addEventListener('click', closeCard);
+  const close = card.querySelector<HTMLButtonElement>('.sch-x')!;
+  close.addEventListener('click', closeCard);
+  const flip = card.querySelector<HTMLButtonElement>('.sch-flip-toggle');
+  if (flip) {
+    const faces = card.querySelector<HTMLElement>('.sch-card-faces')!;
+    const front = card.querySelector<HTMLElement>('.sch-card-front')!;
+    const reverse = card.querySelector<HTMLElement>('.sch-card-reverse')!;
+    flip.addEventListener('click', () => {
+      clearTimeout(hideTimer);
+      pinned = true;
+      card.classList.add('pinned');
+      close.hidden = false;
+      const flipped = faces.classList.toggle('flipped');
+      front.inert = flipped;
+      reverse.inert = !flipped;
+      flip.setAttribute('aria-expanded', String(flipped));
+      flip.querySelector('span')!.textContent = flipped ? 'Show school info' : 'Read description';
+      card.scrollTop = 0;
+    });
+  }
   card.querySelectorAll<HTMLButtonElement>('.sch-thumbs button').forEach((b) => b.addEventListener('click', () => {
     const p = s.photos[Number(b.dataset.i)]; const img = card.querySelector<HTMLImageElement>('img.sch-hero');
     if (img && p) { img.src = p.image; img.alt = p.alt; }
@@ -360,7 +389,7 @@ function open(s: School, pin: boolean) {
     card.querySelectorAll('.sch-thumbs button').forEach((x) => x.classList.toggle('on', x === b));
   }));
   card.querySelectorAll('img').forEach((img) => img.addEventListener('load', () => shown === s && place(s), { once: true }));
-  if (pin) (card.querySelector('.sch-x') as HTMLElement | null)?.focus({ preventScroll: true });
+  if (pin) close.focus({ preventScroll: true });
 }
 function hideSoon() { clearTimeout(hideTimer); hideTimer = window.setTimeout(closeCard, 180); }
 function closeCard() { clearTimeout(hideTimer); card.hidden = true; pinned = false; shown = null; markers.forEach((m) => m.getElement()?.classList.remove('on')); }
