@@ -185,6 +185,7 @@ collections:
       - {label: "Pin latitude (in Google Maps, right-click the school and copy the first number, like 31.3113)", name: lat, widget: number, value_type: float}
       - {label: "Pin longitude (the second number, like -92.4451)", name: lng, widget: number, value_type: float}
       - {label: LHSAA class, name: classification, widget: string, required: false}
+      - {label: "Select or Non-select (puts this school under Select or Non-Select in its division on the map; leave blank to keep what the Divisions list says)", name: selectStatus, widget: select, required: false, options: [{label: Select, value: select}, {label: Non-select, value: non-select}]}
       - {label: "School color for the pin (like #1647FF)", name: color, widget: string, required: false}
       - {label: "School logo (shown on the map pin, and on the school card when there is no photo; a square logo works best)", name: logo, widget: image, required: false}
       - {label: Season record, name: record, widget: string, required: false}
