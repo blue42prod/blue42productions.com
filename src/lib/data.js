@@ -44,3 +44,13 @@ export const schools = load(import.meta.glob('../content/schools/*.md', { eager:
 // Media Day: a hand-picked list of schools (edited in the admin under "Media Day"). Only these show on the map when Media Day is selected.
 import mediaDayData from '../content/settings/media-day.json';
 export const mediaDay = { intro: mediaDayData.intro || '', schools: (mediaDayData.schools || []).filter((x) => x && x.school).map((x) => ({ slug: String(x.school), date: x.date || '', note: x.note || '' })) };
+// Divisions: 1A to 5A, each with an ordered list of Select and Non-select schools (edited in the admin under "Divisions").
+// The order in the admin is the order schools are listed on the map page. A school can only sit in one division; the first listing wins.
+import divisionsData from '../content/settings/divisions.json';
+export const DIVISIONS = ['5A', '4A', '3A', '2A', '1A'];
+export const divisions = (() => {
+  const seen = new Set();
+  const byName = new Map((divisionsData.divisions || []).filter((d) => d && DIVISIONS.includes(String(d.division).toUpperCase())).map((d) => [String(d.division).toUpperCase(), d]));
+  const pick = (list) => (list || []).map((x) => x && String(x.school || '')).filter((s) => s && !seen.has(s) && seen.add(s));
+  return { intro: divisionsData.intro || '', list: DIVISIONS.map((id) => { const d = byName.get(id) || {}; return { id, select: pick(d.select), nonSelect: pick(d.nonSelect) }; }) };
+})();
