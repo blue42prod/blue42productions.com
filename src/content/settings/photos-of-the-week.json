@@ -1,45 +1,45 @@
 {
-  "week": "2026-11-11",
+  "week": "2026-11-30",
   "intro": "Our five favorite frames from this week's games.",
   "photos": [
     {
-      "caption": "LSU Ballin",
-      "alt": "LSU B-Ball player running onto court",
-      "photographer": "Tyler Gandy",
-      "game": "",
-      "permission": true,
-      "image": "/uploads/img_3588.jpeg"
-    },
-    {
-      "caption": "Tulane Prayer",
-      "alt": "Tulane player praying before game",
-      "photographer": "Cade Carlson",
-      "game": "",
-      "permission": true,
-      "image": "/uploads/img_8144.jpeg"
-    },
-    {
-      "caption": "Southern Univ. ",
-      "alt": "Southern Univ. player looking off during pre game",
+      "caption": "TN Lights",
+      "alt": "TN player Tristen Keys after LSU Dub",
       "photographer": "Ben Tannehill",
-      "game": "Southern Univ. vs. UAPB",
+      "game": "Volunteers vs. LSU",
       "permission": true,
-      "image": "/uploads/scrl_0560.jpeg"
+      "image": "/uploads/dsc09484.jpg"
     },
     {
-      "caption": "Feeling Pumped",
-      "alt": "Player flexing after TD",
+      "caption": "Tulane CELLY",
+      "alt": "Tulane player running in ednzone after TD",
       "photographer": "Connor Hurd",
       "game": "",
       "permission": true,
-      "image": "/uploads/img_5213.jpeg"
+      "image": "/uploads/img_2907.jpeg"
     },
     {
-      "image": "/uploads/img_3464.jpeg",
-      "caption": "Alexandria smoke",
-      "alt": "Alexandria game - purple unis.",
+      "caption": "Skippers In Action",
+      "alt": "Skipper Player at Mande celebrating",
+      "photographer": "Ben Tannehill",
+      "game": "Zachary vs. Mandeville",
+      "permission": true,
+      "image": "/uploads/dsc00213.jpg"
+    },
+    {
+      "caption": "Ready for Battle",
+      "alt": "EA player ready to dominate",
       "photographer": "Tyler Gandy",
-      "game": "Alexandria High School",
+      "game": "",
+      "permission": true,
+      "image": "/uploads/img_4549.jpeg"
+    },
+    {
+      "image": "/uploads/img_9452.jpeg",
+      "caption": "Hurri-CANE",
+      "alt": "Prairieville players PUMPED",
+      "photographer": "Cameron Lewis",
+      "game": "Prairieville",
       "permission": true
     }
   ]
