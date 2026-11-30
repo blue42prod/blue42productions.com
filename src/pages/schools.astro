@@ -1,21 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
-import { schools, regions, regionName } from '../lib/data.js';
+import { schools, regions, regionName, mediaDay } from '../lib/data.js';
+const mediaBySlug = new Map(mediaDay.schools.map((m) => [m.slug, m]));
 const regionData = regions.map((r) => ({ id: r.id, name: r.name, label: r.label, bounds: r.bounds, count: schools.filter((s) => s.region === r.id).length }));
 const schoolData = schools.map((s) => ({
   slug: s.slug, title: s.title, mascot: s.mascot || '', city: s.city || '', region: s.region, regionName: regionName(s.region),
   lat: s.lat, lng: s.lng, classification: s.classification || '', color: /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#1647FF',
   logo: s.logo || '', founded: s.founded || '', enrollment: s.enrollment || '', coach: s.coach || '', stadium: s.stadium || '', record: s.record || '',
-  website: s.website || '', blurb: s.blurb || '', stats: s.stats, funFacts: s.funFacts, photos: s.photos.map((p) => ({ image: p.image, alt: p.alt || s.title, photographer: p.photographer || '' })),
+  website: s.website || '', blurb: s.blurb || '', media: mediaBySlug.has(s.slug) ? { date: mediaBySlug.get(s.slug).date, note: mediaBySlug.get(s.slug).note } : null, stats: s.stats, funFacts: s.funFacts, photos: s.photos.map((p) => ({ image: p.image, alt: p.alt || s.title, photographer: p.photographer || '' })),
 }));
 ---
 <Base title="Schools" description="Explore Louisiana high school football programs on an interactive map. Pick a region, then hover a pin for school info, stats, fun facts, and photos.">
 <section class="pg sch-pg"><div class="wrap">
-<div class="head"><span class="kick">Schools</span><h1>Every school, on the map.</h1><p class="muted">Pick a region to fly in. Then hover over a pin (or tap it on your phone) for the school's info, stats, fun facts, and photos.</p></div>
+<div class="head"><span class="kick">Schools</span><h1>Every school, on the map.</h1><p class="muted">Search for a school or pick a region to fly in. Then hover over a pin (or tap it on your phone) for the school's info, stats, fun facts, and photos.</p></div>
 
 <div class="sch-steps">
   <span class="sch-step" id="step-label"><b>1</b> Choose a region</span>
-  <div class="chips" id="sc" role="group" aria-label="Choose a region"><button class="chip on" data-v="all">All of Louisiana</button>{regionData.map((r) => <button class="chip" data-v={r.id}>{r.label}</button>)}</div>
+  <div class="sch-tools">
+    <label class="sch-region"><span class="sr">Region</span>
+      <select id="sc" aria-label="Choose a region">
+        <option value="all">All of Louisiana</option>
+        {regionData.map((r) => <option value={r.id}>{r.name}</option>)}
+      </select>
+    </label>
+    <div class="sch-find">
+      <label class="dv-search"><span class="sr">Search for a school</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="schq" type="search" autocomplete="off" placeholder="Search a school, mascot, or city" role="combobox" aria-expanded="false" aria-controls="schsug" aria-autocomplete="list" /></label>
+      <ul id="schsug" class="sch-sug" role="listbox" aria-label="Matching schools" hidden></ul>
+    </div>
+    <button type="button" id="schmd" class="dv-switch sch-md" role="switch" aria-checked="false" aria-label="Show only Media Day schools"><span class="dv-opt dv-n">All schools</span><span class="dv-opt dv-s">Media Day</span><span class="dv-knob" aria-hidden="true"></span></button>
+  </div>
+  <p class="muted sch-md-intro" id="schmdi" hidden>{mediaDay.intro}</p>
 </div>
 
 <div class="sch-wrap">
@@ -28,7 +42,7 @@ const schoolData = schools.map((s) => ({
 <div class="sch-list-head"><h2 id="sch-rn">All of Louisiana</h2><p class="muted" id="sch-cnt"></p></div>
 <ul class="sch-list" id="schlist">
   {schoolData.map((s) => (
-    <li data-region={s.region}>
+    <li data-region={s.region} data-slug={s.slug} data-media={s.media ? '1' : undefined}>
       <button type="button" class="sch-item" data-slug={s.slug} style={`--sc:${s.color}`}>
         <span class="sch-dot" aria-hidden="true"></span>
         <span><b>{s.title}</b><span class="muted">{[s.mascot, s.city, s.classification ? `Class ${s.classification}` : ''].filter(Boolean).join(' · ')}</span></span>
@@ -39,21 +53,25 @@ const schoolData = schools.map((s) => ({
 {schoolData.length === 0 && <p class="muted">Schools are coming soon.</p>}
 <p class="note">Map data &copy; OpenStreetMap contributors. School pins are placed by Blue 42. Spot a mistake? <a class="lnk" href="/contact/">Let us know</a>.</p>
 </div></section>
-<script type="application/json" id="sch-data" set:html={JSON.stringify({ regions: regionData, schools: schoolData })}></script>
+<script type="application/json" id="sch-data" set:html={JSON.stringify({ regions: regionData, schools: schoolData }).replace(/</g, '\\u003c')}></script>
 <script>
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 type Stat = { label: string; value?: string };
 type Photo = { image: string; alt: string; photographer: string };
-type School = { slug: string; title: string; mascot: string; city: string; region: string; regionName: string; lat: number; lng: number; classification: string; color: string; logo: string; founded: string; enrollment: string; coach: string; stadium: string; record: string; website: string; blurb: string; stats: Stat[]; funFacts: string[]; photos: Photo[] };
+type School = { slug: string; title: string; mascot: string; city: string; region: string; regionName: string; lat: number; lng: number; classification: string; color: string; logo: string; founded: string; enrollment: string; coach: string; stadium: string; record: string; website: string; blurb: string; media: { date: string; note: string } | null; stats: Stat[]; funFacts: string[]; photos: Photo[] };
 type Region = { id: string; name: string; label: string; bounds: [[number, number], [number, number]]; count: number };
 
 const data = JSON.parse(document.getElementById('sch-data')!.textContent || '{}') as { regions: Region[]; schools: School[] };
 const el = document.getElementById('schmap')!;
 const card = document.getElementById('schcard')!;
 const back = document.getElementById('schback')!;
-const chips = document.getElementById('sc')!;
+const regionSel = document.getElementById('sc') as HTMLSelectElement;
+const q = document.getElementById('schq') as HTMLInputElement;
+const sug = document.getElementById('schsug')!;
+const mdSwitch = document.getElementById('schmd')!;
+const mdIntro = document.getElementById('schmdi')!;
 const stepLabel = document.getElementById('step-label')!;
 const STATE: L.LatLngBoundsExpression = [[28.9, -94.05], [33.02, -88.8]];
 
@@ -71,18 +89,23 @@ map.fitBounds(STATE);
 
 // Step 1: region buttons on the state view.
 const regionLayer = L.layerGroup().addTo(map);
-data.regions.forEach((r) => {
-  const center = L.latLngBounds(r.bounds).getCenter();
-  const icon = L.divIcon({ className: 'sch-rlab', html: `<span>${esc(r.label)}<i>${r.count} ${r.count === 1 ? 'school' : 'schools'}</i></span>`, iconSize: [0, 0] });
-  const m = L.marker(center, { icon, keyboard: true, title: r.name, riseOnHover: true }).addTo(regionLayer);
-  m.on('click', () => pick(r.id));
-});
+function drawRegions() {
+  regionLayer.clearLayers();
+  data.regions.forEach((r) => {
+    const n = pool().filter((s) => s.region === r.id).length;
+    const center = L.latLngBounds(r.bounds).getCenter();
+    const icon = L.divIcon({ className: 'sch-rlab', html: `<span>${esc(r.label)}<i>${n} ${n === 1 ? 'school' : 'schools'}</i></span>`, iconSize: [0, 0] });
+    const m = L.marker(center, { icon, keyboard: true, title: r.name, riseOnHover: true }).addTo(regionLayer);
+    m.on('click', () => pick(r.id));
+  });
+}
 
 // Step 2: school pins for the chosen region.
 const pinLayer = L.layerGroup();
 const markers = new Map<string, L.Marker>();
 data.schools.forEach((s) => {
-  const icon = L.divIcon({ className: 'sch-pin', html: `<span style="--sc:${s.color};--si:${ink(s.color)}"><b>${esc(initials(s.title))}</b></span>`, iconSize: [34, 44], iconAnchor: [17, 42] });
+  const face = s.logo ? `<img src="${esc(s.logo)}" alt="" loading="lazy" decoding="async">` : `<b>${esc(initials(s.title))}</b>`;
+  const icon = L.divIcon({ className: `sch-pin${s.logo ? ' sch-pin-logo' : ''}`, html: `<span style="--sc:${s.color};--si:${ink(s.color)}">${face}</span>`, iconSize: s.logo ? [42, 54] : [34, 44], iconAnchor: s.logo ? [21, 52] : [17, 42] });
   const m = L.marker([s.lat, s.lng], { icon, title: s.title, keyboard: true, riseOnHover: true });
   m.on('mouseover', () => { if (!pinned) open(s, false); });
   m.on('mouseout', () => { if (!pinned) hideSoon(); });
@@ -92,33 +115,107 @@ data.schools.forEach((s) => {
 });
 
 let current = 'all';
+let mediaOnly = false;
+const pool = () => (mediaOnly ? data.schools.filter((s) => s.media) : data.schools);
 let pinned = false;
 let shown: School | null = null;
 let hideTimer = 0;
 
-function pick(id: string) {
+const norm = (v: string) => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const hay = new Map(data.schools.map((s) => [s.slug, norm([s.title, s.mascot, s.city, s.regionName].join(' '))]));
+const matches = (s: School, text: string) => { const words = norm(text).split(' ').filter(Boolean); const h = hay.get(s.slug)!; return words.every((w) => h.includes(w)); };
+
+function paintList() {
+  const text = q.value.trim();
+  const ok = new Set(pool().filter((s) => (current === 'all' || s.region === current) && (!text || matches(s, text))).map((s) => s.slug));
+  document.querySelectorAll<HTMLElement>('#schlist li').forEach((li) => { li.hidden = !ok.has(li.dataset.slug!); });
+  const n = ok.size;
+  const r = data.regions.find((x) => x.id === current);
+  document.getElementById('sch-rn')!.textContent = `${mediaOnly ? 'Media Day: ' : ''}${r ? r.name : 'All of Louisiana'}`;
+  let hint = '';
+  if (mediaOnly && pool().length === 0) hint = '. No Media Day schools have been picked yet.';
+  else if (text) hint = ` matching "${text}"`;
+  else if (current === 'all' && !mediaOnly) hint = '. Pick a region to see the pins.';
+  document.getElementById('sch-cnt')!.textContent = `${n} ${n === 1 ? 'school' : 'schools'}${hint}`;
+}
+
+function pick(id: string, fly = true) {
   current = id;
   closeCard();
-  [...chips.children].forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.v === id));
-  let n = 0;
-  document.querySelectorAll<HTMLElement>('#schlist li').forEach((li) => { const ok = id === 'all' || li.dataset.region === id; li.hidden = !ok; if (ok) n++; });
+  regionSel.value = id;
+  paintList();
   const r = data.regions.find((x) => x.id === id);
-  document.getElementById('sch-rn')!.textContent = r ? r.name : 'All of Louisiana';
-  document.getElementById('sch-cnt')!.textContent = `${n} ${n === 1 ? 'school' : 'schools'}${id === 'all' ? '. Pick a region to see the pins.' : ''}`;
   pinLayer.clearLayers();
-  if (!r) {
+  drawRegions();
+  // State view: region bubbles normally; with Media Day on, show every Media Day pin at once.
+  if (!r && !mediaOnly) {
     map.removeLayer(pinLayer); regionLayer.addTo(map); back.hidden = true;
-    stepLabel.innerHTML = '<b>1</b> Choose a region';
-    map.flyToBounds(STATE, { duration: 0.8 });
+    stepLabel.innerHTML = '<b>1</b> Choose a region or search';
+    if (fly) map.flyToBounds(STATE, { duration: 0.8 });
     return;
   }
-  map.removeLayer(regionLayer); pinLayer.addTo(map); back.hidden = false;
-  stepLabel.innerHTML = '<b>2</b> Hover or tap a pin';
-  const inRegion = data.schools.filter((s) => s.region === id);
-  inRegion.forEach((s) => markers.get(s.slug)!.addTo(pinLayer));
-  const bounds = inRegion.length ? L.latLngBounds(inRegion.map((s) => [s.lat, s.lng] as [number, number])).pad(0.35) : L.latLngBounds(r.bounds);
+  map.removeLayer(regionLayer); pinLayer.addTo(map); back.hidden = !r;
+  stepLabel.innerHTML = `<b>2</b> Hover or tap a pin${mediaOnly ? ' (Media Day schools only)' : ''}`;
+  const shownSchools = pool().filter((s) => !r || s.region === id);
+  shownSchools.forEach((s) => markers.get(s.slug)!.addTo(pinLayer));
+  if (!fly) return;
+  const bounds = shownSchools.length ? L.latLngBounds(shownSchools.map((s) => [s.lat, s.lng] as [number, number])).pad(0.35) : (r ? L.latLngBounds(r.bounds) : L.latLngBounds(STATE));
   map.flyToBounds(bounds, { duration: 1, maxZoom: 11 });
 }
+
+function setMedia(on: boolean) {
+  mediaOnly = on;
+  mdSwitch.setAttribute('aria-checked', String(on));
+  mdIntro.hidden = !on || !mdIntro.textContent!.trim();
+  closeSug();
+  pick(current);
+}
+
+function goTo(s: School) {
+  closeSug();
+  if (current !== s.region) pick(s.region, false);
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  map.once('moveend', () => open(s, true));
+  map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 11), { duration: 0.8 });
+}
+
+// Search: type to filter the list and get quick picks that fly to the school.
+let sugItems: School[] = [];
+let sugIdx = -1;
+function closeSug() { sug.hidden = true; sug.innerHTML = ''; sugItems = []; sugIdx = -1; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); }
+function drawSug() {
+  const text = q.value.trim();
+  if (!text) { closeSug(); return; }
+  sugItems = pool().filter((s) => matches(s, text)).slice(0, 8);
+  sugIdx = sugItems.length ? 0 : -1;
+  sug.innerHTML = sugItems.length
+    ? sugItems.map((s, i) => `<li id="schsug-${i}" role="option" data-i="${i}" aria-selected="${i === sugIdx}" style="--sc:${s.color};--si:${ink(s.color)}"><span class="sch-sug-ic">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : esc(initials(s.title))}</span><span><b>${esc(s.title)}</b><small>${esc([s.mascot, s.city, s.regionName].filter(Boolean).join(' · '))}</small></span></li>`).join('')
+    : `<li class="sch-sug-none" role="option" aria-disabled="true">No ${mediaOnly ? 'Media Day ' : ''}schools match "${esc(text)}"</li>`;
+  sug.hidden = false;
+  q.setAttribute('aria-expanded', 'true');
+  markSug();
+}
+function markSug() {
+  sug.querySelectorAll<HTMLElement>('[data-i]').forEach((li) => li.setAttribute('aria-selected', String(Number(li.dataset.i) === sugIdx)));
+  if (sugIdx >= 0) q.setAttribute('aria-activedescendant', `schsug-${sugIdx}`); else q.removeAttribute('aria-activedescendant');
+}
+q.addEventListener('input', () => { drawSug(); paintList(); });
+q.addEventListener('focus', () => { if (q.value.trim()) drawSug(); });
+q.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (sug.hidden) drawSug();
+    if (!sugItems.length) return;
+    e.preventDefault();
+    sugIdx = (sugIdx + (e.key === 'ArrowDown' ? 1 : -1) + sugItems.length) % sugItems.length;
+    markSug();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const s = sugItems[sugIdx >= 0 ? sugIdx : 0]; if (s) goTo(s);
+  } else if (e.key === 'Escape') { closeSug(); }
+});
+sug.addEventListener('mousedown', (e) => e.preventDefault());
+sug.addEventListener('click', (e) => { const li = (e.target as HTMLElement).closest<HTMLElement>('[data-i]'); if (li) goTo(sugItems[Number(li.dataset.i)]); });
+q.addEventListener('blur', () => setTimeout(closeSug, 120));
 
 function cardHtml(s: School) {
   const photo = s.photos[0];
@@ -135,6 +232,7 @@ function cardHtml(s: School) {
       <span class="sch-kick" style="--sc:${s.color}">${esc([s.mascot, s.regionName].filter(Boolean).join(' · '))}</span>
       <h3>${esc(s.title)}</h3>
       ${s.city ? `<p class="sch-city">${esc(s.city)}, Louisiana</p>` : ''}
+      ${s.media ? `<p class="sch-mdtag"><span>Media Day</span>${esc([s.media.date, s.media.note].filter(Boolean).join(' · '))}</p>` : ''}
       ${facts.length ? `<dl class="sch-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       ${s.stats.length ? `<div class="sch-stats">${s.stats.map((x) => `<span><b>${esc(x.value || '-')}</b>${esc(x.label)}</span>`).join('')}</div>` : ''}
       ${s.funFacts.length ? `<div class="sch-fun"><span>Fun facts</span><ul>${s.funFacts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
@@ -180,18 +278,16 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hi
 map.on('move zoom', () => { if (shown && !card.hidden) place(shown); });
 map.on('click', () => { if (pinned) closeCard(); });
 
-chips.addEventListener('click', (e) => { const v = (e.target as HTMLElement).dataset?.v; if (v) pick(v); });
+regionSel.addEventListener('change', () => pick(regionSel.value));
+mdSwitch.addEventListener('click', () => setMedia(!mediaOnly));
 back.addEventListener('click', () => pick('all'));
 document.getElementById('schlist')!.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('.sch-item'); if (!b) return;
-  const s = data.schools.find((x) => x.slug === b.dataset.slug); if (!s) return;
-  if (current !== s.region) pick(s.region);
-  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-  map.once('moveend', () => open(s, true));
-  map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 10), { duration: 0.8 });
+  const s = data.schools.find((x) => x.slug === b.dataset.slug); if (s) goTo(s);
 });
 
 const fromHash = location.hash.slice(1);
-pick(data.regions.some((r) => r.id === fromHash) ? fromHash : 'all');
+if (fromHash === 'media-day') setMedia(true);
+else pick(data.regions.some((r) => r.id === fromHash) ? fromHash : 'all');
 </script>
 </Base>

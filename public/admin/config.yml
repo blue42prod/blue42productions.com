@@ -186,7 +186,7 @@ collections:
       - {label: "Pin longitude (the second number, like -92.4451)", name: lng, widget: number, value_type: float}
       - {label: LHSAA class, name: classification, widget: string, required: false}
       - {label: "School color for the pin (like #1647FF)", name: color, widget: string, required: false}
-      - {label: "Football logo (shown when there is no photo)", name: logo, widget: image, required: false}
+      - {label: "School logo (shown on the map pin, and on the school card when there is no photo; a square logo works best)", name: logo, widget: image, required: false}
       - {label: Season record, name: record, widget: string, required: false}
       - {label: Head coach, name: coach, widget: string, required: false}
       - {label: Stadium, name: stadium, widget: string, required: false}
@@ -212,6 +212,25 @@ collections:
           - {label: "Permission on file (photo stays hidden unless checked)", name: permission, widget: boolean, default: false}
       - {label: Short description, name: blurb, widget: text, required: false}
       - {label: School website, name: website, widget: string, required: false}
+
+  - name: media-day
+    label: Media Day (map)
+    files:
+      - label: Media Day schools
+        name: media-day
+        file: src/content/settings/media-day.json
+        format: json
+        fields:
+          - {label: "Short intro (shown above the map when Media Day is selected)", name: intro, widget: string, required: false}
+          - label: "Schools (only these show on the map when someone picks Media Day)"
+            name: schools
+            widget: list
+            required: false
+            summary: "{{fields.school}} {{fields.date}}"
+            fields:
+              - {label: School, name: school, widget: relation, collection: schools, value_field: "{{slug}}", search_fields: [title, city, mascot], display_fields: [title]}
+              - {label: "Media Day date or time (optional, like Aug. 14, 4 PM)", name: date, widget: string, required: false}
+              - {label: "Note (optional, shown on the school card)", name: note, widget: string, required: false}
 
   - name: settings
     label: Site text
