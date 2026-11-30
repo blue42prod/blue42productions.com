@@ -20,7 +20,11 @@ stats:
     value: "15"
   - label: Playoff Trips
     value: "42"
-funFacts: []
+funFacts:
+  - "NOTABLE FOOTBALL ALUMNI: Trey Quinn - c/o 2013 - WR (LSU Tigers"
+  - SMU Mustangs
+  - Denver Broncos) ; Justin Vincent - c/o 2003 - RB (LSU Tigers
+  - 2004 National Championship MVP) ; DeSean Smith - c/o 2013 - TE (LSU Tigers)
 photos:
   - permission: true
     image: /uploads/e0f6913e-6bae-42f0-8625-4255b08e89cc.jpg
@@ -31,7 +35,7 @@ blurb: Barbe High School has built a reputation as one of Southwest Louisiana's
   of playoff participation and district success. Historically, Barbe's defining
   era was under Jimmy Shaver. He coached the Bucs for 29 seasons beginning his
   tenure in the fall of 1982, winning 8 outright district titles and 27 playoff
-  appearances as well as back-to-back playoff appearances (1986-87). In 2012,
+  appearances as well as back-to-back semi-final appearances (1986-87). In 2012,
   the Bucs came up just short in the State Championship finishing as runner-ups
   (14-2) in what is considered to be their best season in program history.
 ---
