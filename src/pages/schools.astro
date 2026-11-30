@@ -1,13 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import { schools, regions, regionName, mediaDay } from '../lib/data.js';
+import { schools, regions, regionName, mediaDay, divisions, DIVISIONS } from '../lib/data.js';
+const divBySlug = new Map();
+divisions.list.forEach((d) => { d.select.forEach((slug, i) => divBySlug.set(slug, { div: d.id, pool: 'select', order: i })); d.nonSelect.forEach((slug, i) => divBySlug.set(slug, { div: d.id, pool: 'non-select', order: i })); });
 const mediaBySlug = new Map(mediaDay.schools.map((m) => [m.slug, m]));
 const regionData = regions.map((r) => ({ id: r.id, name: r.name, label: r.label, bounds: r.bounds, count: schools.filter((s) => s.region === r.id).length }));
 const schoolData = schools.map((s) => ({
   slug: s.slug, title: s.title, mascot: s.mascot || '', city: s.city || '', region: s.region, regionName: regionName(s.region),
   lat: s.lat, lng: s.lng, classification: s.classification || '', color: /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#1647FF',
   logo: s.logo || '', founded: s.founded || '', enrollment: s.enrollment || '', coach: s.coach || '', stadium: s.stadium || '', record: s.record || '',
-  website: s.website || '', blurb: s.blurb || '', media: mediaBySlug.has(s.slug) ? { date: mediaBySlug.get(s.slug).date, note: mediaBySlug.get(s.slug).note } : null, stats: s.stats, funFacts: s.funFacts, photos: s.photos.map((p) => ({ image: p.image, alt: p.alt || s.title, photographer: p.photographer || '' })),
+  website: s.website || '', blurb: s.blurb || '', div: divBySlug.get(s.slug) || null, media: mediaBySlug.has(s.slug) ? { date: mediaBySlug.get(s.slug).date, note: mediaBySlug.get(s.slug).note } : null, stats: s.stats, funFacts: s.funFacts, photos: s.photos.map((p) => ({ image: p.image, alt: p.alt || s.title, photographer: p.photographer || '' })),
 }));
 ---
 <Base title="Schools" description="Explore Louisiana high school football programs on an interactive map. Pick a region, then hover a pin for school info, stats, fun facts, and photos.">
@@ -23,12 +25,22 @@ const schoolData = schools.map((s) => ({
         {regionData.map((r) => <option value={r.id}>{r.name}</option>)}
       </select>
     </label>
+    <label class="sch-region sch-div"><span class="sr">Division</span>
+      <select id="schdiv" aria-label="Choose a division">
+        <option value="all">All divisions</option>
+        {DIVISIONS.map((d) => <option value={d}>Division {d}</option>)}
+      </select>
+    </label>
     <div class="sch-find">
       <label class="dv-search"><span class="sr">Search for a school</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="schq" type="search" autocomplete="off" placeholder="Search a school, mascot, or city" role="combobox" aria-expanded="false" aria-controls="schsug" aria-autocomplete="list" /></label>
       <ul id="schsug" class="sch-sug" role="listbox" aria-label="Matching schools" hidden></ul>
     </div>
-    <button type="button" id="schmd" class="dv-switch sch-md" role="switch" aria-checked="false" aria-label="Show only Media Day schools"><span class="dv-opt dv-n">All schools</span><span class="dv-opt dv-s">Media Day</span><span class="dv-knob" aria-hidden="true"></span></button>
+    <div class="sch-switches">
+      <button type="button" id="schsel" class="dv-switch sch-md sch-sel" role="switch" aria-checked="false" aria-disabled="true" aria-label="Show select schools (off shows non-select). Pick a division first." title="Pick a division to switch between Select and Non-Select"><span class="dv-opt dv-n">Non-Select</span><span class="dv-opt dv-s">Select</span><span class="dv-knob" aria-hidden="true"></span></button>
+      <button type="button" id="schmd" class="dv-switch sch-md" role="switch" aria-checked="false" aria-label="Show only Media Day schools"><span class="dv-opt dv-n">All schools</span><span class="dv-opt dv-s">Media Day</span><span class="dv-knob" aria-hidden="true"></span></button>
+    </div>
   </div>
+  <p class="muted sch-md-intro" id="schdivi" hidden>{divisions.intro}</p>
   <p class="muted sch-md-intro" id="schmdi" hidden>{mediaDay.intro}</p>
 </div>
 
@@ -60,7 +72,7 @@ import 'leaflet/dist/leaflet.css';
 
 type Stat = { label: string; value?: string };
 type Photo = { image: string; alt: string; photographer: string };
-type School = { slug: string; title: string; mascot: string; city: string; region: string; regionName: string; lat: number; lng: number; classification: string; color: string; logo: string; founded: string; enrollment: string; coach: string; stadium: string; record: string; website: string; blurb: string; media: { date: string; note: string } | null; stats: Stat[]; funFacts: string[]; photos: Photo[] };
+type School = { slug: string; title: string; mascot: string; city: string; region: string; regionName: string; lat: number; lng: number; classification: string; color: string; logo: string; founded: string; enrollment: string; coach: string; stadium: string; record: string; website: string; blurb: string; div: { div: string; pool: string; order: number } | null; media: { date: string; note: string } | null; stats: Stat[]; funFacts: string[]; photos: Photo[] };
 type Region = { id: string; name: string; label: string; bounds: [[number, number], [number, number]]; count: number };
 
 const data = JSON.parse(document.getElementById('sch-data')!.textContent || '{}') as { regions: Region[]; schools: School[] };
@@ -73,6 +85,12 @@ const sug = document.getElementById('schsug')!;
 const mdSwitch = document.getElementById('schmd')!;
 const mdIntro = document.getElementById('schmdi')!;
 const stepLabel = document.getElementById('step-label')!;
+const divSel = document.getElementById('schdiv') as HTMLSelectElement;
+const selSwitch = document.getElementById('schsel')!;
+const divIntro = document.getElementById('schdivi')!;
+const listEl = document.getElementById('schlist')!;
+const listItems = new Map([...listEl.querySelectorAll<HTMLElement>('li')].map((li) => [li.dataset.slug!, li]));
+const DIVISIONS_ALL = ['5A', '4A', '3A', '2A', '1A'];
 const STATE: L.LatLngBoundsExpression = [[28.9, -94.05], [33.02, -88.8]];
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -116,7 +134,11 @@ data.schools.forEach((s) => {
 
 let current = 'all';
 let mediaOnly = false;
-const pool = () => (mediaOnly ? data.schools.filter((s) => s.media) : data.schools);
+let division = 'all';
+let selPool: 'select' | 'non-select' = 'non-select';
+const inDiv = (s: School) => division === 'all' || (!!s.div && s.div.div === division && s.div.pool === selPool);
+const pool = () => data.schools.filter((s) => (!mediaOnly || s.media) && inDiv(s));
+const poolName = () => (division === 'all' ? '' : `Division ${division} ${selPool === 'select' ? 'Select' : 'Non-Select'}`);
 let pinned = false;
 let shown: School | null = null;
 let hideTimer = 0;
@@ -128,12 +150,18 @@ const matches = (s: School, text: string) => { const words = norm(text).split(' 
 function paintList() {
   const text = q.value.trim();
   const ok = new Set(pool().filter((s) => (current === 'all' || s.region === current) && (!text || matches(s, text))).map((s) => s.slug));
-  document.querySelectorAll<HTMLElement>('#schlist li').forEach((li) => { li.hidden = !ok.has(li.dataset.slug!); });
+  listItems.forEach((li, slug) => { li.hidden = !ok.has(slug); });
+  // With a division picked, list schools in the order set in the admin; otherwise A to Z.
+  const order = division === 'all' ? data.schools : [...data.schools].sort((a, b) => (a.div && b.div && a.div.div === b.div.div && a.div.pool === b.div.pool ? a.div.order - b.div.order : 0) || a.title.localeCompare(b.title));
+  if (division !== 'all') order.sort((a, b) => Number(!inDiv(a)) - Number(!inDiv(b)));
+  order.forEach((s) => { const li = listItems.get(s.slug); if (li) listEl.appendChild(li); });
   const n = ok.size;
   const r = data.regions.find((x) => x.id === current);
-  document.getElementById('sch-rn')!.textContent = `${mediaOnly ? 'Media Day: ' : ''}${r ? r.name : 'All of Louisiana'}`;
+  const prefix = [mediaOnly ? 'Media Day' : '', poolName()].filter(Boolean).join(' · ');
+  document.getElementById('sch-rn')!.textContent = `${prefix ? `${prefix}: ` : ''}${r ? r.name : 'All of Louisiana'}`;
   let hint = '';
-  if (mediaOnly && pool().length === 0) hint = '. No Media Day schools have been picked yet.';
+  if (division !== 'all' && pool().length === 0) hint = `. No ${mediaOnly ? 'Media Day ' : ''}schools have been added to ${poolName()} yet.`;
+  else if (mediaOnly && pool().length === 0) hint = '. No Media Day schools have been picked yet.';
   else if (text) hint = ` matching "${text}"`;
   else if (current === 'all' && !mediaOnly) hint = '. Pick a region to see the pins.';
   document.getElementById('sch-cnt')!.textContent = `${n} ${n === 1 ? 'school' : 'schools'}${hint}`;
@@ -148,14 +176,15 @@ function pick(id: string, fly = true) {
   pinLayer.clearLayers();
   drawRegions();
   // State view: region bubbles normally; with Media Day on, show every Media Day pin at once.
-  if (!r && !mediaOnly) {
+  if (!r && !mediaOnly && division === 'all') {
     map.removeLayer(pinLayer); regionLayer.addTo(map); back.hidden = true;
     stepLabel.innerHTML = '<b>1</b> Choose a region or search';
     if (fly) map.flyToBounds(STATE, { duration: 0.8 });
     return;
   }
   map.removeLayer(regionLayer); pinLayer.addTo(map); back.hidden = !r;
-  stepLabel.innerHTML = `<b>2</b> Hover or tap a pin${mediaOnly ? ' (Media Day schools only)' : ''}`;
+  const only = [mediaOnly ? 'Media Day' : '', poolName()].filter(Boolean).join(', ');
+  stepLabel.innerHTML = `<b>2</b> Hover or tap a pin${only ? ` (${only} schools only)` : ''}`;
   const shownSchools = pool().filter((s) => !r || s.region === id);
   shownSchools.forEach((s) => markers.get(s.slug)!.addTo(pinLayer));
   if (!fly) return;
@@ -171,7 +200,23 @@ function setMedia(on: boolean) {
   pick(current);
 }
 
+function setDivision(id: string, p: 'select' | 'non-select' = selPool) {
+  division = DIVISIONS_ALL.includes(id) ? id : 'all';
+  selPool = p;
+  divSel.value = division;
+  const off = division === 'all';
+  selSwitch.setAttribute('aria-checked', String(selPool === 'select'));
+  selSwitch.setAttribute('aria-disabled', String(off));
+  selSwitch.setAttribute('aria-label', `Show select schools (off shows non-select)${off ? '. Pick a division first.' : ''}`);
+  selSwitch.title = off ? 'Pick a division to switch between Select and Non-Select' : '';
+  divIntro.hidden = off || !divIntro.textContent!.trim();
+  closeSug();
+  // Keep the region if it still has schools in this division; otherwise zoom back out to the state.
+  pick(current !== 'all' && !pool().some((s) => s.region === current) ? 'all' : current);
+}
+
 function goTo(s: School) {
+  if (!pool().includes(s)) { if (division !== 'all') setDivision('all'); if (mediaOnly && !s.media) setMedia(false); }
   closeSug();
   if (current !== s.region) pick(s.region, false);
   el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
@@ -219,7 +264,7 @@ q.addEventListener('blur', () => setTimeout(closeSug, 120));
 
 function cardHtml(s: School) {
   const photo = s.photos[0];
-  const facts = [['Record', s.record], ['Class', s.classification], ['Coach', s.coach], ['Stadium', s.stadium], ['Founded', s.founded], ['Enrollment', s.enrollment]].filter(([, v]) => v);
+  const facts = [['Record', s.record], ['Class', s.classification], ['Division', s.div ? `${s.div.div} ${s.div.pool === 'select' ? 'Select' : 'Non-Select'}` : ''], ['Coach', s.coach], ['Stadium', s.stadium], ['Founded', s.founded], ['Enrollment', s.enrollment]].filter(([, v]) => v);
   const hero = photo
     ? `<img class="sch-hero" src="${esc(photo.image)}" alt="${esc(photo.alt)}">`
     : `<span class="sch-hero sch-hero-ph" style="--sc:${s.color};--si:${ink(s.color)}">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : `<b>${esc(initials(s.title))}</b>`}</span>`;
@@ -286,8 +331,16 @@ document.getElementById('schlist')!.addEventListener('click', (e) => {
   const s = data.schools.find((x) => x.slug === b.dataset.slug); if (s) goTo(s);
 });
 
-const fromHash = location.hash.slice(1);
+divSel.addEventListener('change', () => setDivision(divSel.value));
+selSwitch.addEventListener('click', () => {
+  if (division === 'all') { divSel.focus(); return; }
+  setDivision(division, selPool === 'select' ? 'non-select' : 'select');
+});
+
+const fromHash = location.hash.slice(1).toLowerCase();
+const hashDiv = fromHash.match(/^(\d)a(?:-(select|non-select))?$/);
 if (fromHash === 'media-day') setMedia(true);
+else if (hashDiv) setDivision(`${hashDiv[1]}A`, (hashDiv[2] as 'select' | 'non-select') || 'non-select');
 else pick(data.regions.some((r) => r.id === fromHash) ? fromHash : 'all');
 </script>
 </Base>

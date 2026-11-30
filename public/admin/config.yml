@@ -232,6 +232,37 @@ collections:
               - {label: "Media Day date or time (optional, like Aug. 14, 4 PM)", name: date, widget: string, required: false}
               - {label: "Note (optional, shown on the school card)", name: note, widget: string, required: false}
 
+  - name: divisions
+    label: Divisions (map)
+    files:
+      - label: Divisions 1A to 5A
+        name: divisions
+        file: src/content/settings/divisions.json
+        format: json
+        fields:
+          - {label: "Short intro (optional, shown above the map when someone picks a division)", name: intro, widget: string, required: false}
+          - label: "Divisions (open one to edit it; drag schools up or down to change the order they show in on the map page)"
+            name: divisions
+            widget: list
+            allow_add: false
+            summary: "{{fields.division}}"
+            fields:
+              - {label: Division, name: division, widget: select, options: ["5A", "4A", "3A", "2A", "1A"]}
+              - label: "Select schools (shown when someone picks Select)"
+                name: select
+                widget: list
+                required: false
+                summary: "{{fields.school}}"
+                fields:
+                  - {label: School, name: school, widget: relation, collection: schools, value_field: "{{slug}}", search_fields: [title, city, mascot], display_fields: [title]}
+              - label: "Non-select schools (shown when someone picks Non-Select)"
+                name: nonSelect
+                widget: list
+                required: false
+                summary: "{{fields.school}}"
+                fields:
+                  - {label: School, name: school, widget: relation, collection: schools, value_field: "{{slug}}", search_fields: [title, city, mascot], display_fields: [title]}
+
   - name: settings
     label: Site text
     files:
