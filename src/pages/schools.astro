@@ -10,6 +10,7 @@ schools.forEach((s) => {
   const d = divBySlug.get(s.slug);
   if (d && want && d.pool !== want) divBySlug.set(s.slug, { ...d, pool: want, order: 1000 + d.order });
 });
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 const DISTRICTS = Array.from({ length: 11 }, (_, i) => String(i + 1));
 const selOf = (s) => /^select$/i.test(String(s.selectStatus || '').trim()) ? 'select' : /^non[- ]?select$/i.test(String(s.selectStatus || '').trim()) ? 'non-select' : '';
 const mediaBySlug = new Map(mediaDay.schools.map((m) => [m.slug, m]));
@@ -17,7 +18,7 @@ const regionData = regions.map((r) => ({ id: r.id, name: r.name, label: r.label,
 const schoolData = schools.map((s) => ({
   slug: s.slug, title: s.title, mascot: s.mascot || '', city: s.city || '', region: s.region, regionName: regionName(s.region),
   lat: s.lat, lng: s.lng, classification: s.classification || '', color: /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#1647FF',
-  logo: s.logo || '', district: DISTRICTS.includes(String(s.district ?? '').trim()) ? String(s.district).trim() : '', sel: (divBySlug.get(s.slug) || {}).pool || selOf(s), founded: s.founded || '', enrollment: s.enrollment || '', coach: s.coach || '', stadium: s.stadium || '', record: s.record || '',
+  logo: s.logo || '', district: DISTRICTS.includes(String(s.district ?? '').trim()) ? String(s.district).trim() : '', sel: (divBySlug.get(s.slug) || {}).pool || selOf(s), lhsaa: ROMAN.includes(String(s.lhsaaDivision ?? '').trim().toUpperCase()) ? String(s.lhsaaDivision).trim().toUpperCase() : '', founded: s.founded || '', enrollment: s.enrollment || '', coach: s.coach || '', stadium: s.stadium || '', record: s.record || '',
   website: s.website || '', blurb: s.blurb || '', div: divBySlug.get(s.slug) || null, media: mediaBySlug.has(s.slug) ? { date: mediaBySlug.get(s.slug).date, note: mediaBySlug.get(s.slug).note } : null, stats: s.stats, funFacts: s.funFacts, photos: s.photos.map((p) => ({ image: p.image, alt: p.alt || s.title, photographer: p.photographer || '' })),
 }));
 ---
@@ -46,11 +47,10 @@ const schoolData = schools.map((s) => ({
         {DISTRICTS.map((d) => <option value={d}>District {d}</option>)}
       </select>
     </label>
-    <label class="sch-region sch-div"><span class="sr">Select or Non-Select</span>
-      <select id="schsel" aria-label="Choose Select or Non-Select schools">
-        <option value="all">Select &amp; Non-Select</option>
-        <option value="select">Select</option>
-        <option value="non-select">Non-Select</option>
+    <label class="sch-region sch-div"><span class="sr">Division</span>
+      <select id="schlv" aria-label="Choose a Non-Select division">
+        <option value="all">All divisions</option>
+        {ROMAN.map((d) => <option value={d}>Non-Select {d}</option>)}
       </select>
     </label>
     <div class="sch-find">
@@ -58,6 +58,7 @@ const schoolData = schools.map((s) => ({
       <ul id="schsug" class="sch-sug" role="listbox" aria-label="Matching schools" hidden></ul>
     </div>
     <div class="sch-switches">
+      <button type="button" id="schsel" class="dv-switch sch-md sch-sel" role="switch" aria-checked="false" aria-label="Show Select divisions (off shows Non-Select divisions)"><span class="dv-opt dv-n">Non-Select</span><span class="dv-opt dv-s">Select</span><span class="dv-knob" aria-hidden="true"></span></button>
       <button type="button" id="schmd" class="dv-switch sch-md" role="switch" aria-checked="false" aria-label="Show only Media Day schools"><span class="dv-opt dv-n">All schools</span><span class="dv-opt dv-s">Media Day</span><span class="dv-knob" aria-hidden="true"></span></button>
     </div>
   </div>
@@ -93,7 +94,7 @@ import 'leaflet/dist/leaflet.css';
 
 type Stat = { label: string; value?: string };
 type Photo = { image: string; alt: string; photographer: string };
-type School = { slug: string; title: string; mascot: string; city: string; region: string; regionName: string; lat: number; lng: number; classification: string; color: string; logo: string; founded: string; enrollment: string; coach: string; stadium: string; record: string; district: string; sel: string; website: string; blurb: string; div: { div: string; pool: string; order: number } | null; media: { date: string; note: string } | null; stats: Stat[]; funFacts: string[]; photos: Photo[] };
+type School = { slug: string; title: string; mascot: string; city: string; region: string; regionName: string; lat: number; lng: number; classification: string; color: string; logo: string; founded: string; enrollment: string; coach: string; stadium: string; record: string; district: string; sel: string; lhsaa: string; website: string; blurb: string; div: { div: string; pool: string; order: number } | null; media: { date: string; note: string } | null; stats: Stat[]; funFacts: string[]; photos: Photo[] };
 type Region = { id: string; name: string; label: string; bounds: [[number, number], [number, number]]; count: number };
 
 const data = JSON.parse(document.getElementById('sch-data')!.textContent || '{}') as { regions: Region[]; schools: School[] };
@@ -107,7 +108,8 @@ const mdSwitch = document.getElementById('schmd')!;
 const mdIntro = document.getElementById('schmdi')!;
 const stepLabel = document.getElementById('step-label')!;
 const divSel = document.getElementById('schdiv') as HTMLSelectElement;
-const selSel = document.getElementById('schsel') as HTMLSelectElement;
+const selSwitch = document.getElementById('schsel')!;
+const lvSel = document.getElementById('schlv') as HTMLSelectElement;
 const distSel = document.getElementById('schdist') as HTMLSelectElement;
 const divIntro = document.getElementById('schdivi')!;
 const listEl = document.getElementById('schlist')!;
@@ -160,12 +162,15 @@ let current = 'all';
 let mediaOnly = false;
 let division = 'all';
 let district = 'all';
-let selPool: 'all' | 'select' | 'non-select' = 'all';
-const inDiv = (s: School) => (division === 'all' || (!!s.div && s.div.div === division)) && (district === 'all' || s.district === district) && (selPool === 'all' || s.sel === selPool);
-const filtered = () => division !== 'all' || district !== 'all' || selPool !== 'all';
+let selPool: 'select' | 'non-select' = 'non-select';
+let lhsaa = 'all';
+const poolLabel = () => (selPool === 'select' ? 'Select' : 'Non-Select');
+// The push button picks Select or Non-Select; the Division dropdown (I to V) then shows that side's divisions.
+const inDiv = (s: School) => (division === 'all' || (!!s.div && s.div.div === division)) && (district === 'all' || s.district === district) && (lhsaa === 'all' || (s.lhsaa === lhsaa && s.sel === selPool));
+const filtered = () => division !== 'all' || district !== 'all' || lhsaa !== 'all';
 const pool = () => data.schools.filter((s) => (!mediaOnly || s.media) && inDiv(s));
 const distName = (s: { district: string; div: { div: string } | null; classification: string }) => (s.district ? `District ${s.district}${s.div || s.classification ? `-${s.div ? s.div.div : s.classification}` : ''}` : '');
-const poolName = () => [division !== 'all' ? `Class ${division}` : '', district !== 'all' ? `District ${district}${division !== 'all' ? `-${division}` : ''}` : '', selPool === 'select' ? 'Select' : selPool === 'non-select' ? 'Non-Select' : ''].filter((x, i, a) => x && !(i === 0 && a[1])).join(' ');
+const poolName = () => [division !== 'all' ? `Class ${division}` : '', district !== 'all' ? `District ${district}${division !== 'all' ? `-${division}` : ''}` : '', lhsaa !== 'all' ? `${poolLabel()} Division ${lhsaa}` : ''].filter((x, i, a) => x && !(i === 0 && a[1])).join(' ');
 let pinned = false;
 let shown: School | null = null;
 let hideTimer = 0;
@@ -228,11 +233,17 @@ function setMedia(on: boolean) {
 }
 
 const DISTRICTS_ALL = Array.from({ length: 11 }, (_, i) => String(i + 1));
-function setDivision(id: string, p: string = selPool, dist: string = district) {
+const ROMAN_ALL = ['I', 'II', 'III', 'IV', 'V'];
+function setDivision(id: string, p: string = selPool, dist: string = district, lv: string = lhsaa) {
   division = DIVISIONS_ALL.includes(id) ? id : 'all';
-  selPool = p === 'select' || p === 'non-select' ? p : 'all';
+  selPool = p === 'select' ? 'select' : 'non-select';
   district = DISTRICTS_ALL.includes(dist) ? dist : 'all';
-  divSel.value = division; selSel.value = selPool; distSel.value = district;
+  lhsaa = ROMAN_ALL.includes(lv) ? lv : 'all';
+  divSel.value = division; distSel.value = district;
+  selSwitch.setAttribute('aria-checked', String(selPool === 'select'));
+  lvSel.setAttribute('aria-label', `Choose a ${poolLabel()} division`);
+  lvSel.querySelectorAll('option').forEach((o) => { if (o.value !== 'all') o.textContent = `${poolLabel()} ${o.value}`; });
+  lvSel.value = lhsaa;
   divIntro.hidden = division === 'all' || !divIntro.textContent!.trim();
   closeSug();
   // Keep the region if it still has schools in this division; otherwise zoom back out to the state.
@@ -240,7 +251,7 @@ function setDivision(id: string, p: string = selPool, dist: string = district) {
 }
 
 function goTo(s: School) {
-  if (!pool().includes(s)) { if (filtered()) setDivision('all', 'all', 'all'); if (mediaOnly && !s.media) setMedia(false); }
+  if (!pool().includes(s)) { if (filtered()) setDivision('all', selPool, 'all', 'all'); if (mediaOnly && !s.media) setMedia(false); }
   closeSug();
   if (current !== s.region) pick(s.region, false);
   el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
@@ -288,7 +299,7 @@ q.addEventListener('blur', () => setTimeout(closeSug, 120));
 
 function cardHtml(s: School) {
   const photo = s.photos[0];
-  const facts = [['Record', s.record], ['Class', [s.div ? s.div.div : s.classification, s.sel === 'select' ? 'Select' : s.sel === 'non-select' ? 'Non-Select' : ''].filter(Boolean).join(' ')], ['District', distName(s)], ['Coach', s.coach], ['Stadium', s.stadium], ['Founded', s.founded], ['Enrollment', s.enrollment]].filter(([, v]) => v);
+  const facts = [['Record', s.record], ['Class', s.div ? s.div.div : s.classification], ['Division', [s.lhsaa ? `Division ${s.lhsaa}` : '', s.sel === 'select' ? 'Select' : s.sel === 'non-select' ? 'Non-Select' : ''].filter(Boolean).join(' ')], ['District', distName(s)], ['Coach', s.coach], ['Stadium', s.stadium], ['Founded', s.founded], ['Enrollment', s.enrollment]].filter(([, v]) => v);
   const hero = photo
     ? `<img class="sch-hero" src="${esc(photo.image)}" alt="${esc(photo.alt)}">`
     : `<span class="sch-hero sch-hero-ph" style="--sc:${s.color};--si:${ink(s.color)}">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : `<b>${esc(initials(s.title))}</b>`}</span>`;
@@ -356,13 +367,14 @@ document.getElementById('schlist')!.addEventListener('click', (e) => {
 });
 
 divSel.addEventListener('change', () => setDivision(divSel.value));
-selSel.addEventListener('change', () => setDivision(division, selSel.value));
+selSwitch.addEventListener('click', () => setDivision(division, selPool === 'select' ? 'non-select' : 'select'));
+lvSel.addEventListener('change', () => setDivision(division, selPool, district, lvSel.value));
 distSel.addEventListener('change', () => setDivision(division, selPool, distSel.value));
 
 const fromHash = location.hash.slice(1).toLowerCase();
 const hashDiv = fromHash.match(/^(\d)a(?:-(select|non-select))?$/);
 if (fromHash === 'media-day') setMedia(true);
-else if (hashDiv) setDivision(`${hashDiv[1]}A`, hashDiv[2] || 'all');
+else if (hashDiv) setDivision(`${hashDiv[1]}A`, hashDiv[2] || 'non-select');
 else pick(data.regions.some((r) => r.id === fromHash) ? fromHash : 'all');
 </script>
 </Base>
