@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/Base.astro';
+import { polls, rankingSets, photosOfWeek, stories, fmt } from '../../lib/data.js';
+// Ready-made drafts, built from the latest published content. Admins can edit before sending.
+const closed = polls.filter((p) => p.status === 'closed');
+const open = polls.filter((p) => p.status !== 'closed');
+const pollMsg = closed.length
+  ? closed.slice(0, 3).map((p) => `${(p.title || '').trim()}: ${p.winner || 'winner coming soon'}`).join('\n') + (open.length ? `\n\nThis week's polls are open now. Go vote!` : '')
+  : open.length ? `This week's polls are open: ${open.map((p) => (p.title || '').trim()).join(', ')}. Go vote!` : '';
+const latest = rankingSets[0];
+const top5 = ((latest && latest.players) || []).filter((p) => p && p.name).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)).slice(0, 5);
+const top5Msg = top5.map((p) => `#${p.rank} ${p.name}${p.school ? ` (${p.school})` : ''}${p.stats ? ` - ${p.stats}` : ''}`).join('\n');
+const potw = photosOfWeek.photos || [];
+const photoMsg = (photosOfWeek.intro ? photosOfWeek.intro + '\n\n' : '') + potw.map((p, i) => `#${i + 1} ${p.caption || p.alt || 'Photo'}${p.photographer ? ` by ${p.photographer}` : ''}`).join('\n');
+const story = stories[0];
+const templates = {
+  polls: { subject: closed.length ? 'The poll results are in' : 'New polls are open', message: pollMsg, link: '/polls/' },
+  top5: { subject: latest ? `New Top 5 players${latest.week ? ` for ${fmt(latest.week)}` : ''}` : 'New Top 5 players', message: top5Msg, link: '/rankings/' },
+  photos: { subject: `Photos of the Week${photosOfWeek.week ? `: ${fmt(photosOfWeek.week)}` : ''}`, message: photoMsg, link: '/photos/' },
+  news: { subject: story ? story.title : '', message: story ? (story.dek || story.description || story.excerpt || '') : '', link: story ? `/stories/${story.slug}/` : '' },
+};
+const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats'], ['photos', 'Photos of the Week'], ['news', 'Other news and updates']];
+---
+<Base title="Send notifications" description="Send alerts to Blue 42 subscribers.">
+<section class="pg"><div class="wrap">
+<div class="head"><span class="kick">Admin</span><h1>Send notifications.</h1>
+<p class="muted" style="max-width:600px">Pick a topic and we'll fill in an email draft from the latest content on the site. Edit it, then send. Only people who signed up for that topic get it.</p></div>
+
+<div id="n-msg" class="msg" hidden role="status" style="max-width:600px;margin-bottom:1.25rem"></div>
+<p id="n-loading" class="muted">Checking your access…</p>
+<div id="n-denied" hidden><p>You need to be logged in with an admin account to send notifications.</p><a class="pill" href="/account/?mode=login">Log in</a></div>
+
+<div id="n-app" hidden>
+<p class="muted" id="n-total" style="margin-top:0"></p>
+<form class="af" id="n-form" style="max-width:600px" novalidate>
+  <label>Topic<select name="topic" id="n-topic">{topics.map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
+  <p class="hint" id="n-reach" style="margin:-.5rem 0 0"></p>
+  <label>Subject / headline<input name="subject" maxlength="150" required></label>
+  <label>Message<textarea name="message" rows="8" maxlength="5000" required></textarea></label>
+  <label>Link <span class="hint">Where the "See it on Blue 42" button goes. A page like /polls/ or a full https:// link.</span><input name="link" maxlength="500"></label>
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap"><button class="pill" type="submit">Send now</button><button class="pill line" type="button" id="n-reset">Reset to draft</button></div>
+</form>
+<h2 style="margin:3rem 0 1rem;font-size:1.5rem">Recent sends</h2>
+<div class="arch" id="n-hist"><p class="muted">Nothing sent yet.</p></div>
+</div>
+</div></section>
+<script id="n-templates" type="application/json" set:html={JSON.stringify(templates)} />
+<script>
+  import { ready, api } from '../../lib/auth-client.js';
+  const $ = (id: string) => document.getElementById(id) as any;
+  const T = JSON.parse($('n-templates').textContent);
+  const LABEL: Record<string, string> = { polls: 'Poll results', top5: 'Top 5 players', photos: 'Photos of the Week', news: 'News' };
+  const f = $('n-form') as HTMLFormElement, msg = $('n-msg');
+  const say = (t: string, kind = '') => { msg.hidden = !t; msg.textContent = t; msg.className = 'msg' + (kind ? ' ' + kind : ''); };
+  let info: any = null, polling: any = null;
+  const el = (n: string) => f.elements.namedItem(n) as HTMLInputElement;
+  function fill() { const t = T[el('topic').value] || {}; el('subject').value = t.subject || ''; el('message').value = t.message || ''; el('link').value = t.link || ''; reach(); }
+  function reach() {
+    if (!info) return; const c = info.counts[el('topic').value] || { email: 0 };
+    $('n-reach').textContent = `${c.email} ${c.email === 1 ? 'person gets' : 'people get'} this email.`;
+  }
+  function renderHist(h: any[]) {
+    const box = $('n-hist'); box.replaceChildren();
+    if (!h.length) { box.innerHTML = '<p class="muted">Nothing sent yet.</p>'; return; }
+    for (const n of h) {
+      const row = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span');
+      a.textContent = `${LABEL[n.topic] || n.topic}: ${n.subject}`;
+      const when = new Date(n.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      b.className = 'muted'; b.style.textAlign = 'right';
+      b.textContent = n.status === 'sending' ? `Sending… · ${when}` : n.status === 'preview' ? `Preview only, not delivered: would reach ${n.emailSent} · ${when}` : `${n.emailSent} sent${n.failed ? `, ${n.failed} failed` : ''} · ${when}`;
+      if (n.error) b.title = n.error;
+      row.append(a, b); box.append(row);
+    }
+  }
+  async function load() {
+    info = await api('/api/notify');
+    $('n-total').textContent = `${info.total} ${info.total === 1 ? 'person has' : 'people have'} an account.` + (info.configured ? '' : ' Preview mode: Brevo is not connected yet, so sends are counted but not delivered.');
+    reach(); renderHist(info.history);
+    clearTimeout(polling);
+    if (info.history.some((n: any) => n.status === 'sending')) polling = setTimeout(() => load().catch(() => {}), 3000);
+  }
+  el('topic').addEventListener('change', fill);
+  $('n-reset').addEventListener('click', fill);
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const body = { topic: el('topic').value, subject: el('subject').value.trim(), message: el('message').value.trim(), link: el('link').value.trim() };
+    if (!body.subject || !body.message) return say('Add a subject and a message.', 'err');
+    const n = (info.counts[body.topic] || { email: 0 }).email;
+    if (!confirm(`Send "${body.subject}" to ${n} ${n === 1 ? 'recipient' : 'recipients'}? This can't be undone.`)) return;
+    f.querySelectorAll('button').forEach((b) => ((b as HTMLButtonElement).disabled = true));
+    try { await api('/api/notify', { method: 'POST', body: JSON.stringify(body) }); say(info.configured ? 'Sending now. Progress shows below.' : 'Saved in preview mode. Nothing was delivered because Brevo is not connected yet.', 'ok'); await load(); }
+    catch (e: any) { say(e.message, 'err'); } finally { f.querySelectorAll('button').forEach((b) => ((b as HTMLButtonElement).disabled = false)); }
+  });
+  ready.then(async ({ user }) => {
+    $('n-loading').hidden = true;
+    if (!user) { $('n-denied').hidden = false; return; }
+    try { await load(); $('n-app').hidden = false; fill(); }
+    catch (e: any) { $('n-denied').hidden = false; if (e.status === 403) $('n-denied').querySelector('p').textContent = 'Your account is not an admin. Ask the site owner to add your email to the admin list.'; }
+  });
+</script>
+</Base>

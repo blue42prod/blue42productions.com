@@ -41,6 +41,23 @@ Go to `your-site-address/admin` and click Login with GitHub. You will see: Stori
 - Schools map: open Schools (map) and add one entry per school. Pick its region, then paste the pin location. In Google Maps, right-click the school and click the numbers at the top to copy them: the first number is latitude, the second is longitude. Add stats, fun facts, and photos. They show in the card when someone hovers over the pin.
 - Replace every "Sample" item with real ones, or delete it. Open an item and use Delete entry.
 
+## Accounts and email alerts
+Visitors can make a free account with the **Sign up** button in the top right corner. They enter their email and a password, and can choose which alerts they want: weekly poll results, Top 5 player stats, Photos of the Week, and other news. They confirm their email, then manage everything at `/account/`.
+
+**Turn on sending (Brevo):**
+1. Make an account at brevo.com. Under Senders, Domains & Dedicated IPs, add and verify the email address alerts come from.
+2. Under SMTP & API, then API Keys, create a key.
+3. In Netlify open Project configuration, then Environment variables, and add:
+   - `BREVO_API_KEY`: the key from step 2
+   - `BREVO_SENDER_EMAIL`: the verified sender email
+   - `BREVO_SENDER_NAME` (optional): the From name. The default is Blue 42 Productions.
+   - `NOTIFY_ADMIN_EMAILS`: the emails of the site accounts allowed to send, separated by commas
+4. Redeploy. Until the Brevo key and sender are set, the send page runs in preview mode: it counts who would get each email and delivers nothing.
+
+**Who can send:** make a normal account on the site with your email, then either add that email to `NOTIFY_ADMIN_EMAILS` or, in Netlify under Identity, open your user and give them the role `admin`.
+
+**Sending an alert:** log in, open the top-right menu and click **Send notifications** (or go to `/admin/notify/`). Pick a topic. The draft fills itself in from the latest poll winners, Top 5 players or Photos of the Week. Edit it if you want and click Send now. Only people who picked that topic get it. Recent sends and delivery counts show under the form.
+
 ## Rules for players (they are minors)
 Only publish photos and names with permission. Never enter phone numbers or home addresses for players. Use the Request removal link on any page to take something down: delete the item in the admin.
 

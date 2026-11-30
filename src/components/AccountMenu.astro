@@ -1,0 +1,58 @@
+---
+// Top-right account button. Logged out: "Sign up" with a hover card. Logged in: avatar with a menu.
+---
+<div class="acct" id="acct">
+  <a class="pill acct-btn" id="acct-btn" href="/account/" aria-haspopup="true" aria-expanded="false" aria-controls="acct-pop">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2a6 6 0 0 0-6 6v3.6L4.3 15A1 1 0 0 0 5.2 16.5h13.6a1 1 0 0 0 .9-1.5L18 11.6V8a6 6 0 0 0-6-6Zm0 21a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 23Z"/></svg>
+    <span id="acct-label">Sign up</span>
+  </a>
+  <div class="acct-pop" id="acct-pop" role="menu">
+    <div id="acct-out">
+      <p class="acct-h">Get Blue 42 alerts</p>
+      <p class="acct-p">Free account. Get an email when poll results, the Top 5 players and Photos of the Week drop.</p>
+      <a class="pill" href="/account/?mode=signup" role="menuitem">Create account</a>
+      <a class="acct-lnk" href="/account/?mode=login" role="menuitem">I already have an account</a>
+    </div>
+    <div id="acct-in" hidden>
+      <p class="acct-h" id="acct-who"></p>
+      <a class="acct-item" href="/account/" role="menuitem">My alerts and account</a>
+      <a class="acct-item" href="/admin/notify/" id="acct-admin" role="menuitem" hidden>Send notifications</a>
+      <button class="acct-item" type="button" id="acct-logout" role="menuitem">Log out</button>
+    </div>
+  </div>
+</div>
+<script>
+  import { logout } from '@netlify/identity';
+  import { ready, api, onAuthChange } from '../lib/auth-client.js';
+  const root = document.getElementById('acct')!, btn = document.getElementById('acct-btn')!, label = document.getElementById('acct-label')!;
+  const out = document.getElementById('acct-out')!, inn = document.getElementById('acct-in')!, who = document.getElementById('acct-who')!, adm = document.getElementById('acct-admin')!;
+  let open = false;
+  const setOpen = (v: boolean) => { open = v; root.classList.toggle('open', v); btn.setAttribute('aria-expanded', String(v)); };
+  // Touch screens can't hover: first tap opens the card, second tap follows the link.
+  btn.addEventListener('click', (e) => { if (!matchMedia('(hover:hover)').matches && !open) { e.preventDefault(); setOpen(true); } });
+  document.addEventListener('click', (e) => { if (open && !root.contains(e.target as Node)) setOpen(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  root.addEventListener('focusin', () => setOpen(true));
+  root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) setOpen(false); });
+
+  async function render(user: any) {
+    out.hidden = !!user; inn.hidden = !user;
+    root.classList.toggle('in', !!user);
+    if (!user) { label.textContent = 'Sign up'; btn.setAttribute('href', '/account/?mode=signup'); adm.hidden = true; return; }
+    const name = (user.name || user.email || '').trim();
+    label.textContent = 'My alerts'; btn.setAttribute('href', '/account/');
+    who.textContent = name;
+    try { const me = await api('/api/account'); adm.hidden = !me.isAdmin; } catch { adm.hidden = true; }
+  }
+  document.getElementById('acct-logout')!.addEventListener('click', async () => { try { await logout(); } catch {} location.href = '/'; });
+
+  ready.then(({ user, callback }) => {
+    render(user);
+    // Email links (confirm account, reset password) land on the home page; send them to the account page.
+    if (callback && !location.pathname.startsWith('/account')) {
+      if (callback.type === 'recovery') { sessionStorage.setItem('b42-reset', '1'); location.href = '/account/?mode=reset'; }
+      else if (callback.type === 'confirmation') location.href = '/account/?welcome=1';
+    }
+  });
+  onAuthChange((_e, user) => render(user));
+</script>
