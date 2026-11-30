@@ -5,9 +5,7 @@ city: Lake Charles
 region: southwest
 lat: 30.1774
 lng: -93.2557
-classification: 5A
-selectStatus: Non-select
-mediaDay: false
+classification: 5A Non-Select
 color: "#4b9cd3"
 logo: /uploads/barbehigh.png.webp
 record: 9-2
@@ -28,6 +26,8 @@ photos:
     image: /uploads/e0f6913e-6bae-42f0-8625-4255b08e89cc.jpg
     photographer: Luke Blanchard
     alt: Jelandon Gray rushes for a first down vs. St. Thomas More
+selectStatus: Non-select
+mediaDay: false
 blurb: Barbe High School has built a reputation as one of Southwest Louisiana's
   established programs, representing Lake Charles, the Bucs have a long history
   of playoff participation and district success. Historically, Barbe's defining
