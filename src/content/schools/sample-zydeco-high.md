@@ -1,27 +1,33 @@
 ---
-title: Sample Zydeco High
-mascot: Tigers
-city: Opelousas
-region: acadiana
-lat: 30.5335
-lng: -92.0815
-classification: 4A
-color: "#4B2E83"
-founded: "1950"
-enrollment: "1,200"
-coach: Sample Coach
-stadium: Sample Memorial Stadium
-record: 8-2
+title: Barbe High School
+mascot: Buccaneers
+city: Lake Charles
+region: southwest
+lat: 30.1774
+lng: -93.2557
+classification: 5A
+color: "#4b9cd3"
+logo: /uploads/barbehigh.png.webp
+record: 9-2
+coach: Dennis Owens
+stadium: Buccaneer Stadium
+founded: "1971"
+enrollment: 1,908
 stats:
-  - label: State titles
-    value: "2"
-  - label: District titles
-    value: "11"
-  - label: Playoff trips
-    value: "24"
-funFacts:
-  - Sample fun fact. Replace with something only locals know about this school.
-  - Sample fun fact. Replace with a pregame tradition, a famous alum, or a rivalry story.
+  - label: State Titles
+    value: "0"
+  - label: District Titles
+    value: "15"
+  - label: Playoff Trips
+    value: "42"
+funFacts: []
 photos: []
-blurb: Sample school. Replace the name, pin location, stats, and photos in the admin page.
+blurb: Barbe High School has built a reputation as one of Southwest Louisiana's
+  established programs, representing Lake Charles, the Bucs have a long history
+  of playoff participation and district success. Historically, Barbe's defining
+  era was under Jimmy Shaver. He coached the Bucs for 29 seasons beginning his
+  tenure in the fall of 1982, winning 8 outright district titles and 27 playoff
+  appearances as well as back-to-back playoff appearances (1986-87). In 2012,
+  the Bucs came up just short in the State Championship finishing as runner-ups
+  (14-2) in what is considered to be their best season in program history.
 ---
