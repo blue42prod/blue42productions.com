@@ -130,7 +130,7 @@ collections:
             name: region
             widget: select
             options: [{label: North Louisiana, value: north}, {label: Central, value: central}, {label: Southwest, value: southwest}, {label: Acadiana, value: acadiana}, {label: Baton Rouge Area, value: baton-rouge}, {label: Northshore, value: northshore}, {label: Greater New Orleans, value: new-orleans}]
-          - {label: LHSAA class, name: classification, widget: string, required: false}
+          - {label: "LHSAA class (shown on the school card, like 5A)", name: classification, widget: string, required: false}
           - {label: "LHSAA division (for the division rankings)", name: division, widget: select, required: false, options: [{label: Division I, value: I}, {label: Division II, value: II}, {label: Division III, value: III}, {label: Division IV, value: IV}]}
           - {label: "Select or non-select", name: selectStatus, widget: select, required: false, options: [{label: Select, value: select}, {label: Non-select, value: non-select}]}
           - {label: Record, name: record, widget: string, required: false}
@@ -184,10 +184,12 @@ collections:
         options: [{label: North Louisiana, value: north}, {label: Central, value: central}, {label: Southwest, value: southwest}, {label: Acadiana, value: acadiana}, {label: Baton Rouge Area, value: baton-rouge}, {label: Northshore, value: northshore}, {label: Greater New Orleans, value: new-orleans}]
       - {label: "Pin latitude (in Google Maps, right-click the school and copy the first number, like 31.3113)", name: lat, widget: number, value_type: float}
       - {label: "Pin longitude (the second number, like -92.4451)", name: lng, widget: number, value_type: float}
-      - {label: LHSAA class, name: classification, widget: string, required: false}
-      - {label: "Select or Non-select (puts this school under Select or Non-Select in its division on the map; leave blank to keep what the Divisions list says)", name: selectStatus, widget: select, required: false, options: [{label: Select, value: select}, {label: Non-select, value: non-select}]}
+      - {label: "LHSAA class (shown on the school card, like 5A)", name: classification, widget: string, required: false}
+      - {label: "District (1 to 11; shown on the map and used by the District filter, for example District 5 in Class 5A shows as 5-5A)", name: district, widget: select, required: false, options: [{label: District 1, value: "1"}, {label: District 2, value: "2"}, {label: District 3, value: "3"}, {label: District 4, value: "4"}, {label: District 5, value: "5"}, {label: District 6, value: "6"}, {label: District 7, value: "7"}, {label: District 8, value: "8"}, {label: District 9, value: "9"}, {label: District 10, value: "10"}, {label: District 11, value: "11"}]}
+      - {label: "Select or Non-select (puts this school under Select or Non-Select for the map's Select / Non-Select push button; leave blank to keep what the Classes list says)", name: selectStatus, widget: select, required: false, options: [{label: Select, value: select}, {label: Non-select, value: non-select}]}
+      - {label: "LHSAA division (I to V; with the Select or Non-select setting above this puts the school in, for example, Non-Select Division I on the map)", name: lhsaaDivision, widget: select, required: false, options: [{label: Division I, value: I}, {label: Division II, value: II}, {label: Division III, value: III}, {label: Division IV, value: IV}, {label: Division V, value: V}]}
       - {label: "School color for the pin (like #1647FF)", name: color, widget: string, required: false}
-      - {label: "School logo (shown on the map pin, and on the school card when there is no photo; a square logo works best)", name: logo, widget: image, required: false}
+      - {label: "Map pin logo (shows inside this school's pin on the map and on its school card; any size or shape works, it is fitted to the pin automatically; leave blank to show the school's initials)", name: logo, widget: image, required: false}
       - {label: Season record, name: record, widget: string, required: false}
       - {label: Head coach, name: coach, widget: string, required: false}
       - {label: Stadium, name: stadium, widget: string, required: false}
@@ -234,21 +236,21 @@ collections:
               - {label: "Note (optional, shown on the school card)", name: note, widget: string, required: false}
 
   - name: divisions
-    label: Divisions (map)
+    label: Classes (map)
     files:
-      - label: Divisions 1A to 5A
+      - label: Classes 1A to 5A
         name: divisions
         file: src/content/settings/divisions.json
         format: json
         fields:
-          - {label: "Short intro (optional, shown above the map when someone picks a division)", name: intro, widget: string, required: false}
-          - label: "Divisions (open one to edit it; drag schools up or down to change the order they show in on the map page)"
+          - {label: "Short intro (optional, shown above the map when someone picks a class)", name: intro, widget: string, required: false}
+          - label: "Classes (open one to edit it; drag schools up or down to change the order they show in on the map page)"
             name: divisions
             widget: list
             allow_add: false
             summary: "{{fields.division}}"
             fields:
-              - {label: Division, name: division, widget: select, options: ["5A", "4A", "3A", "2A", "1A"]}
+              - {label: Class, name: division, widget: select, options: ["5A", "4A", "3A", "2A", "1A"]}
               - label: "Select schools (shown when someone picks Select)"
                 name: select
                 widget: list
