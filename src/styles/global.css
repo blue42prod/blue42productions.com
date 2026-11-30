@@ -287,3 +287,12 @@ nav a{font-weight:400}
 .ptab.on{background:var(--blue);color:#fff}
 .pollset .pp{display:none;margin-top:0}.pollset .pp.on{display:block}
 }
+
+/* Laptop-friendly sizing: keep large images within the visible screen height so the whole picture fits without scrolling. */
+.pic,.ph{max-height:72vh}
+.feat .pic,.feat .ph,.story-body>.pic{max-height:min(62vh,560px)}
+.lb img{max-height:min(78vh,calc(100vh - 9rem))}
+.sch-map{height:min(68vh,600px)}
+.yt-frame{max-height:70vh;margin-inline:auto;max-width:calc(70vh * 16 / 9)}
+@media(min-width:900px){.potw .ptile:first-child .pic,.potw .ptile:first-child .ph{min-height:300px;max-height:64vh}}
+@media(min-width:641px) and (max-height:900px){.hc{--cw:min(58vw,380px,calc((100vh - var(--hh,90px) - 7rem) / 1.25))}}
