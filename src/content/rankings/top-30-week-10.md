@@ -2,15 +2,17 @@
 title: Top 42 (sample)
 week: 2026-11-09
 entries:
-  - rank: 2
-    team: Sample Cypress High
-    region: north
+  - color: "#Ba0c2f"
     classification: 5A
+    rank: 1
     division: I
     selectStatus: non-select
-    move: same
-    blurb: Sample blurb. Replace with the real team and your write-up.
-  - rank: 1
+    record: 10-2
+    move: up
+    region: north
+    blurb: ""
+    team: Ruston
+  - rank: 2
     team: Sample Bayou High
     region: acadiana
     classification: 5A
@@ -392,12 +394,12 @@ players:
     number: "28"
     name: Sample Player 4
     rank: 4
+    division: I
+    selectStatus: non-select
     permission: false
     move: same
     region: southwest
     school: Sample High D
-    division: I
-    selectStatus: non-select
     classYear: "2027"
     weight: "208"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -408,12 +410,12 @@ players:
     number: "35"
     name: Sample Player 5
     rank: 5
+    division: II
+    selectStatus: non-select
     permission: false
     move: up
     region: central
     school: Sample High E
-    division: II
-    selectStatus: non-select
     classYear: "2027"
     weight: "215"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -424,12 +426,12 @@ players:
     number: "42"
     name: Sample Player 6
     rank: 6
+    division: III
+    selectStatus: non-select
     permission: false
     move: same
     region: northshore
     school: Sample High F
-    division: III
-    selectStatus: non-select
     classYear: "2028"
     weight: "222"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -440,12 +442,12 @@ players:
     number: "49"
     name: Sample Player 7
     rank: 7
+    division: IV
+    selectStatus: non-select
     permission: false
     move: down
     region: acadiana
     school: Sample High G
-    division: IV
-    selectStatus: non-select
     classYear: "2027"
     weight: "229"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -456,12 +458,12 @@ players:
     number: "56"
     name: Sample Player 8
     rank: 8
+    division: I
+    selectStatus: select
     permission: false
     move: up
     region: north
     school: Sample High H
-    division: I
-    selectStatus: select
     classYear: "2029"
     weight: "236"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -472,12 +474,12 @@ players:
     number: "63"
     name: Sample Player 9
     rank: 9
+    division: II
+    selectStatus: select
     permission: false
     move: same
     region: new-orleans
     school: Sample High I
-    division: II
-    selectStatus: select
     classYear: "2027"
     weight: "243"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -488,12 +490,12 @@ players:
     number: "70"
     name: Sample Player 10
     rank: 10
+    division: III
+    selectStatus: select
     permission: false
     move: up
     region: baton-rouge
     school: Sample High J
-    division: III
-    selectStatus: select
     classYear: "2027"
     weight: "250"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -504,12 +506,12 @@ players:
     number: "77"
     name: Sample Player 11
     rank: 11
+    division: IV
+    selectStatus: select
     permission: false
     move: same
     region: southwest
     school: Sample High K
-    division: IV
-    selectStatus: select
     classYear: "2028"
     weight: "257"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -520,12 +522,12 @@ players:
     number: "84"
     name: Sample Player 12
     rank: 12
+    division: I
+    selectStatus: non-select
     permission: false
     move: down
     region: central
     school: Sample High L
-    division: I
-    selectStatus: non-select
     classYear: "2027"
     weight: "264"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -536,12 +538,12 @@ players:
     number: "91"
     name: Sample Player 13
     rank: 13
+    division: II
+    selectStatus: non-select
     permission: false
     move: up
     region: northshore
     school: Sample High M
-    division: II
-    selectStatus: non-select
     classYear: "2029"
     weight: "181"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -552,12 +554,12 @@ players:
     number: "98"
     name: Sample Player 14
     rank: 14
+    division: III
+    selectStatus: non-select
     permission: false
     move: same
     region: acadiana
     school: Sample High N
-    division: III
-    selectStatus: non-select
     classYear: "2027"
     weight: "188"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -568,12 +570,12 @@ players:
     number: "6"
     name: Sample Player 15
     rank: 15
+    division: IV
+    selectStatus: non-select
     permission: false
     move: up
     region: north
     school: Sample High O
-    division: IV
-    selectStatus: non-select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -584,12 +586,12 @@ players:
     number: "13"
     name: Sample Player 16
     rank: 16
+    division: I
+    selectStatus: select
     permission: false
     move: same
     region: new-orleans
     school: Sample High P
-    division: I
-    selectStatus: select
     classYear: "2028"
     weight: "202"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -600,12 +602,12 @@ players:
     number: "20"
     name: Sample Player 17
     rank: 17
+    division: II
+    selectStatus: select
     permission: false
     move: down
     region: baton-rouge
     school: Sample High Q
-    division: II
-    selectStatus: select
     classYear: "2027"
     weight: "209"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -616,12 +618,12 @@ players:
     number: "27"
     name: Sample Player 18
     rank: 18
+    division: III
+    selectStatus: select
     permission: false
     move: up
     region: southwest
     school: Sample High R
-    division: III
-    selectStatus: select
     classYear: "2029"
     weight: "216"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -632,12 +634,12 @@ players:
     number: "34"
     name: Sample Player 19
     rank: 19
+    division: IV
+    selectStatus: select
     permission: false
     move: same
     region: central
     school: Sample High S
-    division: IV
-    selectStatus: select
     classYear: "2027"
     weight: "223"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -648,12 +650,12 @@ players:
     number: "41"
     name: Sample Player 20
     rank: 20
+    division: I
+    selectStatus: non-select
     permission: false
     move: up
     region: northshore
     school: Sample High T
-    division: I
-    selectStatus: non-select
     classYear: "2027"
     weight: "230"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -664,12 +666,12 @@ players:
     number: "48"
     name: Sample Player 21
     rank: 21
+    division: II
+    selectStatus: non-select
     permission: false
     move: same
     region: acadiana
     school: Sample High U
-    division: II
-    selectStatus: non-select
     classYear: "2028"
     weight: "237"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -680,12 +682,12 @@ players:
     number: "55"
     name: Sample Player 22
     rank: 22
+    division: III
+    selectStatus: non-select
     permission: false
     move: down
     region: north
     school: Sample High V
-    division: III
-    selectStatus: non-select
     classYear: "2027"
     weight: "244"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -696,12 +698,12 @@ players:
     number: "62"
     name: Sample Player 23
     rank: 23
+    division: IV
+    selectStatus: non-select
     permission: false
     move: up
     region: new-orleans
     school: Sample High W
-    division: IV
-    selectStatus: non-select
     classYear: "2029"
     weight: "251"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -712,12 +714,12 @@ players:
     number: "69"
     name: Sample Player 24
     rank: 24
+    division: I
+    selectStatus: select
     permission: false
     move: same
     region: baton-rouge
     school: Sample High X
-    division: I
-    selectStatus: select
     classYear: "2027"
     weight: "258"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -728,12 +730,12 @@ players:
     number: "76"
     name: Sample Player 25
     rank: 25
+    division: II
+    selectStatus: select
     permission: false
     move: up
     region: southwest
     school: Sample High Y
-    division: II
-    selectStatus: select
     classYear: "2027"
     weight: "265"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -744,12 +746,12 @@ players:
     number: "83"
     name: Sample Player 26
     rank: 26
+    division: III
+    selectStatus: select
     permission: false
     move: same
     region: central
     school: Sample High Z
-    division: III
-    selectStatus: select
     classYear: "2028"
     weight: "182"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -760,12 +762,12 @@ players:
     number: "90"
     name: Sample Player 27
     rank: 27
+    division: IV
+    selectStatus: select
     permission: false
     move: down
     region: northshore
     school: Sample High A
-    division: IV
-    selectStatus: select
     classYear: "2027"
     weight: "189"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -776,12 +778,12 @@ players:
     number: "97"
     name: Sample Player 28
     rank: 28
+    division: I
+    selectStatus: non-select
     permission: false
     move: up
     region: acadiana
     school: Sample High B
-    division: I
-    selectStatus: non-select
     classYear: "2029"
     weight: "196"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -792,12 +794,12 @@ players:
     number: "5"
     name: Sample Player 29
     rank: 29
+    division: II
+    selectStatus: non-select
     permission: false
     move: same
     region: north
     school: Sample High C
-    division: II
-    selectStatus: non-select
     classYear: "2027"
     weight: "203"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -808,12 +810,12 @@ players:
     number: "12"
     name: Sample Player 30
     rank: 30
+    division: III
+    selectStatus: non-select
     permission: false
     move: up
     region: new-orleans
     school: Sample High D
-    division: III
-    selectStatus: non-select
     classYear: "2027"
     weight: "210"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -824,12 +826,12 @@ players:
     number: "1"
     name: Sample Player 31
     rank: 31
+    division: IV
+    selectStatus: non-select
     permission: false
     move: same
     region: north
     school: Sample High A
-    division: IV
-    selectStatus: non-select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -839,12 +841,12 @@ players:
     number: "8"
     name: Sample Player 32
     rank: 32
+    division: I
+    selectStatus: select
     permission: false
     move: same
     region: central
     school: Sample High B
-    division: I
-    selectStatus: select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -854,12 +856,12 @@ players:
     number: "15"
     name: Sample Player 33
     rank: 33
+    division: II
+    selectStatus: select
     permission: false
     move: same
     region: southwest
     school: Sample High C
-    division: II
-    selectStatus: select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -869,12 +871,12 @@ players:
     number: "22"
     name: Sample Player 34
     rank: 34
+    division: III
+    selectStatus: select
     permission: false
     move: same
     region: acadiana
     school: Sample High D
-    division: III
-    selectStatus: select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -884,12 +886,12 @@ players:
     number: "29"
     name: Sample Player 35
     rank: 35
+    division: IV
+    selectStatus: select
     permission: false
     move: same
     region: baton-rouge
     school: Sample High E
-    division: IV
-    selectStatus: select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -899,12 +901,12 @@ players:
     number: "36"
     name: Sample Player 36
     rank: 36
+    division: I
+    selectStatus: non-select
     permission: false
     move: same
     region: northshore
     school: Sample High F
-    division: I
-    selectStatus: non-select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -914,12 +916,12 @@ players:
     number: "43"
     name: Sample Player 37
     rank: 37
+    division: II
+    selectStatus: non-select
     permission: false
     move: same
     region: new-orleans
     school: Sample High A
-    division: II
-    selectStatus: non-select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -929,12 +931,12 @@ players:
     number: "50"
     name: Sample Player 38
     rank: 38
+    division: III
+    selectStatus: non-select
     permission: false
     move: same
     region: north
     school: Sample High B
-    division: III
-    selectStatus: non-select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -944,12 +946,12 @@ players:
     number: "57"
     name: Sample Player 39
     rank: 39
+    division: IV
+    selectStatus: non-select
     permission: false
     move: same
     region: central
     school: Sample High C
-    division: IV
-    selectStatus: non-select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -959,12 +961,12 @@ players:
     number: "64"
     name: Sample Player 40
     rank: 40
+    division: I
+    selectStatus: select
     permission: false
     move: same
     region: southwest
     school: Sample High D
-    division: I
-    selectStatus: select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -974,12 +976,12 @@ players:
     number: "71"
     name: Sample Player 41
     rank: 41
+    division: II
+    selectStatus: select
     permission: false
     move: same
     region: acadiana
     school: Sample High E
-    division: II
-    selectStatus: select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
@@ -989,12 +991,12 @@ players:
     number: "78"
     name: Sample Player 42
     rank: 42
+    division: III
+    selectStatus: select
     permission: false
     move: same
     region: baton-rouge
     school: Sample High F
-    division: III
-    selectStatus: select
     classYear: "2027"
     weight: "195"
     blurb: Sample blurb. Replace with the real player and your write-up.
