@@ -6,6 +6,8 @@ region: baton-rouge
 lat: 30.25978951215236
 lng: -90.9905057460942
 classification: 5A
+selectStatus: Non-select
+mediaDay: false
 color: "#592D80"
 logo: https://static.hudl.com/users/temp/19218098_88c8a75c8c554770b019a487bd894fd6.png
 record: 8-4

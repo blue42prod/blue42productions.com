@@ -6,6 +6,8 @@ region: new-orleans
 lat: 29.9511
 lng: -90.0715
 classification: 4A
+selectStatus: Non-select
+mediaDay: false
 color: "#4B2E83"
 founded: "1950"
 enrollment: "1,200"

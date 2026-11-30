@@ -1,15 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
-import { schools, regions, regionName, mediaDay, divisions, DIVISIONS } from '../lib/data.js';
+import { schools, regions, regionName, schoolsMapText, DIVISIONS, schoolDivision, schoolPool } from '../lib/data.js';
+const orderOf = (s) => (Number.isFinite(Number(s.mapOrder)) && s.mapOrder !== null && s.mapOrder !== '' ? Number(s.mapOrder) : Infinity);
 const divBySlug = new Map();
-divisions.list.forEach((d) => { d.select.forEach((slug, i) => divBySlug.set(slug, { div: d.id, pool: 'select', order: i })); d.nonSelect.forEach((slug, i) => divBySlug.set(slug, { div: d.id, pool: 'non-select', order: i })); });
-const mediaBySlug = new Map(mediaDay.schools.map((m) => [m.slug, m]));
+DIVISIONS.forEach((id) => ['select', 'non-select'].forEach((p) => {
+  schools.filter((s) => schoolDivision(s) === id && schoolPool(s) === p)
+    .sort((a, b) => orderOf(a) - orderOf(b) || a.title.localeCompare(b.title))
+    .forEach((s, i) => divBySlug.set(s.slug, { div: id, pool: p, order: i }));
+}));
+const isMedia = (s) => s.mediaDay === true || s.mediaDay === 'true';
 const regionData = regions.map((r) => ({ id: r.id, name: r.name, label: r.label, bounds: r.bounds, count: schools.filter((s) => s.region === r.id).length }));
 const schoolData = schools.map((s) => ({
   slug: s.slug, title: s.title, mascot: s.mascot || '', city: s.city || '', region: s.region, regionName: regionName(s.region),
-  lat: s.lat, lng: s.lng, classification: s.classification || '', color: /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#1647FF',
+  lat: s.lat, lng: s.lng, classification: schoolDivision(s) || s.classification || '', color: /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#1647FF',
   logo: s.logo || '', founded: s.founded || '', enrollment: s.enrollment || '', coach: s.coach || '', stadium: s.stadium || '', record: s.record || '',
-  website: s.website || '', blurb: s.blurb || '', div: divBySlug.get(s.slug) || null, media: mediaBySlug.has(s.slug) ? { date: mediaBySlug.get(s.slug).date, note: mediaBySlug.get(s.slug).note } : null, stats: s.stats, funFacts: s.funFacts, photos: s.photos.map((p) => ({ image: p.image, alt: p.alt || s.title, photographer: p.photographer || '' })),
+  website: s.website || '', blurb: s.blurb || '', div: divBySlug.get(s.slug) || null, media: isMedia(s) ? { date: s.mediaDayDate || '', note: s.mediaDayNote || '' } : null, stats: s.stats, funFacts: s.funFacts, photos: s.photos.map((p) => ({ image: p.image, alt: p.alt || s.title, photographer: p.photographer || '' })),
 }));
 ---
 <Base title="Schools" description="Explore Louisiana high school football programs on an interactive map. Pick a region, then hover a pin for school info, stats, fun facts, and photos.">
@@ -40,8 +45,8 @@ const schoolData = schools.map((s) => ({
       <button type="button" id="schmd" class="dv-switch sch-md" role="switch" aria-checked="false" aria-label="Show only Media Day schools"><span class="dv-opt dv-n">All schools</span><span class="dv-opt dv-s">Media Day</span><span class="dv-knob" aria-hidden="true"></span></button>
     </div>
   </div>
-  <p class="muted sch-md-intro" id="schdivi" hidden>{divisions.intro}</p>
-  <p class="muted sch-md-intro" id="schmdi" hidden>{mediaDay.intro}</p>
+  <p class="muted sch-md-intro" id="schdivi" hidden>{schoolsMapText.divisionIntro}</p>
+  <p class="muted sch-md-intro" id="schmdi" hidden>{schoolsMapText.mediaDayIntro}</p>
 </div>
 
 <div class="sch-wrap">
@@ -57,7 +62,7 @@ const schoolData = schools.map((s) => ({
     <li data-region={s.region} data-slug={s.slug} data-media={s.media ? '1' : undefined}>
       <button type="button" class="sch-item" data-slug={s.slug} style={`--sc:${s.color}`}>
         <span class="sch-dot" aria-hidden="true"></span>
-        <span><b>{s.title}</b><span class="muted">{[s.mascot, s.city, s.classification ? `Class ${s.classification}` : ''].filter(Boolean).join(' · ')}</span></span>
+        <span><b>{s.title}</b><span class="muted">{[s.mascot, s.city, s.div ? `${s.div.div} ${s.div.pool === 'select' ? 'Select' : 'Non-Select'}` : (s.classification ? `Class ${s.classification}` : ''), s.media ? 'Media Day' : ''].filter(Boolean).join(' · ')}</span></span>
       </button>
     </li>
   ))}
@@ -264,7 +269,7 @@ q.addEventListener('blur', () => setTimeout(closeSug, 120));
 
 function cardHtml(s: School) {
   const photo = s.photos[0];
-  const facts = [['Record', s.record], ['Class', s.classification], ['Division', s.div ? `${s.div.div} ${s.div.pool === 'select' ? 'Select' : 'Non-Select'}` : ''], ['Coach', s.coach], ['Stadium', s.stadium], ['Founded', s.founded], ['Enrollment', s.enrollment]].filter(([, v]) => v);
+  const facts = [['Record', s.record], ['Class', s.div ? '' : s.classification], ['Division', s.div ? `${s.div.div} ${s.div.pool === 'select' ? 'Select' : 'Non-Select'}` : ''], ['Coach', s.coach], ['Stadium', s.stadium], ['Founded', s.founded], ['Enrollment', s.enrollment]].filter(([, v]) => v);
   const hero = photo
     ? `<img class="sch-hero" src="${esc(photo.image)}" alt="${esc(photo.alt)}">`
     : `<span class="sch-hero sch-hero-ph" style="--sc:${s.color};--si:${ink(s.color)}">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : `<b>${esc(initials(s.title))}</b>`}</span>`;

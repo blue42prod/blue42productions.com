@@ -6,6 +6,8 @@ region: northshore
 lat: 30.5044
 lng: -90.4612
 classification: 5A
+selectStatus: Non-select
+mediaDay: false
 color: "#C8102E"
 founded: "1950"
 enrollment: "1,200"

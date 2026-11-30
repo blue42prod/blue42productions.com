@@ -6,6 +6,8 @@ region: central
 lat: 31.7607
 lng: -93.0863
 classification: 3A
+selectStatus: Non-select
+mediaDay: false
 color: "#0A7A3B"
 founded: "1950"
 enrollment: "1,200"

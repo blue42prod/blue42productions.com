@@ -6,6 +6,8 @@ region: baton-rouge
 lat: 30.6485
 lng: -91.1565
 classification: 5A
+selectStatus: Non-select
+mediaDay: false
 color: "#75BDEB"
 logo: /uploads/img_2493.jpeg
 record: 9-3

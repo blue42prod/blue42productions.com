@@ -6,6 +6,8 @@ region: baton-rouge
 lat: 30.489711
 lng: -90.875088
 classification: 5A
+selectStatus: Non-select
+mediaDay: false
 color: "#006A38"
 record: 7-5
 coach: Chris Harrell
