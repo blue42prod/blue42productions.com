@@ -1,17 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
+import { publicAlertSignupEnabled } from '../lib/alert-signup.js';
 const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats'], ['photos', 'Photos of the Week'], ['news', 'Other news and updates']];
 ---
-<Base title="Your account" description="Create a free Blue 42 account and get email alerts for poll results, Top 5 players and Photos of the Week.">
+<Base title="Your account" description={publicAlertSignupEnabled ? 'Create a free Blue 42 account and get email alerts for poll results, Top 5 players and Photos of the Week.' : 'Log in to manage your Blue 42 account.'}>
 <section class="pg"><div class="wrap">
-<div class="head"><span class="kick">Blue 42 alerts</span><h1 id="a-title">Never miss a drop.</h1>
-<p class="muted" id="a-sub" style="max-width:560px">Make a free account and we'll email you when weekly poll results, the Top 5 player stats and Photos of the Week go live.</p></div>
+<div class="head"><span class="kick">Blue 42 alerts</span><h1 id="a-title">{publicAlertSignupEnabled ? 'Never miss a drop.' : 'Welcome back.'}</h1>
+<p class="muted" id="a-sub" style="max-width:560px">{publicAlertSignupEnabled ? "Make a free account and we'll email you when weekly poll results, the Top 5 player stats and Photos of the Week go live." : 'Log in to change your alerts.'}</p></div>
 
 <div id="a-msg" class="msg" hidden role="status" style="max-width:560px;margin-bottom:1.25rem"></div>
 <p id="a-loading" class="muted">Loading…</p>
 
 <!-- Sign up -->
-<form class="af" id="f-signup" hidden novalidate>
+{publicAlertSignupEnabled && <form class="af" id="f-signup" hidden novalidate>
   <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
   <label>Create a password<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
   <details class="af-more"><summary>Choose your alerts <span class="hint">(all are on by default)</span></summary>
@@ -23,14 +24,14 @@ const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats']
   <p class="hint" style="margin:0">By creating an account you agree to get email alerts from Blue 42 Productions. Every email has an unsubscribe link, and you can change your alerts here any time.</p>
   <button class="pill" type="submit">Create account</button>
   <p class="hint" style="margin:0">Already have an account? <button type="button" class="linkbtn" data-mode="login">Log in</button></p>
-</form>
+</form>}
 
 <!-- Log in -->
 <form class="af" id="f-login" hidden novalidate>
   <label>Email<input name="email" type="email" required autocomplete="email"></label>
   <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
   <button class="pill" type="submit">Log in</button>
-  <p class="hint" style="margin:0"><button type="button" class="linkbtn" data-mode="forgot">Forgot your password?</button> · New here? <button type="button" class="linkbtn" data-mode="signup">Create an account</button></p>
+  <p class="hint" style="margin:0"><button type="button" class="linkbtn" data-mode="forgot">Forgot your password?</button>{publicAlertSignupEnabled && <> · New here? <button type="button" class="linkbtn" data-mode="signup">Create an account</button></>}</p>
 </form>
 
 <!-- Forgot password -->
@@ -65,9 +66,10 @@ const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats']
 
 <script>
   import { signup, login, logout, requestPasswordRecovery, updateUser, AuthError } from '@netlify/identity';
+  import { publicAlertSignupEnabled } from '../lib/alert-signup.js';
   import { ready, api } from '../lib/auth-client.js';
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
-  const forms = ['signup', 'login', 'forgot', 'reset', 'prefs'];
+  const forms = publicAlertSignupEnabled ? ['signup', 'login', 'forgot', 'reset', 'prefs'] : ['login', 'forgot', 'reset', 'prefs'];
   const msg = $('a-msg');
   const say = (t: string, kind: 'ok' | 'err' | '' = '') => { msg.hidden = !t; msg.textContent = t; msg.className = 'msg' + (kind ? ' ' + kind : ''); };
   const titles: Record<string, [string, string]> = {
@@ -108,8 +110,9 @@ const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats']
     } catch (e: any) { show('login'); say(e.status === 401 ? 'Please log in again.' : errText(e), 'err'); }
   }
 
-  ($('f-signup') as HTMLFormElement).addEventListener('submit', async (ev) => {
+  document.getElementById('f-signup')?.addEventListener('submit', async (ev) => {
     ev.preventDefault(); const f = ev.target as HTMLFormElement, d = fd(f);
+    if (!publicAlertSignupEnabled) return;
     const email = String(d.get('email') || '').trim(), password = String(d.get('password') || '');
     if (!email || !email.includes('@')) return say('Enter your email.', 'err');
     if (password.length < 8) return say('Your password needs at least 8 characters.', 'err');
@@ -165,7 +168,7 @@ const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats']
     if (user && (callback?.type === 'recovery' || q.get('mode') === 'reset' && sessionStorage.getItem('b42-reset'))) return show('reset');
     if (user) return loadPrefs(callback?.type === 'confirmation' || q.get('welcome') ? 'Email confirmed. Your alerts are on.' : '');
     const m = q.get('mode');
-    show(m === 'login' || m === 'forgot' ? m : 'signup');
+    show(m === 'forgot' ? 'forgot' : m === 'login' || !publicAlertSignupEnabled ? 'login' : 'signup');
   });
 </script>
 </Base>
