@@ -1,27 +1,27 @@
 {
   "shuffle": true,
-  "seconds": 4,
+  "seconds": 5,
   "photos": [
     {
-      "image": "/uploads/img_3464.jpeg",
-      "caption": "Alexandria smoke",
-      "alt": "Alexandria game - purple unis.",
-      "photographer": "Tyler Gandy",
+      "image": "/uploads/dsc02785.jpg",
+      "caption": "Purple Ashes",
+      "alt": "The ASH Trojans take the field against the West Monroe Rebels",
+      "photographer": "Camden Lewis",
       "permission": true
     },
     {
-      "caption": "Ahmad Hudson vs. Catholic",
-      "alt": "Ahmad Hudson standing leaning",
+      "caption": "5 Star TE Ahmad Hudson moment of silence before home game.",
+      "alt": "5 Star TE Ahmad Hudson moment of silence before home game.",
       "photographer": "Ben Tannehill",
       "permission": true,
       "image": "/uploads/img_3566.jpeg"
     },
     {
-      "caption": "Tulane",
-      "alt": "Tulane player in stands",
-      "photographer": "Cade Carlson",
+      "caption": "Micah Levy gets the Spartans ready to face their cross-town rivals of St. Amant.",
+      "alt": "Micah Levy gets the Spartans ready to face their cross-town rivals of St. Amant.",
+      "photographer": "Camden Lewis",
       "permission": true,
-      "image": "/uploads/img_8925.jpeg"
+      "image": "/uploads/dsc00818.jpg"
     },
     {
       "caption": "Tulane smoke",
@@ -31,8 +31,8 @@
       "image": "/uploads/img_8144.jpeg"
     },
     {
-      "caption": "Wahlahii",
-      "alt": "Destrehan player with chain",
+      "caption": "Malachi Dabney",
+      "alt": "Destrehan RB Malachi Dabney wins influencer AJ Greene's GLD chain for earning the MVP award against Hahnville.",
       "photographer": "Tyler Gandy",
       "permission": true,
       "image": "/uploads/img_3586.jpeg"
