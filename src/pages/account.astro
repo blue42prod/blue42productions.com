@@ -1,0 +1,171 @@
+---
+import Base from '../layouts/Base.astro';
+const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats'], ['photos', 'Photos of the Week'], ['news', 'Other news and updates']];
+---
+<Base title="Your account" description="Create a free Blue 42 account and get email alerts for poll results, Top 5 players and Photos of the Week.">
+<section class="pg"><div class="wrap">
+<div class="head"><span class="kick">Blue 42 alerts</span><h1 id="a-title">Never miss a drop.</h1>
+<p class="muted" id="a-sub" style="max-width:560px">Make a free account and we'll email you when weekly poll results, the Top 5 player stats and Photos of the Week go live.</p></div>
+
+<div id="a-msg" class="msg" hidden role="status" style="max-width:560px;margin-bottom:1.25rem"></div>
+<p id="a-loading" class="muted">Loading…</p>
+
+<!-- Sign up -->
+<form class="af" id="f-signup" hidden novalidate>
+  <label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+  <label>Create a password<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  <details class="af-more"><summary>Choose your alerts <span class="hint">(all are on by default)</span></summary>
+    <div class="af" style="margin-top:.9rem">
+    <fieldset><legend>Email me about</legend>
+      {topics.map(([v, l]) => <label class="ck"><input type="checkbox" name="topics" value={v} checked> {l}</label>)}
+    </fieldset></div>
+  </details>
+  <p class="hint" style="margin:0">By creating an account you agree to get email alerts from Blue 42 Productions. Every email has an unsubscribe link, and you can change your alerts here any time.</p>
+  <button class="pill" type="submit">Create account</button>
+  <p class="hint" style="margin:0">Already have an account? <button type="button" class="linkbtn" data-mode="login">Log in</button></p>
+</form>
+
+<!-- Log in -->
+<form class="af" id="f-login" hidden novalidate>
+  <label>Email<input name="email" type="email" required autocomplete="email"></label>
+  <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+  <button class="pill" type="submit">Log in</button>
+  <p class="hint" style="margin:0"><button type="button" class="linkbtn" data-mode="forgot">Forgot your password?</button> · New here? <button type="button" class="linkbtn" data-mode="signup">Create an account</button></p>
+</form>
+
+<!-- Forgot password -->
+<form class="af" id="f-forgot" hidden novalidate>
+  <label>Email<input name="email" type="email" required autocomplete="email"></label>
+  <button class="pill" type="submit">Email me a reset link</button>
+  <p class="hint" style="margin:0"><button type="button" class="linkbtn" data-mode="login">Back to log in</button></p>
+</form>
+
+<!-- Set new password (after reset link) -->
+<form class="af" id="f-reset" hidden novalidate>
+  <label>New password<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+  <button class="pill" type="submit">Save new password</button>
+</form>
+
+<!-- Logged in: alert settings -->
+<form class="af" id="f-prefs" hidden novalidate>
+  <label>Email <span class="hint" id="p-email"></span></label>
+  <label>Your name<input name="name" autocomplete="name" maxlength="80"></label>
+  <label class="ck"><input type="checkbox" name="emailOn"> Email me alerts <span class="hint">(untick to pause all emails)</span></label>
+  <fieldset><legend>Tell me about</legend>
+    {topics.map(([v, l]) => <label class="ck"><input type="checkbox" name="topics" value={v}> {l}</label>)}
+  </fieldset>
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center">
+    <button class="pill" type="submit">Save my alerts</button>
+    <a class="pill line" href="/admin/notify/" id="p-admin" hidden>Send notifications</a>
+    <button class="pill line" type="button" id="p-logout">Log out</button>
+  </div>
+  <p class="hint" style="margin:0"><button type="button" class="linkbtn" id="p-delete">Stop all alerts and remove my details</button></p>
+</form>
+</div></section>
+
+<script>
+  import { signup, login, logout, requestPasswordRecovery, updateUser, AuthError } from '@netlify/identity';
+  import { ready, api } from '../lib/auth-client.js';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const forms = ['signup', 'login', 'forgot', 'reset', 'prefs'];
+  const msg = $('a-msg');
+  const say = (t: string, kind: 'ok' | 'err' | '' = '') => { msg.hidden = !t; msg.textContent = t; msg.className = 'msg' + (kind ? ' ' + kind : ''); };
+  const titles: Record<string, [string, string]> = {
+    signup: ['Never miss a drop.', "Make a free account and we'll email you when weekly poll results, the Top 5 player stats and Photos of the Week go live."],
+    login: ['Welcome back.', 'Log in to change your alerts.'],
+    forgot: ['Reset your password.', "Enter your email and we'll send you a link."],
+    reset: ['Choose a new password.', ''],
+    prefs: ['Your alerts.', 'Pick how and what we send you. Changes save when you press Save.'],
+  };
+  function show(mode: string) {
+    forms.forEach((f) => ($('f-' + f).hidden = f !== mode));
+    $('a-loading').hidden = true;
+    $('a-title').textContent = titles[mode][0]; $('a-sub').textContent = titles[mode][1]; $('a-sub').hidden = !titles[mode][1];
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.addEventListener('click', () => { say(''); show(b.dataset.mode!); }));
+  const fd = (f: HTMLFormElement) => new FormData(f);
+  const errText = (e: any) => {
+    if (e instanceof AuthError) {
+      if (e.status === 401 || e.status === 400) return 'That email and password don’t match.';
+      if (e.status === 422) return e.message || 'Check your email and password (8+ characters).';
+      if (e.status === 429) return 'Too many tries. Wait a few minutes and try again.';
+      if (e.status === 403) return 'Sign ups are closed right now.';
+    }
+    return (e && e.message) || 'Something went wrong. Try again.';
+  };
+  const busy = (f: HTMLFormElement, on: boolean) => f.querySelectorAll('button').forEach((b) => (b.disabled = on));
+
+  async function loadPrefs(note = '') {
+    try {
+      const me = await api('/api/account');
+      const f = $('f-prefs') as HTMLFormElement;
+      $('p-email').textContent = me.email;
+      (f.elements.namedItem('name') as HTMLInputElement).value = me.name || '';
+      (f.elements.namedItem('emailOn') as HTMLInputElement).checked = me.emailOn;
+      f.querySelectorAll<HTMLInputElement>('input[name=topics]').forEach((c) => (c.checked = me.topics.includes(c.value)));
+      $('p-admin').hidden = !me.isAdmin;
+      show('prefs'); if (note) say(note, 'ok');
+    } catch (e: any) { show('login'); say(e.status === 401 ? 'Please log in again.' : errText(e), 'err'); }
+  }
+
+  ($('f-signup') as HTMLFormElement).addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const f = ev.target as HTMLFormElement, d = fd(f);
+    const email = String(d.get('email') || '').trim(), password = String(d.get('password') || '');
+    if (!email || !email.includes('@')) return say('Enter your email.', 'err');
+    if (password.length < 8) return say('Your password needs at least 8 characters.', 'err');
+    busy(f, true); say('Creating your account…');
+    const prefs = { email_on: true, topics: d.getAll('topics').map(String) };
+    try {
+      const user = await signup(email, password, prefs);
+      if (user.emailVerified || (user as any).confirmedAt) await loadPrefs('You’re in! Your alerts are on.');
+      else { forms.forEach((x) => ($('f-' + x).hidden = true)); $('a-title').textContent = 'Check your email.'; $('a-sub').hidden = true; say(`We sent a confirmation link to ${email}. Click it to turn on your alerts.`, 'ok'); }
+    } catch (e) { say(errText(e), 'err'); } finally { busy(f, false); }
+  });
+
+  ($('f-login') as HTMLFormElement).addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const f = ev.target as HTMLFormElement, d = fd(f);
+    busy(f, true); say('Logging in…');
+    try { await login(String(d.get('email') || '').trim(), String(d.get('password') || '')); say(''); await loadPrefs(); }
+    catch (e) { say(errText(e), 'err'); } finally { busy(f, false); }
+  });
+
+  ($('f-forgot') as HTMLFormElement).addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const f = ev.target as HTMLFormElement;
+    busy(f, true);
+    try { await requestPasswordRecovery(String(fd(f).get('email') || '').trim()); say('If that email has an account, a reset link is on its way.', 'ok'); }
+    catch (e) { say(errText(e), 'err'); } finally { busy(f, false); }
+  });
+
+  ($('f-reset') as HTMLFormElement).addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const f = ev.target as HTMLFormElement, pw = String(fd(f).get('password') || '');
+    if (pw.length < 8) return say('Your password needs at least 8 characters.', 'err');
+    busy(f, true);
+    try { await updateUser({ password: pw }); sessionStorage.removeItem('b42-reset'); await loadPrefs('Password saved.'); }
+    catch (e) { say(errText(e), 'err'); } finally { busy(f, false); }
+  });
+
+  ($('f-prefs') as HTMLFormElement).addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const f = ev.target as HTMLFormElement, d = fd(f);
+    busy(f, true);
+    try {
+      await api('/api/account', { method: 'PUT', body: JSON.stringify({ name: d.get('name'), emailOn: d.get('emailOn') === 'on', topics: d.getAll('topics') }) });
+      await loadPrefs('Saved. Your alerts are updated.');
+    } catch (e) { say(errText(e), 'err'); } finally { busy(f, false); }
+  });
+
+  $('p-logout').addEventListener('click', async () => { try { await logout(); } catch {} location.href = '/'; });
+  $('p-delete').addEventListener('click', async () => {
+    if (!confirm('Stop all alerts and remove your alert choices?')) return;
+    try { await api('/api/account', { method: 'DELETE' }); await logout().catch(() => {}); location.href = '/'; } catch (e) { say(errText(e), 'err'); }
+  });
+
+  ready.then(({ user, callback }) => {
+    const q = new URLSearchParams(location.search);
+    if (callback?.type === 'error') say(callback.message || 'That link has expired. Try again.', 'err');
+    if (user && (callback?.type === 'recovery' || q.get('mode') === 'reset' && sessionStorage.getItem('b42-reset'))) return show('reset');
+    if (user) return loadPrefs(callback?.type === 'confirmation' || q.get('welcome') ? 'Email confirmed. Your alerts are on.' : '');
+    const m = q.get('mode');
+    show(m === 'login' || m === 'forgot' ? m : 'signup');
+  });
+</script>
+</Base>

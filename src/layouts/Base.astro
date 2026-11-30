@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AccountMenu from '../components/AccountMenu.astro';
 const { title, description, type = 'website', image = '/logo-dark.png', schema } = Astro.props;
 const full = title === 'Home' ? 'Blue 42 Productions | Louisiana High School Football' : `${title} | Blue 42 Productions`;
 const url = new URL(Astro.url.pathname, Astro.site);
@@ -24,6 +25,7 @@ const nav = [['Stories', '/stories/'], ['Photos', '/photos/'], ['Creators', '/cr
 <a class="brand" href="/" aria-label="Blue 42 Productions home"><img class="lgl" src="/logo-light.png" alt="Blue 42 Productions" width="64" height="64"><img class="lgd" src="/logo-dark.png" alt="Blue 42 Productions" width="64" height="64"></a>
 <nav aria-label="Main">{nav.map(([n, h]) => <a href={h} aria-current={Astro.url.pathname.startsWith(h) ? 'page' : undefined}>{n}</a>)}</nav>
 <button id="theme" class="pill line" type="button" aria-label="Switch light or dark mode">Light / Dark</button>
+<AccountMenu />
 </div></header>
 <script is:inline>(function(){var h=document.querySelector('header');if(!h)return;function s(){document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}s();if(window.ResizeObserver)new ResizeObserver(s).observe(h);else addEventListener('resize',s)})();</script>
 <main id="main"><slot /></main>
