@@ -11,7 +11,7 @@ h1{font-size:clamp(2.75rem,8vw,5.5rem);font-weight:800}h2{font-size:clamp(1.9rem
 .muted{color:var(--muted)}.kick{display:block;color:var(--link);font-weight:700;font-size:.95rem;margin-bottom:1rem}
 header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px)}
 .bar{display:flex;align-items:center;gap:2rem;padding-top:.75rem;padding-bottom:.75rem}
-.brand{display:block;line-height:0}.brand img{height:64px;width:64px;border-radius:12px}.lgd{display:none}
+.brand{display:block;line-height:0}.brand img{height:64px;width:64px;object-fit:cover;border-radius:12px}.lgd{display:none}
 :root[data-theme="dark"] .lgl{display:none}:root[data-theme="dark"] .lgd{display:block}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .lgl{display:none}:root:not([data-theme="light"]) .lgd{display:block}}
 nav{display:flex;gap:1.6rem;margin-left:auto;flex-wrap:wrap}nav a{text-decoration:none;font-weight:500;color:var(--muted)}nav a:hover,nav a[aria-current=page]{color:var(--fg)}
