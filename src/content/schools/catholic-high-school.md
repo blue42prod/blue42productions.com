@@ -6,8 +6,6 @@ region: baton-rouge
 lat: 30.441038
 lng: -91.157052
 classification: 5A
-selectStatus: Select
-mediaDay: false
 color: "#F15525"
 record: 9-3
 coach: Hudson Fuller

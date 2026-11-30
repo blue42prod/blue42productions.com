@@ -6,8 +6,6 @@ region: baton-rouge
 lat: 30.578272
 lng: -90.949427
 classification: 5A
-selectStatus: Non-select
-mediaDay: false
 color: "#0033A0"
 record: 2-8
 coach: Randell Legette
