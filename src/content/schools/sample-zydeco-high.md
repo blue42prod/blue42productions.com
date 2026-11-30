@@ -23,7 +23,11 @@ stats:
   - label: Playoff Trips
     value: "42"
 funFacts: []
-photos: []
+photos:
+  - permission: true
+    image: /uploads/e0f6913e-6bae-42f0-8625-4255b08e89cc.jpg
+    photographer: Luke Blanchard
+    alt: Jelandon Gray rushes for a first down vs. St. Thomas More
 blurb: Barbe High School has built a reputation as one of Southwest Louisiana's
   established programs, representing Lake Charles, the Bucs have a long history
   of playoff participation and district success. Historically, Barbe's defining
