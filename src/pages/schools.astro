@@ -32,6 +32,7 @@ const schoolData = schools.map((s) => ({
 <div class="sch-steps">
   <span class="sch-step" id="step-label"><b>1</b> Choose a region</span>
   <div class="sch-tools">
+    <div class="sch-ctrls">
     <label class="sch-region"><span class="sr">Region</span>
       <select id="sc" aria-label="Choose a region">
         <option value="all">All of Louisiana</option>
@@ -56,13 +57,14 @@ const schoolData = schools.map((s) => ({
         {ROMAN.map((d) => <option value={d}>Non-Select {d}</option>)}
       </select>
     </label>
-    <div class="sch-find">
-      <label class="dv-search"><span class="sr">Search for a school</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="schq" type="search" autocomplete="off" placeholder="Search a school, mascot, or city" role="combobox" aria-expanded="false" aria-controls="schsug" aria-autocomplete="list" /></label>
-      <ul id="schsug" class="sch-sug" role="listbox" aria-label="Matching schools" hidden></ul>
-    </div>
     <div class="sch-switches">
       <button type="button" id="schsel" class="dv-switch sch-md sch-sel" role="switch" aria-checked="false" aria-label="Show Select divisions (off shows Non-Select divisions)"><span class="dv-opt dv-n">Non-Select</span><span class="dv-opt dv-s">Select</span><span class="dv-knob" aria-hidden="true"></span></button>
       <button type="button" id="schmd" class="dv-switch sch-md" role="switch" aria-checked="false" aria-label="Show only Media Day schools"><span class="dv-opt dv-n">All schools</span><span class="dv-opt dv-s">Media Day</span><span class="dv-knob" aria-hidden="true"></span></button>
+    </div>
+  </div>
+    <div class="sch-find">
+      <label class="dv-search"><span class="sr">Search for a school</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="schq" type="search" autocomplete="off" placeholder="Search a school, mascot, or city" role="combobox" aria-expanded="false" aria-controls="schsug" aria-autocomplete="list" /></label>
+      <ul id="schsug" class="sch-sug" role="listbox" aria-label="Matching schools" hidden></ul>
     </div>
   </div>
   <p class="muted sch-md-intro" id="schdivi" hidden>{divisions.intro}</p>
