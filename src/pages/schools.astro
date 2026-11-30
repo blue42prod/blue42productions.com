@@ -90,7 +90,7 @@ const schoolData = schools.map((s) => ({
   ))}
 </ul>
 {schoolData.length === 0 && <p class="muted">Schools are coming soon.</p>}
-<p class="note">Map data &copy; OpenStreetMap contributors. School pins are placed by Blue 42. Spot a mistake? <a class="lnk" href="/contact/">Let us know</a>.</p>
+<p class="note">Satellite imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community. School pins are placed by Blue 42. Spot a mistake? <a class="lnk" href="/contact/">Let us know</a>.</p>
 </div></section>
 <script type="application/json" id="sch-data" set:html={JSON.stringify({ regions: regionData, schools: schoolData }).replace(/</g, '\\u003c')}></script>
 <script>
@@ -126,10 +126,10 @@ const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '
 const ink = (c: string) => { const v = (i: number) => parseInt(c.slice(i, i + 2), 16); return v(1) * 0.3 + v(3) * 0.6 + v(5) * 0.1 > 150 ? '#0C1330' : '#FFFFFF'; };
 const initials = (n: string) => n.replace(/\b(sample|high|school|hs|academy)\b/gi, '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '#';
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
-const tileUrl = () => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const tileUrl = () => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
 const map = L.map(el, { zoomSnap: 0.25, scrollWheelZoom: false, minZoom: 6, maxBounds: [[27.5, -96], [34.5, -87]] });
-const tiles = L.tileLayer(tileUrl(), { maxZoom: 19, className: 'sch-tiles', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+const tiles = L.tileLayer(tileUrl(), { maxZoom: 19, className: 'sch-tiles', attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community' }).addTo(map);
 new MutationObserver(() => tiles.setUrl(tileUrl())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 map.on('click', () => map.scrollWheelZoom.enable());
 map.fitBounds(STATE);
@@ -158,8 +158,8 @@ data.schools.forEach((s) => {
   const m = L.marker([s.lat, s.lng], { icon, title: s.title, keyboard: true, riseOnHover: true });
   m.on('mouseover', () => { if (!pinned) open(s, false); });
   m.on('mouseout', () => { if (!pinned) hideSoon(); });
-  m.on('click', () => open(s, true));
-  m.on('keypress', (e: any) => { if (e.originalEvent.key === 'Enter') open(s, true); });
+  m.on('click', () => zoomTo(s));
+  m.on('keypress', (e: any) => { if (e.originalEvent.key === 'Enter') zoomTo(s); });
   markers.set(s.slug, m);
 });
 
@@ -262,6 +262,14 @@ function goTo(s: School) {
   el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   map.once('moveend', () => open(s, true));
   map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 11), { duration: 0.8 });
+}
+
+// Clicking a pin flies all the way in on that school and keeps its card open.
+const PIN_ZOOM = 18;
+function zoomTo(s: School) {
+  open(s, true);
+  if (map.getZoom() >= PIN_ZOOM && map.getCenter().distanceTo([s.lat, s.lng]) < 30) return;
+  map.flyTo([s.lat, s.lng], PIN_ZOOM, { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1.2 });
 }
 
 // Search: type to filter the list and get quick picks that fly to the school.
