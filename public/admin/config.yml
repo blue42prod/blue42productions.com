@@ -94,7 +94,7 @@ collections:
     slug: "{{slug}}"
     fields:
       - {label: Poll title, name: title, widget: string}
-      - {label: Type, name: kind, widget: select, options: [{label: Best Jersey, value: jersey}, {label: Player of the Week, value: player}]}
+      - {label: Type, name: kind, widget: select, options: [{label: Best Jersey, value: jersey}, {label: Player of the Week, value: player}, {label: Game of the Week (GOTW), value: game}]}
       - {label: Week of, name: week, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false}
       - {label: Status, name: status, widget: select, options: [{label: Open for voting, value: open}, {label: Closed, value: closed}], default: open}
       - {label: "Winner (fill in when you close the poll)", name: winner, widget: string, required: false}
@@ -102,10 +102,10 @@ collections:
         name: options
         widget: list
         fields:
-          - {label: Name, name: label, widget: string}
-          - {label: School, name: school, widget: string, required: false}
+          - {label: "Name (for a game, the matchup like Team A vs Team B)", name: label, widget: string}
+          - {label: "School (for a game, the date, time or stadium)", name: school, widget: string, required: false}
           - {label: Picture, name: image, widget: image, required: false}
-          - {label: "Permission on file for a player picture (hidden unless checked)", name: permission, widget: boolean, default: false}
+          - {label: "Permission on file for this picture (hidden unless checked)", name: permission, widget: boolean, default: false}
           - {label: "Jersey color if no picture (like #1647FF)", name: color, widget: string, required: false}
           - {label: Jersey number if no picture, name: number, widget: string, required: false}
 
