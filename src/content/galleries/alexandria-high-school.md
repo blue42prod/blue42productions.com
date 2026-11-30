@@ -1,8 +1,9 @@
 ---
-title: Alexandria High School
-date: 2026-11-07
+title: Alexandria vs. West Monroe
+date: 2026-10-08
 school: Alexandria High School
-photographer: Tyler Gandy
+photographer: Camden Lewis and Tyler Gandy
+cover: /uploads/dsc02785.jpg
 photos:
   - image: /uploads/img_3464.jpeg
     caption: Alexandria smoke
