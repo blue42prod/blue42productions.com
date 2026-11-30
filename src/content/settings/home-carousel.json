@@ -64,6 +64,20 @@
       "photographer": "Cade Carlson",
       "permission": true,
       "image": "/uploads/img_8440.jpeg"
+    },
+    {
+      "permission": true,
+      "image": "/uploads/dsc06424.jpg",
+      "caption": "#3 Knox Kiffin takes it himself to extend the lead against West Feliciana.",
+      "alt": "#3 Knox Kiffin takes it himself to extend the lead against West Feliciana.",
+      "photographer": "Camden Lewis"
+    },
+    {
+      "permission": true,
+      "image": "/uploads/e0f6913e-6bae-42f0-8625-4255b08e89cc.jpg",
+      "caption": "Barbe QB, Jelandon Gray fights for extra yards.",
+      "alt": "Barbe QB, Jelandon Gray fights for extra yards.",
+      "photographer": "Luke Blanchard"
     }
   ]
 }
