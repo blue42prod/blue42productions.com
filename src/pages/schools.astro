@@ -11,6 +11,9 @@ schools.forEach((s) => {
   if (d && want && d.pool !== want) divBySlug.set(s.slug, { ...d, pool: want, order: 1000 + d.order });
 });
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+// Logos uploaded in the admin are resized by Netlify's image service to a small, pin-sized copy (any original size works).
+// Logos linked from other websites are used as-is and are still fitted to the pin by the page styles.
+const pinLogo = (u) => (/^\/(?!\/)/.test(u) ? `/.netlify/images?url=${encodeURIComponent(u)}&w=128&h=128&fit=contain&q=85` : u);
 const DISTRICTS = Array.from({ length: 11 }, (_, i) => String(i + 1));
 const selOf = (s) => /^select$/i.test(String(s.selectStatus || '').trim()) ? 'select' : /^non[- ]?select$/i.test(String(s.selectStatus || '').trim()) ? 'non-select' : '';
 const mediaBySlug = new Map(mediaDay.schools.map((m) => [m.slug, m]));
@@ -18,7 +21,7 @@ const regionData = regions.map((r) => ({ id: r.id, name: r.name, label: r.label,
 const schoolData = schools.map((s) => ({
   slug: s.slug, title: s.title, mascot: s.mascot || '', city: s.city || '', region: s.region, regionName: regionName(s.region),
   lat: s.lat, lng: s.lng, classification: s.classification || '', color: /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#1647FF',
-  logo: s.logo || '', district: DISTRICTS.includes(String(s.district ?? '').trim()) ? String(s.district).trim() : '', sel: (divBySlug.get(s.slug) || {}).pool || selOf(s), lhsaa: ROMAN.includes(String(s.lhsaaDivision ?? '').trim().toUpperCase()) ? String(s.lhsaaDivision).trim().toUpperCase() : '', founded: s.founded || '', enrollment: s.enrollment || '', coach: s.coach || '', stadium: s.stadium || '', record: s.record || '',
+  logo: s.logo || '', pinLogo: s.logo ? pinLogo(s.logo) : '', district: DISTRICTS.includes(String(s.district ?? '').trim()) ? String(s.district).trim() : '', sel: (divBySlug.get(s.slug) || {}).pool || selOf(s), lhsaa: ROMAN.includes(String(s.lhsaaDivision ?? '').trim().toUpperCase()) ? String(s.lhsaaDivision).trim().toUpperCase() : '', founded: s.founded || '', enrollment: s.enrollment || '', coach: s.coach || '', stadium: s.stadium || '', record: s.record || '',
   website: s.website || '', blurb: s.blurb || '', div: divBySlug.get(s.slug) || null, media: mediaBySlug.has(s.slug) ? { date: mediaBySlug.get(s.slug).date, note: mediaBySlug.get(s.slug).note } : null, stats: s.stats, funFacts: s.funFacts, photos: s.photos.map((p) => ({ image: p.image, alt: p.alt || s.title, photographer: p.photographer || '' })),
 }));
 ---
@@ -94,7 +97,7 @@ import 'leaflet/dist/leaflet.css';
 
 type Stat = { label: string; value?: string };
 type Photo = { image: string; alt: string; photographer: string };
-type School = { slug: string; title: string; mascot: string; city: string; region: string; regionName: string; lat: number; lng: number; classification: string; color: string; logo: string; founded: string; enrollment: string; coach: string; stadium: string; record: string; district: string; sel: string; lhsaa: string; website: string; blurb: string; div: { div: string; pool: string; order: number } | null; media: { date: string; note: string } | null; stats: Stat[]; funFacts: string[]; photos: Photo[] };
+type School = { slug: string; title: string; mascot: string; city: string; region: string; regionName: string; lat: number; lng: number; classification: string; color: string; logo: string; pinLogo: string; founded: string; enrollment: string; coach: string; stadium: string; record: string; district: string; sel: string; lhsaa: string; website: string; blurb: string; div: { div: string; pool: string; order: number } | null; media: { date: string; note: string } | null; stats: Stat[]; funFacts: string[]; photos: Photo[] };
 type Region = { id: string; name: string; label: string; bounds: [[number, number], [number, number]]; count: number };
 
 const data = JSON.parse(document.getElementById('sch-data')!.textContent || '{}') as { regions: Region[]; schools: School[] };
@@ -148,7 +151,7 @@ const markers = new Map<string, L.Marker>();
 data.schools.forEach((s) => {
   // A logo pin is a round badge with a pointer; the logo is scaled to fit inside it whatever its size or shape.
   const icon = s.logo
-    ? L.divIcon({ className: 'sch-pin sch-pin-logo', html: `<span style="--sc:${s.color};--si:${ink(s.color)}"><i><img src="${esc(s.logo)}" alt="" loading="lazy" decoding="async"></i></span>`, iconSize: [46, 56], iconAnchor: [23, 56] })
+    ? L.divIcon({ className: 'sch-pin sch-pin-logo', html: `<span style="--sc:${s.color};--si:${ink(s.color)}"><i><img src="${esc(s.pinLogo)}" data-full="${esc(s.logo)}" alt="" loading="lazy" decoding="async"></i></span>`, iconSize: [46, 56], iconAnchor: [23, 56] })
     : L.divIcon({ className: 'sch-pin', html: `<span style="--sc:${s.color};--si:${ink(s.color)}"><b>${esc(initials(s.title))}</b></span>`, iconSize: [34, 44], iconAnchor: [17, 42] });
   const m = L.marker([s.lat, s.lng], { icon, title: s.title, keyboard: true, riseOnHover: true });
   m.on('mouseover', () => { if (!pinned) open(s, false); });
@@ -269,7 +272,7 @@ function drawSug() {
   sugItems = pool().filter((s) => matches(s, text)).slice(0, 8);
   sugIdx = sugItems.length ? 0 : -1;
   sug.innerHTML = sugItems.length
-    ? sugItems.map((s, i) => `<li id="schsug-${i}" role="option" data-i="${i}" aria-selected="${i === sugIdx}" style="--sc:${s.color};--si:${ink(s.color)}"><span class="sch-sug-ic">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : esc(initials(s.title))}</span><span><b>${esc(s.title)}</b><small>${esc([s.mascot, s.city, s.regionName].filter(Boolean).join(' · '))}</small></span></li>`).join('')
+    ? sugItems.map((s, i) => `<li id="schsug-${i}" role="option" data-i="${i}" aria-selected="${i === sugIdx}" style="--sc:${s.color};--si:${ink(s.color)}"><span class="sch-sug-ic">${s.logo ? `<img src="${esc(s.pinLogo)}" data-full="${esc(s.logo)}" alt="">` : esc(initials(s.title))}</span><span><b>${esc(s.title)}</b><small>${esc([s.mascot, s.city, s.regionName].filter(Boolean).join(' · '))}</small></span></li>`).join('')
     : `<li class="sch-sug-none" role="option" aria-disabled="true">No ${mediaOnly ? 'Media Day ' : ''}schools match "${esc(text)}"</li>`;
   sug.hidden = false;
   q.setAttribute('aria-expanded', 'true');
@@ -371,6 +374,8 @@ selSwitch.addEventListener('click', () => setDivision(division, selPool === 'sel
 lvSel.addEventListener('change', () => setDivision(division, selPool, district, lvSel.value));
 distSel.addEventListener('change', () => setDivision(division, selPool, distSel.value));
 
+// If a resized logo ever fails to load, fall back to the original upload.
+document.addEventListener('error', (e) => { const img = e.target as HTMLImageElement; if (img instanceof HTMLImageElement && img.dataset.full && img.getAttribute('src') !== img.dataset.full) img.src = img.dataset.full; }, true);
 const fromHash = location.hash.slice(1).toLowerCase();
 const hashDiv = fromHash.match(/^(\d)a(?:-(select|non-select))?$/);
 if (fromHash === 'media-day') setMedia(true);
