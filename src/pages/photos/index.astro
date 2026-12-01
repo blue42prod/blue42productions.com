@@ -1,20 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PhotoMasthead from '../../components/PhotoMasthead.astro';
 import PhotoTile from '../../components/PhotoTile.astro';
 import PhotoViewer from '../../components/PhotoViewer.astro';
+import { frontmatter as banner } from '../../content/settings/photos-banner.md';
 import { galleries, photosOfWeek, fmt } from '../../lib/data.js';
 const potw = photosOfWeek.photos;
+const hasWeeklyPhotos = potw.length > 0;
+const weekLabel = photosOfWeek.week ? `Week of ${fmt(photosOfWeek.week)}` : 'This week';
 ---
 <Base title="Photos" description="Friday night photo galleries from Louisiana high school football, plus our five photos of the week, credited to the creators who shot them.">
-<section class="pg"><div class="wrap">
-<div class="head"><span class="kick">Photos</span><h1>Photos</h1><p class="muted">Galleries from every game we shoot. Every photo carries its creator’s credit.</p></div>
-
-{potw.length > 0 && (
-<section aria-labelledby="potw-h" class="potw-sec">
-<div class="potw-head"><div><span class="kick">{photosOfWeek.week ? `Week of ${fmt(photosOfWeek.week)}` : 'This week'}</span><h2 id="potw-h">Photos of the Week</h2>{photosOfWeek.intro && <p class="muted" style="margin:1rem 0 0">{photosOfWeek.intro}</p>}</div></div>
-<div class="potw" data-group="potw">{potw.map((p, i) => <PhotoTile p={p} rank={i + 1} showGame />)}</div>
-</section>
-)}
+<div class="wrap photos">
+<PhotoMasthead banner={banner} headingId="photos-title" title={hasWeeklyPhotos ? 'Photos of the Week' : 'Photos'} label={hasWeeklyPhotos ? weekLabel : undefined} description={hasWeeklyPhotos ? photosOfWeek.intro : undefined}>
+  {hasWeeklyPhotos && <div class="potw" data-group="potw">{potw.map((p, i) => <PhotoTile p={p} rank={i + 1} showGame />)}</div>}
+</PhotoMasthead>
 
 <section aria-labelledby="gal-h" class="sp">
 <span class="kick">By game</span><h2 id="gal-h" style="margin-bottom:clamp(2rem,5vw,3rem)">Game galleries</h2>
@@ -30,6 +29,11 @@ const potw = photosOfWeek.photos;
 })}</div>
 )}
 </section>
-</div></section>
+</div>
 <PhotoViewer />
 </Base>
+
+<style>
+  .photos { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 8vw, 6rem); }
+  .potw { padding: clamp(1.5rem, 4vw, 2.5rem); }
+</style>
