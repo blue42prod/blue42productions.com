@@ -31,7 +31,7 @@ funFacts:
   - Kingston Jones c/o 2025 (UTSA)
 photos:
   - permission: true
-    image: /uploads/dsc04636.jpg
+    image: /uploads/dsc04636-2.jpg
     alt: Shoc x JFK Media Day
     photographer: Camden Lewis
 website: https://kippneworleans.org/kipp-new-orleans-public-schools/john-f-kennedy-high-school
