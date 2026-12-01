@@ -7,6 +7,7 @@ lat: 30.578272
 lng: -90.949427
 classification: 5A
 color: "#0033A0"
+logo: https://static.wixstatic.com/media/9ad28a_2ea26f49ec71434f99263053beb95154~mv2.png
 record: 2-8
 coach: Randell Legette
 stadium: Live Oak Stadium
