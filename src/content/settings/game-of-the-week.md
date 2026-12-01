@@ -6,5 +6,9 @@ mapHeading: See who's been featured.
 mapCopy: Explore the Louisiana school map and filter for teams that have played
   in a Game of the Week.
 storiesHeading: Game stories
-schools: []
+schools:
+  - school: dutchtown-high-school
+  - school: east-ascension-high-school
+  - school: madison-preparatory-academy
+  - school: sample-lakeside-high
 ---
