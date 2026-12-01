@@ -6,7 +6,11 @@ region: baton-rouge
 lat: 30.489711
 lng: -90.875088
 classification: 5A
+district: "5"
+selectStatus: non-select
+lhsaaDivision: I
 color: "#006A38"
+logo: /uploads/image-6.jpeg
 record: 7-5
 coach: Chris Harrell
 stadium: Wildcat Stadium
@@ -20,9 +24,11 @@ stats:
   - label: Playoff Berths
     value: "15"
 funFacts:
-  - "Notable Alumni: Brian Thomas Jr. (LSU - Jacksonville Jaguars)"
-  - Chris Hawkins (LSU
-  - Jacksonville Jaguars/Tennessee Titans)
+  - "Notable Football Alumni:"
+  - Brian Thomas Jr. c/o 2021 (LSU - Jacksonville Jaguars)
+  - Chris Hawkins c/o 2005 (LSU - National Champion *2007* - Jacksonville
+    Jaguars/Tennessee Titans)
+  - Chris Williams c/o 2002 (Tulane University)
 photos: []
 blurb: >-
   The Walker High School Wildcats compete in LHSAA Class 5A / Division I
