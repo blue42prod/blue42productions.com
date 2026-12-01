@@ -1,4 +1,20 @@
 {
   "intro": "Schools on this year's Media Day tour.",
-  "schools": []
+  "schools": [
+    {
+      "school": "dutchtown-high-school"
+    },
+    {
+      "school": "east-ascension-high-school"
+    },
+    {
+      "school": "john-f-kennedy-high-school"
+    },
+    {
+      "school": "sample-capitol-city-high"
+    },
+    {
+      "school": "sample-jambalaya-high"
+    }
+  ]
 }
