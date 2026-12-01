@@ -24,7 +24,7 @@ stats:
   - label: Playoff Berths
     value: "15"
 funFacts:
-  - "Notable Alumni:"
+  - "Notable Football Alumni:"
   - Dion Gales c/o 2004 (Troy University - Kansas City Chiefs)
   - Gregg Fassitt c/o 2003 (Grambling State - New Orleans Saints)
   - Bernard Causey c/o 2024 (LSU/Wake Forest)
