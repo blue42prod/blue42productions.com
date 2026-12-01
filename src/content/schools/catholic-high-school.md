@@ -22,9 +22,13 @@ stats:
     value: "40"
 funFacts:
   - "Notable Football Alumni:"
-  - Warrick Dunn (Florida State - Tampa Bay Buccaneers/Atlanta Falcons)
-  - Clyde Edwards-Helaire (LSU - Kansas City Chiefs)
-  - Chris Williams (Vanderbilt - Chicago Bears)
+  - Warrick Dunn c/o 1993 (Florida State - Tampa Bay Buccaneers/Atlanta Falcons)
+  - Clyde Edwards-Helaire c/o 2017 (LSU - Kansas City Chiefs)
+  - Chris Williams c/o 2003 (Vanderbilt - Chicago Bears)
+  - Derrius Guice c/o 2015 (LSU - Washington Redskins)
+  - Travis Minor c/o 1997 (Florida State - Miami Dolphins/St. Louis Rams)
+  - Emory Jones Jr. c/o 2022 (LSU - Baltimore Ravens)
+  - Donnie Jones c/o 1999 (LSU - St. Louis Rams/Philadelphia Eagles)
 photos: []
 blurb: >-
   Founded in 1929 as part of Baton Rouge's all-male Catholic High School
