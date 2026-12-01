@@ -33,6 +33,10 @@ funFacts:
     Patriots/Arizona Cardinals)
 photos:
   - permission: true
+    image: /uploads/dsc03871-2.jpg
+    alt: EA x Shoc media day
+    photographer: Camden Lewis
+  - permission: true
     image: /uploads/img_6320.jpeg
     alt: EA X SHOC BLUE 42 MEDIA DAY.
     photographer: Camden Lewis
@@ -40,6 +44,10 @@ photos:
     image: /uploads/img_4549.jpeg
     alt: EA vs. Haughton 2026.
     photographer: Tyler Gandy
+  - permission: true
+    image: /uploads/dsc00818.jpg
+    alt: EA vs STA
+    photographer: Camden Lewis
 blurb: >-
   Founded in 1966 in Gonzales, Louisiana, the East Ascension Spartans football
   program is a proud Class 5A tradition on the east bank of Ascension Parish.
