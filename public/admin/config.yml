@@ -332,18 +332,22 @@ collections:
               - {label: Photo description (alt text), name: alt, widget: string}
               - {label: Creator (credit shown on the photo), name: photographer, widget: string, required: false}
               - {label: "Permission on file (photo stays hidden unless checked)", name: permission, widget: boolean, default: false}
-      - label: Photos page banner
+
+  - name: photos-of-the-week
+    label: Photos of the Week
+    files:
+      - label: Photo banner
         name: photos-banner
         file: src/content/settings/photos-banner.md
         format: frontmatter
         fields:
-          - {label: Banner photo, name: image, widget: image, required: false, hint: "Choose a photo you have permission to publish. Clear it to restore the navy background."}
+          - {label: Banner photo, name: image, widget: image, required: false, hint: "This photo appears only on the Photos page. Choose a photo you have permission to publish, or clear it to restore the navy background."}
           - {label: Minimum banner height (px), name: height, widget: number, value_type: int, min: 180, max: 640, required: false, hint: "Leave blank for automatic sizing. The banner can grow to fit its text."}
           - {label: Minimum banner height on phones (px), name: mobileHeight, widget: number, value_type: int, min: 180, max: 640, required: false, hint: "Leave blank to use the same sizing as larger screens."}
           - {label: Horizontal photo focus (%), name: focusX, widget: number, value_type: int, min: 0, max: 100, default: 50, required: false, hint: "0 = left, 50 = center, 100 = right."}
           - {label: Vertical photo focus (%), name: focusY, widget: number, value_type: int, min: 0, max: 100, default: 50, required: false, hint: "0 = top, 50 = center, 100 = bottom."}
           - {label: Photo zoom (%), name: zoom, widget: number, value_type: int, min: 100, max: 200, default: 100, required: false, hint: "100 fills the banner without extra zoom. Higher values crop in toward the focus point."}
-      - label: Photos of the Week
+      - label: Weekly photo picks
         name: photos-of-the-week
         file: src/content/settings/photos-of-the-week.json
         format: json
