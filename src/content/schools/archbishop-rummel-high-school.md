@@ -25,7 +25,7 @@ stats:
     value: 35+
 funFacts:
   - "Notable Football Alumni:"
-  - Ja'Marr Chase* c/o 2018 (LSU - National Champion *2019*- Cincinnati Bengals)
+  - Ja'Marr Chase* c/o 2018 (LSU - National Champion *2019* - Cincinnati Bengals)
   - Kristian Fulton* c/o 2016 (LSU - National Champion *2019* - Tennessee
     Titans/Los Angeles Chargers)
   - Craig Steltz c/o 2004 (LSU - National Champion *2007* - Chicago Bears)
