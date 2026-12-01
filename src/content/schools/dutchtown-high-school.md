@@ -7,7 +7,7 @@ lat: 30.25978951215236
 lng: -90.9905057460942
 classification: 5A
 color: "#592D80"
-logo: /uploads/dsc02283.jpg
+logo: /uploads/dutchtown_high_school_-louisiana-_logo.png
 record: 8-4
 coach: Guy Mistretta
 stadium: Griffin Stadium
@@ -34,7 +34,7 @@ funFacts:
   - Joshua Lewis (Tulane)
 photos:
   - permission: true
-    image: /uploads/dsc05038.jpg
+    image: /uploads/dsc02283.jpg
     photographer: Camden Lewis
     alt: Dutchtown vs. Prairieville Jamboree 2026.
 blurb: >-
