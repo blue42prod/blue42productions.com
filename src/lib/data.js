@@ -1,13 +1,13 @@
 const load = (g) => Object.entries(g).map(([p, m]) => ({ slug: p.split('/').pop().replace(/\.(md|json)$/, ''), ...(m.frontmatter || m.default || {}), Content: m.Content }));
 const byDate = (k) => (a, b) => new Date(b[k]) - new Date(a[k]);
 export const regions = [
-  { id: 'north', bounds: [[31.95, -94.05], [33.02, -91.05]], name: 'North Louisiana', label: 'North', x: 370, y: 110, rects: [[0, 0, 750, 215]] },
-  { id: 'central', bounds: [[30.85, -93.6], [31.95, -91.45]], name: 'Central', label: 'Central', x: 330, y: 285, rects: [[0, 215, 750, 130]] },
-  { id: 'southwest', bounds: [[29.7, -93.9], [30.85, -92.55]], name: 'Southwest', label: 'Southwest', x: 105, y: 440, rects: [[0, 345, 210, 355]] },
-  { id: 'acadiana', bounds: [[29.2, -92.6], [30.85, -90.45]], name: 'Acadiana', label: 'Acadiana', x: 300, y: 450, rects: [[210, 345, 180, 355], [390, 545, 130, 155]] },
-  { id: 'baton-rouge', bounds: [[30.1, -91.6], [31.0, -90.65]], name: 'Baton Rouge Area', label: 'Baton Rouge', x: 455, y: 445, rects: [[390, 345, 130, 200]] },
-  { id: 'northshore', bounds: [[30.2, -90.6], [31.0, -89.6]], name: 'Northshore', label: 'Northshore', x: 568, y: 420, rects: [[520, 345, 230, 160]] },
-  { id: 'new-orleans', bounds: [[29.25, -90.4], [30.1, -89.6]], name: 'Greater New Orleans', label: 'New Orleans', x: 590, y: 590, rects: [[520, 505, 230, 195]] },
+  { id: 'north', bounds: [[31.95, -94.05], [33.02, -91.05]], name: 'North Louisiana', label: 'North' },
+  { id: 'central', bounds: [[30.85, -93.6], [31.95, -91.45]], name: 'Central', label: 'Central' },
+  { id: 'southwest', bounds: [[29.7, -93.9], [30.85, -92.55]], name: 'Southwest', label: 'Southwest' },
+  { id: 'acadiana', bounds: [[29.2, -92.6], [30.85, -90.45]], name: 'Acadiana', label: 'Acadiana' },
+  { id: 'baton-rouge', bounds: [[30.1, -91.6], [31.0, -90.65]], name: 'Baton Rouge Area', label: 'Baton Rouge' },
+  { id: 'northshore', bounds: [[30.2, -90.6], [31.0, -89.6]], name: 'Northshore', label: 'Northshore' },
+  { id: 'new-orleans', bounds: [[29.25, -90.4], [30.1, -89.6]], name: 'Greater New Orleans', label: 'New Orleans' },
 ];
 export const regionName = (id) => (regions.find((r) => r.id === id) || {}).name || '';
 export const stories = load(import.meta.glob('../content/stories/*.md', { eager: true })).sort(byDate('date'));
