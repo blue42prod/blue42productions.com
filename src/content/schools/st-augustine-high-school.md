@@ -34,6 +34,10 @@ funFacts:
     Bears/Dallas Cowboys)
   - BenJarvus Green-Ellis c/o 2003 (University of Mississippi - New England
     Patriots/Cincinnati Bengals)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/dsc03426.jpeg
+    alt: St. Aug after Dominating Karr.
+    photographer: Tyler Gandy
 website: https://www.staugnola.org
 ---
