@@ -6,6 +6,9 @@ region: baton-rouge
 lat: 30.25978951215236
 lng: -90.9905057460942
 classification: 5A
+district: "5"
+selectStatus: non-select
+lhsaaDivision: I
 color: "#592D80"
 logo: /uploads/dutchtown_high_school_-louisiana-_logo.png
 record: 8-4
