@@ -4,7 +4,10 @@ import AccountMenu from '../components/AccountMenu.astro';
 const { title, description, type = 'website', image = '/logo-dark.png', schema } = Astro.props;
 const full = title === 'Home' ? 'Blue 42 Productions | Louisiana High School Football' : `${title} | Blue 42 Productions`;
 const url = new URL(Astro.url.pathname, Astro.site);
-const nav = [['Stories', '/stories/'], ['Photos', '/photos/'], ['Creators', '/creators/'], ['Polls', '/polls/'], ['Rankings', '/rankings/'], ['Schools', '/schools/'], ['Shop', '/shop/'], ['About', '/about/'], ['Contact', '/contact/']];
+const navRows = [
+  [['Stories', '/stories/'], ['Creators', '/creators/'], ['Polls', '/polls/'], ['GOTW', '/gotw/'], ['Rankings', '/rankings/'], ['Schools', '/schools/']],
+  [['Shop', '/shop/'], ['About', '/about/'], ['Contact', '/contact/'], ['Photos', '/photos/']],
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -23,7 +26,9 @@ const nav = [['Stories', '/stories/'], ['Photos', '/photos/'], ['Creators', '/cr
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">
 <a class="brand" href="/" aria-label="Blue 42 Productions home"><img class="lgl" src="/logo-light.png" alt="Blue 42 Productions" width="64" height="64"><img class="lgd" src="/logo-dark.png" alt="Blue 42 Productions" width="64" height="64"></a>
-<nav aria-label="Main">{nav.map(([n, h]) => <a href={h} aria-current={Astro.url.pathname.startsWith(h) ? 'page' : undefined}>{n}</a>)}</nav>
+<nav class="site-nav" aria-label="Main">
+  {navRows.map((row) => <div class="nav-row">{row.map(([label, href]) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>)}</div>)}
+</nav>
 <button id="theme" class="pill line" type="button" aria-label="Switch light or dark mode">Light / Dark</button>
 <AccountMenu />
 </div></header>

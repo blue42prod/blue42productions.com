@@ -10,13 +10,18 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.08;margi
 h1{font-size:clamp(2.75rem,8vw,5.5rem);font-weight:800}h2{font-size:clamp(1.9rem,4.5vw,3rem);font-weight:800}h3{font-size:1.2rem;font-weight:600;line-height:1.35;letter-spacing:-.01em}
 .muted{color:var(--muted)}.kick{display:block;color:var(--link);font-weight:700;font-size:.95rem;margin-bottom:1rem}
 header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px)}
-.bar{display:flex;align-items:center;gap:2rem;padding-top:.75rem;padding-bottom:.75rem}
+.bar{display:flex;align-items:center;gap:clamp(.65rem,1.5vw,1.5rem);padding-top:.75rem;padding-bottom:.75rem}
 .brand{display:block;line-height:0}.brand img{height:64px;width:64px;object-fit:cover;border-radius:12px}.lgd{display:none}
 :root[data-theme="dark"] .lgl{display:none}:root[data-theme="dark"] .lgd{display:block}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .lgl{display:none}:root:not([data-theme="light"]) .lgd{display:block}}
-nav{display:flex;gap:1.6rem;margin-left:auto;flex-wrap:wrap}nav a{text-decoration:none;font-weight:500;color:var(--muted)}nav a:hover,nav a[aria-current=page]{color:var(--fg)}
-nav a[aria-current=page]{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:8px}
-@media(max-width:900px){.bar{flex-wrap:wrap;gap:.5rem 1rem}nav{order:3;width:100%;margin:0;gap:1.1rem}#theme{margin-left:auto}}
+.site-nav{flex:1;min-width:0;max-width:42rem;margin-inline:auto}
+.nav-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;align-items:center}
+.nav-row+.nav-row{grid-template-columns:repeat(4,minmax(0,1fr));width:calc(100% * 4 / 6);margin-inline:auto}
+.site-nav a{padding:.38rem .15rem;white-space:nowrap;text-decoration:none;font-size:clamp(.75rem,1.45vw,1.0625rem);color:var(--muted)}
+.site-nav a:hover,.site-nav a[aria-current=page]{color:var(--fg)}
+.site-nav a[aria-current=page]{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:.3em}
+@media(max-width:900px){.bar{flex-wrap:wrap;gap:.5rem .65rem}.site-nav{order:3;flex:0 0 100%}#theme{margin-left:auto}}
+@media(max-width:480px){.nav-row{grid-template-columns:repeat(3,minmax(0,1fr))}.nav-row+.nav-row{width:100%}}
 button{font:inherit;cursor:pointer}
 .pill{border:0;border-radius:999px;padding:.8rem 1.6rem;font-weight:700;background:var(--blue);color:#fff;text-decoration:none;display:inline-block}
 .pill.line{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}#theme{padding:.5rem 1rem;font-size:.9rem}
@@ -252,8 +257,8 @@ footer{padding:4rem 0;color:var(--muted);font-size:.95rem;border-top:1px solid v
 /* Tab wording: Sports Regular (Graduate is the free fallback for visitors without it installed) */
 @font-face{font-family:'Sports Local';src:local('Sports Regular'),local('Sports-Regular'),local('SportsRegular'),local('Sports');font-display:swap}
 :root{--tabs:'Sports Regular','Sports','Sports Local','Graduate',var(--display)}
-nav a,.rtab{font-family:var(--tabs);letter-spacing:.04em}
-nav a{font-weight:400}
+.site-nav a,.rtab{font-family:var(--tabs);letter-spacing:.04em}
+.site-nav a{font-weight:400}
 
 /* Division rankings */
 .dv{margin-top:4.5rem;padding-top:2.5rem;border-top:2px solid var(--line)}

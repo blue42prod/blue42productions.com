@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import PollBallot from '../components/PollBallot.astro';
+import StoryCard from '../components/StoryCard.astro';
+import { gotw, fmt } from '../lib/data.js';
+const open = gotw.polls.filter((poll) => poll.status !== 'closed' && poll.options?.length);
+const closed = gotw.polls.filter((poll) => poll.status === 'closed');
+---
+<Base title={gotw.title} description={gotw.intro}>
+  <div class="wrap gotw">
+    <section class="scoreboard" aria-labelledby="gotw-title">
+      <div class="masthead">
+        <span class="partner">{gotw.partnership}</span>
+        <h1 id="gotw-title">{gotw.title}</h1>
+        <p>{gotw.intro}</p>
+      </div>
+      <div class="ballot">
+        <div class="ballot-label"><span class="kick">The fan vote</span><span class:list={['vote-status', { live: open.length > 0 }]}>{open.length ? 'Voting open' : 'No open poll'}</span></div>
+        {open.length ? open.map((poll) => <PollBallot poll={poll} heading={poll.title.trim() === gotw.title.trim() ? 'Pick the matchup' : poll.title} class="game-ballot" />)
+          : <div class="poll-empty"><h2>Check back for the next matchup</h2><p class="muted">There’s no Game of the Week poll open right now.</p></div>}
+      </div>
+    </section>
+
+    <section class="map-callout" aria-labelledby="gotw-map">
+      <div>
+        <span class="kick">On the map</span>
+        <h2 id="gotw-map">{gotw.mapHeading}</h2>
+        <p>{gotw.mapCopy}</p>
+      </div>
+      <a class="pill" href="/schools/?gotw=featured">Explore the school map <span aria-hidden="true">↗</span></a>
+    </section>
+
+    {closed.length > 0 && <section class="archive" aria-labelledby="gotw-archive">
+      <span class="kick">The scoreboard</span>
+      <h2 id="gotw-archive">Past poll winners</h2>
+      <div class="arch">{closed.map((poll) => <div><span>{poll.title} <small class="muted">· Week of {fmt(poll.week)}</small></span><strong>{poll.winner || 'Winner coming soon'}</strong></div>)}</div>
+    </section>}
+
+    <section class="coverage" aria-labelledby="gotw-stories">
+      <span class="kick">From the field</span>
+      <h2 id="gotw-stories">{gotw.storiesHeading}</h2>
+      {gotw.stories.length ? <div class="grid3">{gotw.stories.map((story) => <StoryCard s={story} />)}</div>
+        : <p class="muted poll-empty">Game of the Week recaps and stories will appear here when published.</p>}
+    </section>
+  </div>
+</Base>
+
+<style>
+  .gotw { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 8vw, 6rem); }
+  .scoreboard { border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: var(--soft); }
+  .masthead {
+    padding: clamp(1.5rem, 5vw, 3.4rem);
+    color: #fff;
+    background: linear-gradient(90deg, #111d3b 12%, #13234ce8 55%, #18316655), repeating-linear-gradient(90deg, transparent 0 calc(8% - 1px), #8aa6ff55 calc(8% - 1px) 8%), #1a346e;
+    border-bottom: 5px solid #537bff;
+  }
+  .masthead h1 { max-width: 19ch; margin-top: .65rem; font-size: clamp(2.5rem, 7vw, 6rem); overflow-wrap: anywhere; }
+  .masthead p { margin: .65rem 0 0; max-width: 52ch; color: #e0e8ff; }
+  .partner { display: inline-block; padding: .35rem .65rem; border: 1px solid #9ab2ff88; font: .8rem/1.5 var(--tabs); letter-spacing: .08em; text-transform: uppercase; }
+  .ballot { padding: clamp(1.25rem, 4vw, 2.75rem); }
+  .ballot-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: .75rem; margin-bottom: .6rem; }
+  .ballot-label .kick { margin: 0; }
+  .vote-status { font-size: .85rem; color: var(--muted); }
+  .vote-status.live::before { content: ''; display: inline-block; width: .5rem; height: .5rem; margin-right: .35rem; border-radius: 50%; background: var(--link); }
+  .ballot :global(.game-ballot + .game-ballot) { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 2rem; }
+  .ballot :global(.opts) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: .75rem; }
+  .ballot :global(.opt) { grid-template: 1fr auto / auto minmax(0, 1fr); align-items: center; justify-items: start; gap: .6rem; padding: .9rem; border: 1px solid var(--line); border-radius: 12px; text-align: left; background: var(--bg); }
+  .ballot :global(.opt h3) { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .ballot :global(.opt .art) { width: 2.5rem; padding: 0; box-shadow: none; }
+  .ballot :global(.art img), .ballot :global(.av.vs) { border-radius: 7px; }
+  .ballot :global(.av.vs) { font: .9rem var(--tabs); }
+  .ballot :global(.vote), .ballot :global(.res) { grid-column: 1 / -1; }
+  .map-callout { margin-top: clamp(1.5rem, 4vw, 2.75rem); padding: clamp(1.25rem, 4vw, 2.5rem); border: 1px solid var(--line); border-left: 5px solid var(--blue); border-radius: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; }
+  .map-callout p { margin: .5rem 0 0; max-width: 58ch; color: var(--muted); }
+  .map-callout a span { margin-left: .3rem; }
+  .coverage, .archive { margin-top: clamp(2.5rem, 7vw, 5rem); }
+  .grid3, .arch { margin-top: 1.25rem; }
+  .poll-empty p { margin-bottom: 0; }
+</style>
