@@ -23,7 +23,10 @@ funFacts:
   - "Notable Alumni: Todd McClure (LSU - Atlanta Falcons)"
   - Donnie Lewis Jr. (Tulane - Cleveland Browns)
   - Shawn Burks (LSU - Washington Redskins)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/dsc06762.jpg
+    alt: Shoc x Central media day
 blurb: >-
   Established in 1947, the Central High School Wildcats football program is a
   tradition-rich Class 5A / Division I powerhouse in Central, Louisiana.
