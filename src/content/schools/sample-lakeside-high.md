@@ -10,7 +10,7 @@ district: "6"
 selectStatus: non-select
 lhsaaDivision: I
 color: "#1647FF"
-logo: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoU0Nb8w6t1_x7yRGBR1iNGm-659J-HvFqKQZLIPLD05zivCFqWVbPJpY&s=10
+logo: /uploads/image-14.jpeg
 record: 8-2
 coach: Sample Coach
 stadium: Sample Memorial Stadium
