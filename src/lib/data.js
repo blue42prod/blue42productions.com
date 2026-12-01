@@ -35,7 +35,7 @@ export const jerseySvg = (color, num) => {
 };
 // Homepage carousel: the logo slide always opens, then up to 20 photos. Photos stay hidden unless permission is on file.
 import carouselData from '../content/settings/home-carousel.json';
-export const homeCarousel = { shuffle: carouselData.shuffle !== false, seconds: Math.max(2, Number(carouselData.seconds) || 8), photos: (carouselData.photos || []).filter((p) => p && p.permission === true).slice(0, 20) };
+export const homeCarousel = { shuffle: carouselData.shuffle !== false, seconds: Math.max(2, Number(carouselData.seconds) || 8), photos: (carouselData.photos || []).filter((p) => p?.image && p.permission === true).slice(0, 20) };
 // Schools map: one file per school. Pins need a latitude and longitude. Photos stay hidden unless permission is on file.
 export const schools = load(import.meta.glob('../content/schools/*.md', { eager: true }))
   .map(({ Content, ...s }) => ({ ...s, lat: Number(s.lat), lng: Number(s.lng), photos: (s.photos || []).filter((p) => p && p.image && p.permission === true), stats: (s.stats || []).filter((x) => x && x.label), funFacts: (s.funFacts || []).filter(Boolean) }))
