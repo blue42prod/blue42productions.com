@@ -34,6 +34,10 @@ funFacts:
   - Racey McMath c/o 2017 (LSU - Tennessee Titans)
   - Aaron Anderson c/o 2022 (LSU)
   - Jahkeem Stewart c/o 2025 (USC)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/img_3585.jpeg
+    photographer: Tyler Gandy
+    alt: " "
 website: https://ednakarr.inspirenolacharterschools.org
 ---
