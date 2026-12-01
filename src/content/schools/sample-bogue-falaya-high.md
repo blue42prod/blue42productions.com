@@ -31,7 +31,7 @@ funFacts:
   - Brian Babin c/o 2005 (Southeastern)
 photos:
   - permission: true
-    image: /uploads/dsc00856.jpg
+    image: /uploads/dsc00858.jpg
     alt: St Amant takes the field in the BEAT EA uniforms.
 blurb: >-
   Competing at the highest level of Louisiana high school athletics in LHSAA
