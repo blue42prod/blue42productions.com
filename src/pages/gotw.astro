@@ -3,9 +3,9 @@ import Base from '../layouts/Base.astro';
 import PollBallot from '../components/PollBallot.astro';
 import StoryCard from '../components/StoryCard.astro';
 import { gotw, fmt } from '../lib/data.js';
+import { frontmatter as banner } from '../content/settings/gotw-banner.md';
 const open = gotw.polls.filter((poll) => poll.status !== 'closed' && poll.options?.length);
 const closed = gotw.polls.filter((poll) => poll.status === 'closed');
-const banner = gotw.banner ?? {};
 const bannerImage = typeof banner.image === 'string' ? banner.image.trim() : '';
 const numberInRange = (value, min, max, fallback) => {
   if (value == null || value === '') return fallback;
@@ -13,13 +13,18 @@ const numberInRange = (value, min, max, fallback) => {
   return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
 };
 const height = numberInRange(banner.height, 180, 640, null);
+const mobileHeight = numberInRange(banner.mobileHeight, 180, 640, null);
+const bannerSize = {
+  ...(height !== null && { '--banner-height': `${height}px` }),
+  ...(mobileHeight !== null && { '--banner-mobile-height': `${mobileHeight}px` }),
+};
 const focus = `${numberInRange(banner.focusX, 0, 100, 50)}% ${numberInRange(banner.focusY, 0, 100, 50)}%`;
 const zoom = numberInRange(banner.zoom, 100, 200, 100) / 100;
 ---
 <Base title={gotw.title} description={gotw.intro}>
   <div class="wrap gotw">
     <section class="scoreboard" aria-labelledby="gotw-title">
-      <div class:list={['masthead', { 'has-photo': bannerImage }]} style={height !== null ? { '--banner-height': `${height}px` } : undefined}>
+      <div class:list={['masthead', { 'has-photo': bannerImage }]} style={bannerSize}>
         {bannerImage && <div class="masthead-photo" aria-hidden="true">
           <img src={bannerImage} alt="" fetchpriority="high" style={{ '--photo-focus': focus, '--photo-zoom': zoom }} />
         </div>}
@@ -67,13 +72,16 @@ const zoom = numberInRange(banner.zoom, 100, 200, 100) / 100;
     position: relative;
     display: grid;
     align-content: end;
-    min-height: var(--banner-height, 0px);
+    min-height: var(--banner-height, var(--banner-default-height, 0px));
     padding: clamp(1.5rem, 5vw, 3.4rem);
     color: #fff;
     background: linear-gradient(90deg, #111d3b 12%, #13234ce8 55%, #18316655), repeating-linear-gradient(90deg, transparent 0 calc(8% - 1px), #8aa6ff55 calc(8% - 1px) 8%), #1a346e;
     border-bottom: 5px solid #537bff;
   }
-  .masthead.has-photo { min-height: var(--banner-height, clamp(17rem, 36vw, 27rem)); }
+  .masthead.has-photo { --banner-default-height: clamp(17rem, 36vw, 27rem); }
+  @media (max-width: 600px) {
+    .masthead { min-height: var(--banner-mobile-height, var(--banner-height, var(--banner-default-height, 0px))); }
+  }
   .masthead-photo { position: absolute; inset: 0; overflow: hidden; }
   .masthead-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-focus); transform: scale(var(--photo-zoom)); transform-origin: var(--photo-focus); }
   .masthead-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(85deg, #0c1526d9, #0c15261a), linear-gradient(0deg, #0c1526bf, transparent 85%); }
