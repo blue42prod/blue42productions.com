@@ -21,7 +21,7 @@ stats:
   - label: Playoff Trips
     value: "42"
 funFacts:
-  - "NOTABLE FOOTBALL ALUMNI:"
+  - "Notable Football Alumni:"
   - Trey Quinn - c/o 2013 - WR (LSU Tigers/SMU Mustangs/Denver Broncos)
   - Justin Vincent - c/o 2003 - RB (LSU Tigers/ 2004 National Championship MVP)
   - DeSean Smith - c/o 2013 - TE (LSU Tigers)
