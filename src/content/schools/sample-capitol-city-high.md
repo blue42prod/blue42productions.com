@@ -25,7 +25,7 @@ funFacts:
   - Shawn Burks (LSU - Washington Redskins)
 photos:
   - permission: true
-    image: /uploads/dsc06762.jpg
+    image: /uploads/img_0051.jpg
     alt: Shoc x Central media day
 blurb: >-
   Established in 1947, the Central High School Wildcats football program is a
