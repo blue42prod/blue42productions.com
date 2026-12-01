@@ -6,9 +6,12 @@ region: baton-rouge
 lat: 30.222324
 lng: -90.860141
 classification: 5A
+district: "5"
+selectStatus: non-select
+lhsaaDivision: I
 color: "#FFCE06"
 logo: /uploads/image.jpeg
-record: 6-6
+record: 6-5
 coach: David Oliver
 stadium: St. Amant High School Football Field "The Pit"
 founded: "1978"
@@ -21,10 +24,10 @@ stats:
   - label: Playoff Berths
     value: "33"
 funFacts:
-  - "Notable Alumni: Dylan Carpenter (LSU)"
-  - Briggs Bourgeois (Southern Mississippi
-  - LSU)
-  - Justin Manton (Louisiana-Monroe - Baltimore Ravens)
+  - "Notable Alumni: Dylan Carpenter c/o 2023 (LSU)"
+  - Briggs Bourgeois c/o 2017 (Southern Mississippi/LSU)
+  - Justin Manton c/o 2011 (Louisiana-Monroe - Baltimore Ravens)
+  - Brian Babin c/o 2005 (Southeastern)
 photos:
   - permission: true
     image: /uploads/dsc00856.jpg
