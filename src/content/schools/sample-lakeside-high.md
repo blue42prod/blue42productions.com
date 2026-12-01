@@ -3,8 +3,8 @@ title: Mandeville High School
 mascot: Skippers
 city: Mandeville
 region: northshore
-lat: 30.381170752559555
-lng: 90.10066522889213
+lat: 30.381152
+lng: -90.100247
 classification: 5A
 district: "6"
 selectStatus: non-select
