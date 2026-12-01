@@ -137,21 +137,19 @@ for (const region of mapRegions) {
 <style>
   .creator-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-items:start;gap:clamp(1.5rem,4vw,3rem)}
   .creator-map-panel{min-width:0}
-  .creator-map{display:block;width:100%;height:auto;max-height:34rem;--map-fill:#f0f1f3;--map-line:#7f8590;--map-text:#20252d;--map-hover:#dce0e6;--map-active:#c9d2e0}
-  :global(:root[data-theme="dark"]) .creator-map{--map-fill:#292d38;--map-line:#a4aab6;--map-text:#f4f5f7;--map-hover:#3d4351;--map-active:#4b576e}
+  .creator-map{display:block;width:100%;height:auto;max-height:34rem;--map-fill:#f0f1f3;--map-line:#7f8590;--map-hover:#dce0e6;--map-active:#c9d2e0}
+  :global(:root[data-theme="dark"]) .creator-map{--map-fill:#292d38;--map-line:#a4aab6;--map-hover:#3d4351;--map-active:#4b576e}
   @media(prefers-color-scheme:dark){
-    :global(:root:not([data-theme="light"])) .creator-map{--map-fill:#292d38;--map-line:#a4aab6;--map-text:#f4f5f7;--map-hover:#3d4351;--map-active:#4b576e}
+    :global(:root:not([data-theme="light"])) .creator-map{--map-fill:#292d38;--map-line:#a4aab6;--map-hover:#3d4351;--map-active:#4b576e}
   }
   .creator-region>path{fill:var(--map-fill);stroke:var(--map-line);stroke-width:1;stroke-linejoin:round}
-  .creator-region text{fill:var(--map-text);font:800 16px var(--display);text-anchor:middle;dominant-baseline:central;pointer-events:none}
-  .creator-region[data-map-region="southwest"] text{font-size:15px}
+  .creator-region text{fill:var(--fg);font:600 15px var(--body);text-anchor:middle;dominant-baseline:central;pointer-events:none}
   .creator-region[data-map-region="northshore"] text,.creator-region[data-map-region="new-orleans"] text{font-size:13px}
   .creator-region[role="button"]{cursor:pointer}
   .creator-region[role="button"]:hover>path,.creator-region:focus-visible>path{fill:var(--map-hover)}
   .creator-region[aria-pressed="true"]>path{fill:var(--map-active)}
-  .creator-region:focus-visible{outline:none}
+  .creator-region:focus{outline:none}
   .creator-region:focus-visible text{text-decoration:underline}
-  .creator-region:focus-visible>path{stroke:var(--map-text);stroke-width:2.5}
   .creator-outline{fill:none;stroke:var(--map-line);stroke-width:1.5;stroke-linejoin:round;pointer-events:none}
   #creator-count{margin:.5rem 0 1rem}
   .creator-list{max-block-size:clamp(15rem,40vh,23rem);overflow-y:auto;scrollbar-gutter:stable;padding-inline:1rem .5rem;border:1px solid var(--line);border-radius:1rem;background:var(--soft)}
