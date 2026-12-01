@@ -6,6 +6,9 @@ region: baton-rouge
 lat: 30.441038
 lng: -91.157052
 classification: 5A
+district: "4"
+selectStatus: select
+lhsaaDivision: I
 color: "#F15525"
 logo: /uploads/chslogo1.jpg
 record: 9-3
