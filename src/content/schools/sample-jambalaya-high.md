@@ -25,7 +25,7 @@ funFacts:
   - Eric Williams (Saint Mary-of-the-Woods)
 photos:
   - permission: true
-    image: /uploads/img_9452.jpeg
+    image: /uploads/dsc09473.jpg
     alt: Prairieville vs. St Amant 2026.
     photographer: Camden Lewis
 blurb: "After Prairieville's first season in 2024, Coach Schmitt has turned the
