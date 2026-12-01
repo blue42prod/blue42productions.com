@@ -6,6 +6,9 @@ region: baton-rouge
 lat: 30.578272
 lng: -90.949427
 classification: 5A
+district: "5"
+selectStatus: non-select
+lhsaaDivision: I
 color: "#0033A0"
 logo: https://static.wixstatic.com/media/9ad28a_2ea26f49ec71434f99263053beb95154~mv2.png
 record: 2-8
@@ -21,9 +24,9 @@ stats:
   - label: Playoff Berths
     value: "12"
 funFacts:
-  - "Notable Alumni: Cayden Jones (LSU)"
-  - Jalen Lee (Florida/LSU/UNLV)
-  - C.J. Davis Jr. (South Alabama/Grambling State)
+  - "Notable Football Alumni: Cayden Jones c/o 2026 (LSU)"
+  - Jalen Lee c/o 2020 (LSU/University of Florida/Coastal Carolina)
+  - C.J. Davis Jr. c/o 2022 (South Alabama/Grambling State)
 photos: []
 blurb: >-
   Live Oak Eagles Football represents Live Oak High School in Watson, Louisiana
