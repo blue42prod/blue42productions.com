@@ -28,6 +28,10 @@ funFacts:
   - Eugene Daniel c/o 1980 (LSU - Indianapolis Colts/Baltimore Ravens)
   - Leonard Smith c/o 1979 (McNeese State - St. Louis Cardinals/Buffalo Bills)
   - Reggie Torbor c/o 2000 (Auburn University - New York Giants/Miami Dolphins)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/dsc09808.jpg
+    alt: Shoc x Liberty
+    photographer: Camden Lewis
 website: https://www.libertymagnet.com
 ---
