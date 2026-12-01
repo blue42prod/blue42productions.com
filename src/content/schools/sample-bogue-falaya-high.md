@@ -24,7 +24,8 @@ stats:
   - label: Playoff Berths
     value: "33"
 funFacts:
-  - "Notable Alumni: Dylan Carpenter c/o 2023 (LSU)"
+  - "Notable Football Alumni:"
+  - Dylan Carpenter c/o 2023 (LSU)
   - Briggs Bourgeois c/o 2017 (Southern Mississippi/LSU)
   - Justin Manton c/o 2011 (Louisiana-Monroe - Baltimore Ravens)
   - Brian Babin c/o 2005 (Southeastern)
