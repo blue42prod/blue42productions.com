@@ -31,13 +31,13 @@ funFacts:
   - Chris Hilton Jr. c/o 2021 (LSU - Washington Commanders)
 photos:
   - permission: true
-    image: /uploads/dsc09060.jpeg
-    alt: Z player Dub
-    photographer: Ben Tannehill
+    image: /uploads/8v5a7083.jpeg
+    alt: " "
+    photographer: Russ Palmer
   - permission: true
-    image: /uploads/43da3d60-b122-4f6d-86c8-0baa936351ee.jpeg
-    alt: Z player TD
-    photographer: Ben Tannehill
+    image: /uploads/g65a5557.jpeg
+    alt: " "
+    photographer: Russ Palmer
 blurb: >-
   Zachary High School’s football program is one of Louisiana’s premier Class 5A
   powerhouses, boasting 34 state playoff appearances and four state
