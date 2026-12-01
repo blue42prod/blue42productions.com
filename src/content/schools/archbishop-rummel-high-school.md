@@ -9,7 +9,7 @@ classification: 5A
 district: "9"
 selectStatus: select
 lhsaaDivision: I
-color: "##6CACE4"
+color: "#B0E0E6"
 logo: /uploads/image-11.jpeg
 record: 9-3
 coach: Nick Monica
