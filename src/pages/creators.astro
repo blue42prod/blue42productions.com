@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { creators, regions, regionName } from '../lib/data.js';
+import { creators, regions, regionName, schools } from '../lib/data.js';
+import creatorMap from '../lib/louisiana-creator-map.json';
 ---
 <Base title="Creators" description="Find a Louisiana high school sports creator by coverage area and get their contact details.">
   <section class="pg"><div class="wrap">
@@ -8,19 +9,21 @@ import { creators, regions, regionName } from '../lib/data.js';
 
     <div class="creator-layout">
       <div class="creator-map-panel">
-        <div class="sch-wrap">
-          <svg class="creator-clip" width="0" height="0" aria-hidden="true" focusable="false">
-            <defs><clipPath id="creator-state-clip"><path id="creator-state-mask" clip-rule="evenodd" /></clipPath></defs>
-          </svg>
-          <div id="creator-map" class="sch-map" role="region" aria-label="Louisiana creator coverage map"></div>
-          <noscript><p class="sch-noscript">Turn on JavaScript to use the map, or browse all creators below.</p></noscript>
-        </div>
-        <div class="creator-key muted" aria-label="Map legend">
-          <span><i aria-hidden="true"></i> Coverage area (color by region)</span>
-          <span><i aria-hidden="true"></i> Parish line</span>
-          <span>Census parish boundaries</span>
-        </div>
-        <p class="creator-note muted">Use the region buttons or choose a smaller area on the map. Some areas share coverage from two regions. For athletic districts by class, see the <a href="/schools/">Schools map</a>.</p>
+        <svg class="creator-map" viewBox={creatorMap.viewBox} role="group" aria-label="Louisiana creator coverage map">
+          <desc>Seven coverage regions. Boundary source: {creatorMap.source}.</desc>
+          {regions.map((region) => {
+            const { anchor: [labelX, labelY], path } = creatorMap.regions[region.id as keyof typeof creatorMap.regions];
+            const words = region.label.split(' ');
+            return <g class="creator-region" data-map-region={region.id} aria-label={region.name}>
+              <path d={path} fill-rule="evenodd" vector-effect="non-scaling-stroke" />
+              <text x={labelX} y={labelY} aria-hidden="true">
+                {words.length === 1 ? region.label : words.map((word, index) =>
+                  <tspan x={labelX} dy={index === 0 ? '-.5em' : '1em'}>{word}</tspan>)}
+              </text>
+            </g>;
+          })}
+          <path class="creator-outline" d={creatorMap.outline} vector-effect="non-scaling-stroke" aria-hidden="true" />
+        </svg>
       </div>
 
       <div class="creator-directory">
@@ -31,7 +34,7 @@ import { creators, regions, regionName } from '../lib/data.js';
         <section class="creator-results" aria-labelledby="creator-heading">
           <h2 id="creator-heading">All regions</h2>
           <p class="muted" id="creator-count" role="status">{creators.length} {creators.length === 1 ? 'creator' : 'creators'}</p>
-          <div class="creator-list">
+          <div class="creator-list" role="region" aria-label="Creator profiles" tabindex="0" hidden={creators.length === 0}>
             {creators.map((person) => <article class="ph-card" data-regions={(person.regions || []).join(' ')}>
               <h3>{person.title}</h3>
               <div class="tags">{(person.specialties || []).map((specialty) => <span>{specialty}</span>)}</div>
@@ -46,187 +49,125 @@ import { creators, regions, regionName } from '../lib/data.js';
         </section>
       </div>
     </div>
+
+    <section class="creator-schools" aria-labelledby="creator-schools-heading">
+      <h2 id="creator-schools-heading">Schools by region</h2>
+      <p class="muted" id="creator-schools-status" role="status">Choose a region above to see its schools.</p>
+      <ul class="creator-school-list" aria-labelledby="creator-schools-heading" hidden>
+        {schools.map((school) => <li data-school-region={school.region} hidden>
+          <strong>{school.title}</strong>
+          {school.city && <span class="muted">{school.city}</span>}
+        </li>)}
+      </ul>
+    </section>
   </div></section>
 </Base>
 
 <script>
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import creatorMap from '../lib/louisiana-creator-map.json';
-
 const regionButtons = [...document.querySelectorAll<HTMLButtonElement>('#creator-regions [data-region]')];
-const regionNames = new Map(regionButtons.map((button) => [button.dataset.region!, button.dataset.name ?? button.textContent!.trim()]));
+const mapRegions = [...document.querySelectorAll<SVGGElement>('[data-map-region]')];
 const heading = document.querySelector<HTMLElement>('#creator-heading')!;
 const status = document.querySelector<HTMLElement>('#creator-count')!;
-const cards = [...document.querySelectorAll<HTMLElement>('.creator-list .ph-card')].map((element) => ({
+const creatorList = document.querySelector<HTMLElement>('.creator-list')!;
+const cards = [...creatorList.querySelectorAll<HTMLElement>('.ph-card')].map((element) => ({
   element, regions: (element.dataset.regions || '').split(' '),
 }));
-const areas = new Map(creatorMap.areas.map((feature) => [feature.properties.id, feature.properties]));
-const covers = (card: typeof cards[number], area: typeof creatorMap.areas[number]['properties']) =>
-  area.regions.some((region) => card.regions.includes(region));
+const schoolHeading = document.querySelector<HTMLElement>('#creator-schools-heading')!;
+const schoolStatus = document.querySelector<HTMLElement>('#creator-schools-status')!;
+const schoolList = document.querySelector<HTMLUListElement>('.creator-school-list')!;
+const schoolItems = [...schoolList.querySelectorAll('li')];
 
-const map = L.map('creator-map', {
-  zoomSnap: 0.25, zoomAnimation: false, scrollWheelZoom: false, minZoom: 5, maxZoom: 13,
-});
-const state = creatorMap.outline as GeoJSON.MultiPolygon | GeoJSON.Polygon;
-const polygons = state.type === 'MultiPolygon' ? state.coordinates : [state.coordinates];
-const mask = document.querySelector<SVGPathElement>('#creator-state-mask')!;
-map.getPane('tilePane')!.style.clipPath = 'url(#creator-state-clip)';
-function updateMask() {
-  const path = polygons.flatMap((polygon) => polygon.map((ring) => {
-    const points = ring.map(([lng, lat]) => {
-      const point = map.latLngToLayerPoint([lat, lng]);
-      return `${point.x} ${point.y}`;
-    });
-    return `M${points.join('L')}Z`;
-  }));
-  mask.setAttribute('d', path.join(''));
-}
-map.on('zoom viewreset moveend', updateMask);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-  maxZoom: 13, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community',
-}).addTo(map);
-const outlinePane = map.createPane('creator-boundaries');
-outlinePane.style.zIndex = '410';
-outlinePane.style.pointerEvents = 'none';
-L.geoJSON(creatorMap.parishLines as GeoJSON.MultiLineString, {
-  pane: 'creator-boundaries', interactive: false, smoothFactor: 0.35,
-  style: { color: '#f4f8ff', weight: 0.75, opacity: 0.64 },
-}).addTo(map);
-const outline = L.geoJSON(state, {
-  pane: 'creator-boundaries', interactive: false, smoothFactor: 0.35,
-  style: { color: '#263956', weight: 1.6, fill: false },
-}).addTo(map);
-map.setMaxBounds(outline.getBounds().pad(0.15));
-
-const regionColors: Record<string, string> = {
-  north: '#315eaf', central: '#7655a3', southwest: '#267455', acadiana: '#157b8c',
-  'baton-rouge': '#a65f2e', northshore: '#a13f6a', 'new-orleans': '#384e84',
-};
-const mapLabels: Record<string, string> = {
-  northwest: 'NW', 'north-central': 'N. Central', northeast: 'NE', 'west-central': 'West',
-  southwest: 'SW', 'capital-area': 'Capital', 'river-parishes': 'River', 'new-orleans': 'NOLA',
-};
-const shortLabels: Record<string, string> = {
-  northwest: 'NW', 'north-central': 'NC', northeast: 'NE', 'west-central': 'WC', central: 'CEN',
-  southwest: 'SW', acadiana: 'ACAD', 'capital-area': 'CAP', northshore: 'NS', 'river-parishes': 'RP',
-  bayou: 'BAY', 'new-orleans': 'NO',
-};
-const layers = new Map<string, { layer: ReturnType<typeof L.geoJSON>; area: typeof creatorMap.areas[number]['properties'] }>();
-const buttons = new Map<string, HTMLButtonElement>();
-let currentRegion = 'all';
-let currentArea: string | undefined;
-
-function styleArea(area: typeof creatorMap.areas[number]['properties'], hovered = false) {
-  const active = currentArea === area.id || (!currentArea && area.regions.includes(currentRegion));
-  return {
-    color: active ? '#ffe09b' : '#eef5ff', weight: active ? 2.5 : 1.45, opacity: 0.95,
-    fillColor: regionColors[area.regions[0]], fillOpacity: active || hovered ? 0.76 : 0.53,
-    className: 'creator-shape',
-  };
+function showSchools(regionId: string, name: string) {
+  const selected = regionId !== 'all';
+  let count = 0;
+  for (const school of schoolItems) {
+    const visible = selected && school.dataset.schoolRegion === regionId;
+    school.hidden = !visible;
+    if (visible) count++;
+  }
+  schoolHeading.textContent = selected ? `Schools in ${name}` : 'Schools by region';
+  schoolStatus.textContent = !selected ? 'Choose a region above to see its schools.'
+    : count ? `${count} ${count === 1 ? 'school' : 'schools'} in ${name}`
+    : `No schools are listed for ${name} yet.`;
+  schoolList.hidden = count === 0;
 }
 
-function pick(regionId: string, areaId?: string) {
-  currentRegion = regionId;
-  currentArea = areaId;
-  const area = areaId ? areas.get(areaId) : undefined;
+function pick(regionId: string, name: string) {
   let count = 0;
   for (const card of cards) {
-    const visible = area ? covers(card, area) : regionId === 'all' || card.regions.includes(regionId);
+    const visible = regionId === 'all' || card.regions.includes(regionId);
     card.element.hidden = !visible;
     if (visible) count++;
   }
-  heading.textContent = area?.name ?? regionNames.get(regionId) ?? 'All regions';
-  status.textContent = count || (!area && regionId === 'all')
+  heading.textContent = name;
+  status.textContent = count || regionId === 'all'
     ? `${count} ${count === 1 ? 'creator' : 'creators'}`
-    : 'No creators are listed here yet. Choose a different region or coverage area.';
+    : 'No creators are listed here yet. Choose a different region.';
+  creatorList.hidden = count === 0;
+  creatorList.scrollTop = 0;
+  showSchools(regionId, name);
   for (const button of regionButtons) {
-    const active = !area && button.dataset.region === regionId;
+    const active = button.dataset.region === regionId;
     button.classList.toggle('on', active);
     button.setAttribute('aria-pressed', String(active));
   }
-  for (const [layerId, entry] of layers) {
-    entry.layer.setStyle(styleArea(entry.area));
-    buttons.get(layerId)?.setAttribute('aria-pressed', String(layerId === areaId));
+  for (const region of mapRegions) {
+    region.setAttribute('aria-pressed', String(region.dataset.mapRegion === regionId));
   }
-  if (areaId) layers.get(areaId)?.layer.bringToFront();
 }
 
-creatorMap.areas.forEach((feature) => {
-  const area = feature.properties;
-  const pickArea = () => pick('all', area.id);
-  const layer = L.geoJSON(feature as GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>, {
-    smoothFactor: 0.35, style: styleArea(area),
-  }).addTo(map);
-  layer.on('click', pickArea);
-  layer.on('mouseover', () => layer.setStyle(styleArea(area, true)));
-  layer.on('mouseout', () => layer.setStyle(styleArea(area)));
-  layers.set(area.id, { layer, area });
-
-  const count = cards.filter((card) => covers(card, area)).length;
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'creator-map-button';
-  button.style.setProperty('--region-color', regionColors[area.regions[0]]);
-  button.dataset.short = shortLabels[area.id] || area.label;
-  const label = document.createElement('span');
-  label.textContent = mapLabels[area.id] || area.label;
-  button.append(label);
-  button.title = area.name;
-  button.setAttribute('aria-label', `${area.name}: ${count} ${count === 1 ? 'creator' : 'creators'}`);
-  button.setAttribute('aria-pressed', 'false');
-  L.DomEvent.disableClickPropagation(button);
-  button.addEventListener('click', pickArea);
-  const anchor = L.latLng(area.anchor[1], area.anchor[0]);
-  button.addEventListener('focus', () => map.panInside(anchor, { padding: [60, 24], animate: false }));
-  buttons.set(area.id, button);
-  L.marker(anchor, {
-    icon: L.divIcon({ className: 'creator-map-label', html: button, iconSize: [0, 0] }),
-    keyboard: false,
-  }).addTo(map);
-});
-
-const showState = () => map.fitBounds(outline.getBounds(), { padding: [12, 22], animate: false });
-showState();
-map.on('resize', showState);
 for (const button of regionButtons) {
-  const regionId = button.dataset.region!;
-  if (regionColors[regionId]) button.style.setProperty('--region-color', regionColors[regionId]);
   button.disabled = false;
-  button.addEventListener('click', () => { pick(regionId); showState(); });
+  button.addEventListener('click', () => pick(button.dataset.region!, button.dataset.name ?? 'All regions'));
+}
+for (const region of mapRegions) {
+  const select = () => pick(region.dataset.mapRegion!, region.getAttribute('aria-label')!);
+  region.setAttribute('role', 'button');
+  region.setAttribute('tabindex', '0');
+  region.setAttribute('aria-pressed', 'false');
+  region.addEventListener('click', select);
+  region.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    select();
+  });
 }
 </script>
 
 <style>
   .creator-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-items:start;gap:clamp(1.5rem,4vw,3rem)}
-  .creator-map-panel{container-type:inline-size}
-  .chip[data-name]{display:inline-flex;align-items:center;gap:.42rem}
-  .chip[data-name]::before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:var(--region-color,var(--muted));border:1px solid #ffffffa0}
-  .creator-clip{position:absolute;pointer-events:none}
-  #creator-map{height:clamp(390px,46vw,480px);min-height:0;background:#fff;border:1px solid var(--line);border-radius:inherit}
-  #creator-map :global(.leaflet-pane > svg){max-width:none}
-  #creator-map :global(.creator-shape){cursor:pointer}
-  #creator-map :global(.creator-map-button){position:absolute;transform:translate(-50%,-50%);white-space:nowrap;border:1px solid #fff9;border-radius:999px;padding:.32rem .4rem;background:color-mix(in srgb,var(--region-color) 78%,#101b35);color:#fff;box-shadow:0 2px 7px #07152e99;font:800 .69rem/1 var(--display);cursor:pointer}
-  #creator-map :global(.creator-map-button:hover),#creator-map :global(.creator-map-button:focus-visible),#creator-map :global(.creator-map-button[aria-pressed="true"]){background:#ffe09b;color:#14244e;border-color:#ffe09b}
-  #creator-map :global(.creator-map-button:focus-visible){outline:2px solid #263956;outline-offset:2px}
-  #creator-map :global(.creator-map-label:focus-within){z-index:10000!important}
-  .creator-key{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem;margin-top:.8rem;font-size:.85rem}
-  .creator-key span{display:inline-flex;align-items:center;gap:.4rem}
-  .creator-key i{display:block;width:1rem;height:.65rem;border:2px solid #7994d6;border-radius:3px;background:#30547c}
-  .creator-key span:nth-child(2) i{height:0;border:0;border-top:1px solid var(--muted);border-radius:0;background:none}
-  .creator-note{font-size:.85rem;margin:.25rem 0 0}
-  #creator-count{margin:.5rem 0 2rem}
-  .creator-list .ph-card{overflow-wrap:anywhere}
+  .creator-map-panel{min-width:0}
+  .creator-map{display:block;width:100%;height:auto;max-height:34rem;--map-fill:#f0f1f3;--map-line:#7f8590;--map-text:#20252d;--map-hover:#dce0e6;--map-active:#c9d2e0}
+  :global(:root[data-theme="dark"]) .creator-map{--map-fill:#292d38;--map-line:#a4aab6;--map-text:#f4f5f7;--map-hover:#3d4351;--map-active:#4b576e}
+  @media(prefers-color-scheme:dark){
+    :global(:root:not([data-theme="light"])) .creator-map{--map-fill:#292d38;--map-line:#a4aab6;--map-text:#f4f5f7;--map-hover:#3d4351;--map-active:#4b576e}
+  }
+  .creator-region>path{fill:var(--map-fill);stroke:var(--map-line);stroke-width:1;stroke-linejoin:round}
+  .creator-region text{fill:var(--map-text);font:800 16px var(--display);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .creator-region[data-map-region="southwest"] text{font-size:15px}
+  .creator-region[data-map-region="northshore"] text,.creator-region[data-map-region="new-orleans"] text{font-size:13px}
+  .creator-region[role="button"]{cursor:pointer}
+  .creator-region[role="button"]:hover>path,.creator-region:focus-visible>path{fill:var(--map-hover)}
+  .creator-region[aria-pressed="true"]>path{fill:var(--map-active)}
+  .creator-region:focus-visible{outline:none}
+  .creator-region:focus-visible text{text-decoration:underline}
+  .creator-region:focus-visible>path{stroke:var(--map-text);stroke-width:2.5}
+  .creator-outline{fill:none;stroke:var(--map-line);stroke-width:1.5;stroke-linejoin:round;pointer-events:none}
+  #creator-count{margin:.5rem 0 1rem}
+  .creator-list{max-block-size:clamp(15rem,40vh,23rem);overflow-y:auto;scrollbar-gutter:stable;padding-inline:1rem .5rem;border:1px solid var(--line);border-radius:1rem;background:var(--soft)}
+  .creator-list:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+  .creator-list .ph-card{padding:1.25rem 0;overflow-wrap:anywhere}
+  .creator-list .ph-card:first-of-type{border-top:0}
+  .creator-list .ph-card:last-child{border-bottom:0}
   .creator-list h3{font-size:1.3rem}
   .creator-list p{margin:0}
-  @container (width < 420px){
-    #creator-map :global(.creator-map-button span){display:none}
-    #creator-map :global(.creator-map-button::after){content:attr(data-short)}
-    #creator-map :global(.creator-map-button){font-size:.6rem;padding:.24rem .28rem}
-  }
+  .creator-schools{margin-top:clamp(2.5rem,6vw,4.5rem);padding-top:1.5rem;border-top:1px solid var(--line)}
+  .creator-schools p{margin:.5rem 0 1rem}
+  .creator-school-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:0 1.5rem;list-style:none;margin:0;padding:0}
+  .creator-school-list li{display:grid;align-content:start;gap:.2rem;padding:.85rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+  .creator-school-list li span{font-size:.9rem}
   @media(max-width:760px){
     .creator-layout{grid-template-columns:minmax(0,1fr)}
     .creator-map-panel{width:100%;max-width:35rem}
-    #creator-map{height:clamp(300px,84vw,450px)}
   }
 </style>
