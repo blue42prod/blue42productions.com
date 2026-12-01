@@ -96,6 +96,7 @@ const schoolData = schools.map((s) => ({
 <script>
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import louisianaBoundary from '../lib/louisiana-boundary.json';
 
 type Stat = { label: string; value?: string };
 type Photo = { image: string; alt: string; photographer: string };
@@ -135,6 +136,10 @@ const tiles = L.tileLayer(tileUrl(), { maxZoom: 19, className: 'sch-tiles', attr
 new MutationObserver(() => tiles.setUrl(tileUrl())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 map.on('click', () => map.scrollWheelZoom.enable());
 map.fitBounds(STATE);
+L.geoJSON(louisianaBoundary as GeoJSON.Feature<GeoJSON.MultiPolygon>, {
+  interactive: false,
+  style: { color: '#fff', weight: 2, opacity: 1, fill: false },
+}).addTo(map);
 
 // Step 1: region buttons on the state view.
 const regionLayer = L.layerGroup().addTo(map);
