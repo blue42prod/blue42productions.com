@@ -230,6 +230,16 @@ collections:
           - {label: Page title, name: title, widget: string}
           - {label: Partnership line, name: partnership, widget: string}
           - {label: Intro, name: intro, widget: text}
+          - label: Banner design
+            name: banner
+            widget: object
+            required: false
+            fields:
+              - {label: Banner photo, name: image, widget: image, required: false, hint: "Choose a landscape photo you have permission to publish. Clear it to restore the navy background."}
+              - {label: Minimum banner height (px), name: height, widget: number, value_type: int, min: 180, max: 640, required: false, hint: "Leave blank for automatic sizing. The banner can grow to fit its text."}
+              - {label: Horizontal photo focus (%), name: focusX, widget: number, value_type: int, min: 0, max: 100, default: 50, required: false, hint: "0 = left, 50 = center, 100 = right."}
+              - {label: Vertical photo focus (%), name: focusY, widget: number, value_type: int, min: 0, max: 100, default: 50, required: false, hint: "0 = top, 50 = center, 100 = bottom."}
+              - {label: Photo zoom (%), name: zoom, widget: number, value_type: int, min: 100, max: 200, default: 100, required: false, hint: "100 fills the banner without extra zoom. Higher values crop in toward the focus point."}
           - {label: Map section heading, name: mapHeading, widget: string}
           - {label: Map section description, name: mapCopy, widget: text}
           - {label: Game stories heading, name: storiesHeading, widget: string}
