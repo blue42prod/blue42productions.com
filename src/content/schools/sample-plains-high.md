@@ -6,6 +6,9 @@ region: baton-rouge
 lat: 30.6485
 lng: -91.1565
 classification: 5A
+district: "4"
+selectStatus: non-select
+lhsaaDivision: I
 color: "#75BDEB"
 logo: /uploads/img_2493.jpeg
 record: 9-3
@@ -21,9 +24,11 @@ stats:
   - label: Playoff Berths
     value: "34"
 funFacts:
-  - "Notable Alumni: Trey'Dez Green (LSU)"
-  - Boston Scott (Louisiana Tech - Philadelphia Eagles)
-  - Chris Hilton Jr. (LSU - Washington Commanders)
+  - "Notable Football Alumni:"
+  - Trey'Dez Green c/o 2024 (LSU)
+  - Trindon Holliday c/o 2005 (LSU - Houston Texans/Denver Broncos)
+  - Boston Scott c/o 2013 (Louisiana Tech - Philadelphia Eagles)
+  - Chris Hilton Jr. c/o 2021 (LSU - Washington Commanders)
 photos:
   - permission: true
     image: /uploads/dsc09060.jpeg
