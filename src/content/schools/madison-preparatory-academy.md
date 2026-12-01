@@ -23,6 +23,15 @@ stats:
     value: "6"
   - label: Playoff Berths
     value: "14"
+funFacts:
+  - "Notable Football Alumni:"
+  - Malcolm Roach* c/o 2016 (Texas - New Orleans Saints/Denver Broncos)
+  - Chad Williams c/o 2013 (Grambling State - Arizona Cardinals/Indianapolis
+    Colts)
+  - Major Burns* c/o 2020 (Georgia/LSU)
+  - Quency Wiggins* c/o 2022 (LSU/Colorado)
+  - Zeon Chriss-Gremillion c/o 2022 (Louisiana/Houston/Tulane)
+  - Joel Williams* c/o 2020 (Kentucky/Texas Southern)
 photos: []
 website: https://mpa.csalcharterschools.org
 ---
