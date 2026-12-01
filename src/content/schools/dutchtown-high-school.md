@@ -7,7 +7,7 @@ lat: 30.25978951215236
 lng: -90.9905057460942
 classification: 5A
 color: "#592D80"
-logo: https://static.hudl.com/users/temp/19218098_88c8a75c8c554770b019a487bd894fd6.png
+logo: /uploads/36dd7f53-8e19-422d-99b9-0340aff222e6.png
 record: 8-4
 coach: Guy Mistretta
 stadium: Griffin Stadium
