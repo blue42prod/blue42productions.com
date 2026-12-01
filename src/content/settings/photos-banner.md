@@ -1,5 +1,5 @@
 ---
-image: /uploads/dsc02751.jpeg
+image: /uploads/dsc03871-2.jpg
 height: 480
 mobileHeight: 360
 focusX: 50
