@@ -4,7 +4,7 @@ mascot: Skippers
 city: Mandeville
 region: northshore
 lat: 30.381170752559555
-lng: 9010066522889212
+lng: 90.10066522889213
 classification: 5A
 district: "6"
 selectStatus: non-select
