@@ -10,7 +10,7 @@ district: "4"
 selectStatus: non-select
 lhsaaDivision: I
 color: "#551825"
-logo: /uploads/image-7.jpeg
+logo: /uploads/img_9798.jpeg
 record: 9-4
 coach: David Simoneaux
 stadium: Wildcat Stadium
