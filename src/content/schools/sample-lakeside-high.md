@@ -6,6 +6,9 @@ region: northshore
 lat: 30.381170752559555
 lng: 9010066522889212
 classification: 5A
+district: "6"
+selectStatus: non-select
+lhsaaDivision: I
 color: "#1647FF"
 logo: https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoU0Nb8w6t1_x7yRGBR1iNGm-659J-HvFqKQZLIPLD05zivCFqWVbPJpY&s=10
 record: 8-2
@@ -21,14 +24,18 @@ stats:
   - label: Playoff trips
     value: "24"
 funFacts:
-  - Sample fun fact. Replace with something only locals know about this school.
-  - Sample fun fact. Replace with a pregame tradition, a famous alum, or a
-    rivalry story.
+  - "Notable Football Alumni:"
+  - B.J. Sams c/o 1999 (McNeese State - Baltimore Ravens/Kansas City Chiefs)
+  - Michael Mauti c/o 2008 (Penn State - Minnesota Vikings/New Orleans Saints)
+  - Will Sheppard c/o 2020 (Vanderbilt University/University of Colorado - Green
+    Bay Packers)
+  - Nate Sheppard c/o 2025 (Duke University)
+  - Joseph Bulovas c/o 2017 (University of Alabama/Vanderbilt University)
 photos:
   - permission: true
     image: /uploads/dsc00136.jpg
     alt: Kippers
     photographer: Ben Tannehill
-blurb: Sample school. Replace the name, pin location, stats, and photos in the
-  admin page.
+blurb: ""
+website: https://mandevillehigh.stpsb.org
 ---
