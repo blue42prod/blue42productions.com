@@ -24,8 +24,8 @@ stats:
   - label: Playoff Berths
     value: "32"
 funFacts:
-  - "Notable Football Alumni: Glenn Dorsey c/o 2004 (LSU - Kansas City
-    Chiefs/San Francisco 49ers)"
+  - "Notable Football Alumni:"
+  - Glenn Dorsey c/o 2004 (LSU - Kansas City Chiefs/San Francisco 49ers)
   - Shawn Nelson c/o 2004 (Southern Mississippi - New York Giants/Buffalo Bills)
   - Brysten Martinez c/o 2025 (LSU)
   - Andrew Glover c/o 1987 (Grambling State - Oakland Raiders/Minnesota Vikings)
