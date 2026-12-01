@@ -21,9 +21,11 @@ stats:
   - label: Playoff Berths
     value: "31"
 funFacts:
-  - "Notable Alumni: Joey Chustz (Louisiana Tech - Jacksonville Jaguars)"
-  - Dashawn Spears (LSU)
-  - Da'Jean and Da'Sean Golmond (Norfolk State)
+  - "Notable Football Alumni:"
+  - Joey Chustz c/o 1995 (Louisiana Tech - Jacksonville Jaguars)
+  - Dashawn Spears c/o 2024 (LSU)
+  - Da'Jean and Da'Sean Golmond c/o 2026 (Norfolk State)
+  - Kelvin Robinson c/o 1980 (Tulane University)
 photos: []
 blurb: Representing Louisiana’s largest public high school, the Denham Springs
   High School Yellow Jackets compete at the highest level of prep football in
