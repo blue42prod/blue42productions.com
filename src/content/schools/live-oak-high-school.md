@@ -24,7 +24,8 @@ stats:
   - label: Playoff Berths
     value: "12"
 funFacts:
-  - "Notable Football Alumni: Cayden Jones c/o 2026 (LSU)"
+  - "Notable Football Alumni:"
+  - Cayden Jones c/o 2026 (LSU)
   - Jalen Lee c/o 2020 (LSU/University of Florida/Coastal Carolina)
   - C.J. Davis Jr. c/o 2022 (South Alabama/Grambling State)
 photos: []
