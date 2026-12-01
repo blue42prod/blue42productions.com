@@ -25,7 +25,10 @@ funFacts:
   - Briggs Bourgeois (Southern Mississippi
   - LSU)
   - Justin Manton (Louisiana-Monroe - Baltimore Ravens)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/dsc00856.jpg
+    alt: St Amant takes the field in the BEAT EA uniforms.
 blurb: >-
   Competing at the highest level of Louisiana high school athletics in LHSAA
   Class 5A (District 5-5A), the St. Amant High School Gators bring decades of
