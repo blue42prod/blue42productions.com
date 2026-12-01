@@ -13,7 +13,7 @@ color: "#F15525"
 logo: /uploads/chslogo1.jpg
 record: 9-3
 coach: Hudson Fuller
-stadium: Memorial Stadium
+stadium: BREC Memorial Stadium
 founded: "1929"
 enrollment: 1,145
 stats:
