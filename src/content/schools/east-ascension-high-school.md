@@ -6,6 +6,9 @@ region: baton-rouge
 lat: 30.235801
 lng: -90.92164
 classification: 5A
+district: "5"
+selectStatus: non-select
+lhsaaDivision: I
 color: "#263A80"
 logo: /uploads/img_3657.jpeg
 record: 11-2
@@ -21,9 +24,13 @@ stats:
   - label: Playoff Berths
     value: "32"
 funFacts:
-  - "Notable Alumni: Glenn Dorsey (LSU - Kansas City Chiefs)"
-  - Shawn Nelson (Southern Mississippi - New York Giants)
-  - Brysten Martinez (LSU)
+  - "Notable Football Alumni: Glenn Dorsey c/o 2004 (LSU - Kansas City
+    Chiefs/San Francisco 49ers)"
+  - Shawn Nelson c/o 2004 (Southern Mississippi - New York Giants/Buffalo Bills)
+  - Brysten Martinez c/o 2025 (LSU)
+  - Andrew Glover c/o 1987 (Grambling State - Oakland Raiders/Minnesota Vikings)
+  - Demontrey Jacobs c/o 2017 (Grambling State/South Florida - New England
+    Patriots/Arizona Cardinals)
 photos:
   - permission: true
     image: /uploads/img_6320.jpeg
