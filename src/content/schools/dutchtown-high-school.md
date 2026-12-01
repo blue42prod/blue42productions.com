@@ -7,7 +7,7 @@ lat: 30.25978951215236
 lng: -90.9905057460942
 classification: 5A
 color: "#592D80"
-logo: /uploads/36dd7f53-8e19-422d-99b9-0340aff222e6.png
+logo: /uploads/dutchtown_high_school_-louisiana-_logo.png
 record: 8-4
 coach: Guy Mistretta
 stadium: Griffin Stadium
