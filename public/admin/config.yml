@@ -34,6 +34,7 @@ collections:
       - {label: "Permission on file for the photo (photo stays hidden unless checked)", name: imagePermission, widget: boolean, default: false}
       - {label: "Story of the week (main feature, pick one at a time)", name: featured, widget: boolean, default: false}
       - {label: "Show in the Stories of the week list", name: topPick, widget: boolean, default: false}
+      - {label: "Show on the Game of the Week page", name: gotw, widget: boolean, default: false, required: false, hint: "Turn on for stories about a featured Game of the Week matchup."}
       - {label: Story text, name: body, widget: markdown}
 
   - name: creators
@@ -94,13 +95,15 @@ collections:
     slug: "{{slug}}"
     fields:
       - {label: Poll title, name: title, widget: string}
-      - {label: Type, name: kind, widget: select, options: [{label: Best Jersey, value: jersey}, {label: Player of the Week, value: player}, {label: Game of the Week (GOTW), value: game}]}
+      - {label: Type, name: kind, widget: select, hint: "Game of the Week polls appear on the GOTW tab; the newest open poll appears first.", options: [{label: Best Jersey, value: jersey}, {label: Player of the Week, value: player}, {label: Game of the Week (GOTW), value: game}]}
       - {label: Week of, name: week, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false}
       - {label: Status, name: status, widget: select, options: [{label: Open for voting, value: open}, {label: Closed, value: closed}], default: open}
       - {label: "Winner (fill in when you close the poll)", name: winner, widget: string, required: false}
       - label: Options
         name: options
         widget: list
+        max: 20
+        hint: "Once voting starts, keep the options in the same order. Start a new poll for a new set of matchups."
         fields:
           - {label: "Name (for a game, the matchup like Team A vs Team B)", name: label, widget: string}
           - {label: "School (for a game, the date, time or stadium)", name: school, widget: string, required: false}
@@ -215,6 +218,29 @@ collections:
           - {label: "Permission on file (photo stays hidden unless checked)", name: permission, widget: boolean, default: false}
       - {label: Short description, name: blurb, widget: text, required: false}
       - {label: School website, name: website, widget: string, required: false}
+
+  - name: game-of-the-week
+    label: Game of the Week
+    files:
+      - label: Page and featured schools
+        name: game-of-the-week
+        file: src/content/settings/game-of-the-week.md
+        format: frontmatter
+        fields:
+          - {label: Page title, name: title, widget: string}
+          - {label: Partnership line, name: partnership, widget: string}
+          - {label: Intro, name: intro, widget: text}
+          - {label: Map section heading, name: mapHeading, widget: string}
+          - {label: Map section description, name: mapCopy, widget: text}
+          - {label: Game stories heading, name: storiesHeading, widget: string}
+          - label: Featured schools
+            name: schools
+            widget: list
+            required: false
+            hint: "Add both schools after a matchup is featured. This list powers the GOTW filter on the map. Edit school profiles under Schools (map)."
+            summary: "{{fields.school}}"
+            fields:
+              - {label: School, name: school, widget: relation, collection: schools, value_field: "{{slug}}", search_fields: [title, city, mascot], display_fields: [title]}
 
   - name: media-day
     label: Media Day (map)

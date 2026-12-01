@@ -1,0 +1,87 @@
+---
+import { jerseySvg, fmt } from '../lib/data.js';
+const { poll, heading, id, class: className, tabLabel } = Astro.props;
+---
+<div class={className} id={id} role={tabLabel ? 'tabpanel' : undefined} aria-labelledby={tabLabel} data-poll={poll.slug}>
+  {heading && <h2>{heading}</h2>}
+  <p class="muted poll-week">Week of {fmt(poll.week)}</p>
+  <div class="opts">
+    {(poll.options || []).map((option, index) => <div class="opt" data-opt={index}>
+      <div class="art">{option.image && option.permission === true
+        ? <img src={option.image} alt="" loading="lazy" />
+        : poll.kind === 'jersey' ? <Fragment set:html={jerseySvg(option.color, option.number)} />
+        : poll.kind === 'game' ? <div class="av vs" aria-hidden="true">VS</div>
+        : <div class="av" aria-hidden="true">{(option.label || '?').slice(0, 1)}</div>}</div>
+      <div><h3>{option.label}</h3>{option.school && <span class="sub">{option.school}</span>}</div>
+      <button class="pill vote" type="button" aria-label={`Vote for ${option.label}`} data-vote={index}>Vote</button>
+      <div class="res" hidden><div class="bar2" aria-hidden="true"><i></i></div><span class="sub"></span></div>
+    </div>)}
+  </div>
+  <p class="note" role="status" data-msg></p>
+</div>
+
+<style>
+  .poll-week { margin: .75rem 0 2rem; }
+  .res { width: 100%; }
+  .note:empty { margin: 0; }
+  .vote:disabled { cursor: wait; opacity: .65; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-poll]').forEach((ballot) => {
+    const slug = ballot.dataset.poll!;
+    const storageKey = `b42-${slug}`;
+    const message = ballot.querySelector<HTMLElement>('[data-msg]')!;
+    const buttons = [...ballot.querySelectorAll<HTMLButtonElement>('[data-vote]')];
+    let choice: string | null = null;
+    let submitting = false;
+    let voted = false;
+    try { choice = localStorage.getItem(storageKey); } catch {}
+
+    function showResults(counts: number[]) {
+      const total = counts.reduce((sum, count) => sum + count, 0);
+      ballot.querySelectorAll<HTMLElement>('[data-opt]').forEach((option) => {
+        const index = Number(option.dataset.opt);
+        const percent = total ? Math.round((counts[index] || 0) / total * 100) : 0;
+        const result = option.querySelector<HTMLElement>('.res')!;
+        result.querySelector<HTMLElement>('i')!.style.width = `${percent}%`;
+        result.querySelector('span')!.textContent = `${percent}%${String(index) === choice ? ' (your vote)' : ''}`;
+        result.hidden = false;
+        buttons[index].hidden = true;
+      });
+    }
+
+    if (choice !== null) {
+      fetch(`/api/vote?poll=${encodeURIComponent(slug)}`).then(async (response) => {
+        if (!response.ok) return;
+        const { counts } = await response.json();
+        if (!submitting && !voted && Array.isArray(counts)) showResults(counts);
+      }).catch(() => {});
+    }
+
+    buttons.forEach((button) => button.addEventListener('click', async () => {
+      if (submitting) return;
+      submitting = true;
+      buttons.forEach((item) => { item.disabled = true; });
+      message.textContent = '';
+      try {
+        const response = await fetch('/api/vote', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ poll: slug, option: Number(button.dataset.vote) }),
+        });
+        const result = await response.json();
+        if (!response.ok || !Number.isInteger(result.choice) || !Array.isArray(result.counts)) throw new Error('Vote unavailable');
+        choice = String(result.choice);
+        voted = true;
+        try { localStorage.setItem(storageKey, choice); } catch {}
+        showResults(result.counts);
+        message.textContent = result.choice === -1 ? 'A vote from this network was already counted for this poll.' : 'Your vote has been counted.';
+      } catch {
+        message.textContent = 'Voting is unavailable right now. Please try again.';
+      } finally {
+        submitting = false;
+        buttons.forEach((item) => { item.disabled = false; });
+      }
+    }));
+  });
+</script>

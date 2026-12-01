@@ -22,6 +22,13 @@ export const galleries = load(import.meta.glob('../content/galleries/*.md', { ea
 import potwData from '../content/settings/photos-of-the-week.json';
 export const photosOfWeek = { ...potwData, photos: cleanPhotos(potwData.photos).slice(0, 5) };
 export const polls = load(import.meta.glob('../content/polls/*.md', { eager: true })).sort(byDate('week'));
+import { frontmatter as gotwPage } from '../content/settings/game-of-the-week.md';
+export const gotw = {
+  ...gotwPage,
+  polls: polls.filter((poll) => poll.kind === 'game'),
+  stories: stories.filter((story) => story.gotw === true),
+  schoolSlugs: new Set((gotwPage.schools || []).map((entry) => entry.school)),
+};
 export const rankingSets = load(import.meta.glob('../content/rankings/*.md', { eager: true })).sort(byDate('week'));
 import siteData from '../content/settings/site.json';
 export const site = siteData;
