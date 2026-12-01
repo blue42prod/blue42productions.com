@@ -6,6 +6,9 @@ region: baton-rouge
 lat: 30.554759
 lng: -91.032396
 classification: 5A
+district: "4"
+selectStatus: non-select
+lhsaaDivision: I
 color: "#551825"
 record: 9-4
 coach: David Simoneaux
@@ -20,9 +23,11 @@ stats:
   - label: Playoff Berths
     value: "33"
 funFacts:
-  - "Notable Alumni: Todd McClure (LSU - Atlanta Falcons)"
-  - Donnie Lewis Jr. (Tulane - Cleveland Browns)
-  - Shawn Burks (LSU - Washington Redskins)
+  - "Notable Football Alumni:"
+  - Todd McClure c/o 1995 (LSU - Atlanta Falcons)
+  - Donnie Lewis Jr. c/o 2014 (Tulane - Cleveland Browns)
+  - Shawn Burks c/o 1982 (LSU - Washington Redskins)
+  - JaMichael Garrett c/o 2026 (University of Mississippi)
 photos:
   - permission: true
     image: /uploads/img_0051.jpg
