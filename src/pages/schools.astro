@@ -105,6 +105,8 @@ type Region = { id: string; name: string; label: string; bounds: [[number, numbe
 const data = JSON.parse(document.getElementById('sch-data')!.textContent || '{}') as { regions: Region[]; schools: School[] };
 const el = document.getElementById('schmap')!;
 const card = document.getElementById('schcard')!;
+const header = document.querySelector('header')!;
+const mobileCard = matchMedia('(max-width:640px)');
 const back = document.getElementById('schback')!;
 const regionSel = document.getElementById('sc') as HTMLSelectElement;
 const q = document.getElementById('schq') as HTMLInputElement;
@@ -345,12 +347,34 @@ function cardHtml(s: School) {
 }
 
 function place(s: School) {
-  if (matchMedia('(max-width:640px)').matches) { card.style.left = ''; card.style.top = ''; return; }
+  const mapRect = el.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const viewportTop = viewport?.offsetTop ?? 0;
+  const viewportBottom = viewportTop + (viewport?.height ?? document.documentElement.clientHeight);
+  const top = Math.max(mapRect.top, viewportTop, header.getBoundingClientRect().bottom) - mapRect.top + 12;
+  const bottom = Math.min(mapRect.bottom, viewportBottom) - mapRect.top - 12;
+  card.style.setProperty('--sch-card-height', `${Math.max(0, bottom - top)}px`);
+
+  const ch = card.offsetHeight;
+  if (mobileCard.matches) {
+    card.style.left = '';
+    card.style.top = `${Math.max(top, bottom - ch)}px`;
+    return;
+  }
   const pt = map.latLngToContainerPoint([s.lat, s.lng]);
-  const W = el.clientWidth, H = el.clientHeight, cw = card.offsetWidth, ch = card.offsetHeight, gap = 26;
+  const W = el.clientWidth, cw = card.offsetWidth, gap = 26;
   let x = pt.x + gap; if (x + cw > W - 12) x = pt.x - gap - cw; x = Math.max(12, Math.min(x, W - cw - 12));
-  let y = pt.y - ch / 2; y = Math.max(12, Math.min(y, H - ch - 12));
+  const y = Math.max(top, Math.min(pt.y - ch / 2, bottom - ch));
   card.style.left = `${x}px`; card.style.top = `${y}px`;
+}
+
+let placeFrame = 0;
+function schedulePlace() {
+  if (!shown || placeFrame) return;
+  placeFrame = requestAnimationFrame(() => {
+    placeFrame = 0;
+    if (shown) place(shown);
+  });
 }
 
 function open(s: School, pin: boolean) {
@@ -397,7 +421,11 @@ function closeCard() { clearTimeout(hideTimer); card.hidden = true; pinned = fal
 card.addEventListener('mouseenter', () => clearTimeout(hideTimer));
 card.addEventListener('mouseleave', () => { if (!pinned) hideSoon(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) closeCard(); });
-map.on('move zoom', () => { if (shown && !card.hidden) place(shown); });
+map.on('move zoom', schedulePlace);
+window.addEventListener('scroll', schedulePlace, { passive: true });
+window.addEventListener('resize', schedulePlace);
+window.visualViewport?.addEventListener('scroll', schedulePlace, { passive: true });
+window.visualViewport?.addEventListener('resize', schedulePlace);
 map.on('click', () => { if (pinned) closeCard(); });
 
 regionSel.addEventListener('change', () => pick(regionSel.value));
