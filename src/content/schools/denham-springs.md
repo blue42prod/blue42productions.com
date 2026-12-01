@@ -6,6 +6,9 @@ region: baton-rouge
 lat: 30.497855
 lng: -90.952318
 classification: 5A
+district: "5"
+selectStatus: non-select
+lhsaaDivision: I
 color: "#4F2683"
 logo: https://static.wixstatic.com/media/4062d6_6edbf74356ce42f39b0d2d12976fe429~mv2.png/v1/fit/w_2500,h_1330,al_c/4062d6_6edbf74356ce42f39b0d2d12976fe429~mv2.png
 record: 7-4
