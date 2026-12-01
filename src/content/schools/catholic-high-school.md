@@ -21,8 +21,8 @@ stats:
   - label: Playoff Berths
     value: "40"
 funFacts:
-  - "Notable Alumni: Warrick Dunn (Florida State - Tampa Bay Buccaneers/Atlanta
-    Falcons)"
+  - "Notable Football Alumni:"
+  - Warrick Dunn (Florida State - Tampa Bay Buccaneers/Atlanta Falcons)
   - Clyde Edwards-Helaire (LSU - Kansas City Chiefs)
   - Chris Williams (Vanderbilt - Chicago Bears)
 photos: []
