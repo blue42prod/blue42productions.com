@@ -33,6 +33,7 @@ Go to `your-site-address/admin` and click Login with GitHub. You will see: Stori
 
 ## Your weekly routine
 - Polls: add a new poll with its options and set Status to Open. Set last week's poll to Closed and type the Winner so it appears in Past winners.
+- Game of the Week banner: open Game of the Week, then Page and featured schools. Under Banner design, choose an approved landscape photo or clear it to keep the navy background. Adjust the minimum height, horizontal and vertical photo focus, and zoom as needed. The photo fills the banner without stretching; the banner can grow to fit its text.
 - Stories: add recaps and features. Tick "Story of the week" on one story (untick the old one) and "Show in the Stories of the week list" on up to five.
 - Photo galleries: make one gallery per game. Enter the game name, date, school, and the creator credit, then add as many photos as you like (upload, alt text, tick Permission on file). Only fill in a creator on a single photo if someone else shot it. Photos without permission stay hidden.
 - Photos of the Week: open Site text, then Photos of the Week. Set the week date and pick up to 5 photos in order (#1 is shown biggest). Tick Permission on file for each one.
