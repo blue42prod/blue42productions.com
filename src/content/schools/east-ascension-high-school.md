@@ -26,13 +26,13 @@ funFacts:
   - Brysten Martinez (LSU)
 photos:
   - permission: true
-    image: /uploads/img_4549.jpeg
-    alt: EA vs. Haughton 2026.
-    photographer: Tyler Gandy
-  - permission: true
     image: /uploads/img_6320.jpeg
     alt: EA X SHOC BLUE 42 MEDIA DAY.
     photographer: Camden Lewis
+  - permission: true
+    image: /uploads/img_4549.jpeg
+    alt: EA vs. Haughton 2026.
+    photographer: Tyler Gandy
 blurb: >-
   Founded in 1966 in Gonzales, Louisiana, the East Ascension Spartans football
   program is a proud Class 5A tradition on the east bank of Ascension Parish.
