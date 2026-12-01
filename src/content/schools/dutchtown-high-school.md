@@ -21,17 +21,17 @@ stats:
   - label: Playoff Berths
     value: "24"
 funFacts:
-  - "Notable Alumni: Landon Collins (University of Alabama - New York Giants/
-    Washington Redskins - Gatorade Player of the Year)"
-  - Eddie Lacy (University of Alabama - Packers)
-  - Eric Reid (LSU -  San Fransisco 49ers
-  - Carolina Panthers)
-  - Justin Reid (Stanford - Kansas City Chiefs
-  - New Orleans Saints)
-  - Lloyd Cushenberry (LSU - Tennessee Titans
-  - Denver Broncos)
-  - Dylan Sampson* (University of Tennessee - Cleveland Browns)
-  - Joshua Lewis (Tulane)
+  - "Notable Football Alumni:"
+  - Landon Collins c/o 2012 (University of Alabama - New York Giants/Washington
+    Redskins - Gatorade Player of the Year)
+  - Eddie Lacy c/o 2009 (University of Alabama - Green Bay Packers/Seattle
+    Seahawks)
+  - Eric Reid c/o 2010 (LSU - San Fransisco 49ers/Carolina Panthers)
+  - Justin Reid c/o 2015 (Stanford University - Houston Texans/Kansas City
+    Chiefs/New Orleans Saints)
+  - Lloyd Cushenberry III c/o 2016 (LSU - Tennessee Titans/Denver Broncos)
+  - Dylan Sampson* c/o 2022 (University of Tennessee - Cleveland Browns)
+  - Joshua Lewis c/o 2025 (Tulane University)
 photos:
   - permission: true
     image: /uploads/dsc02283.jpg
