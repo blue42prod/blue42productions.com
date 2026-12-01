@@ -31,7 +31,6 @@ const nav = [['Stories', '/stories/'], ['Photos', '/photos/'], ['Creators', '/cr
 <main id="main"><slot /></main>
 <footer><div class="wrap"><img class="lgl" src="/logo-light.png" alt="" width="44" height="44" style="border-radius:10px;margin-bottom:1rem"><img class="lgd" src="/logo-dark.png" alt="" width="44" height="44" style="border-radius:10px;margin-bottom:1rem">
 <p>Blue 42 Productions. Louisiana high school football, told like a magazine.</p>
-<p>Designed and developed by Ben Tannehill</p>
-<p>Players are minors. See something that should come down? <a href="/contact/?topic=removal">Request removal</a>.</p></div></footer>
+<p>See something that should come down? <a href="/contact/?topic=removal">Request removal</a>.</p></div></footer>
 <script is:inline>document.getElementById('theme').onclick=function(){var d=document.documentElement,k=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,n=k?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}}</script>
 </body></html>
