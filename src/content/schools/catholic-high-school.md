@@ -32,7 +32,11 @@ funFacts:
   - Travis Minor c/o 1997 (Florida State - Miami Dolphins/St. Louis Rams)
   - Emory Jones Jr. c/o 2022 (LSU - Baltimore Ravens)
   - Donnie Jones c/o 1999 (LSU - St. Louis Rams/Philadelphia Eagles)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/dsc08523.jpg
+    alt: Catholic vs. University High
+    photographer: Camden Lewis
 blurb: >-
   Founded in 1929 as part of Baton Rouge's all-male Catholic High School
   (established in 1894), the Bears football program is one of Louisiana's
