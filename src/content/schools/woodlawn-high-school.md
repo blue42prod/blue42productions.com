@@ -9,7 +9,7 @@ classification: 5A
 district: "4"
 selectStatus: select
 lhsaaDivision: I
-color: " #4B2E83"
+color: "#512888"
 logo: /uploads/image-8.jpeg
 record: 5-6
 coach: Tramon Douglas
