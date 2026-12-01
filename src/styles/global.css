@@ -158,6 +158,9 @@ footer{padding:4rem 0;color:var(--muted);font-size:.95rem;border-top:1px solid v
 .home{min-height:calc(100vh - var(--hh,90px));min-height:calc(100svh - var(--hh,90px) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;align-items:center;padding:clamp(2rem,6vh,4rem) 0;overflow:hidden}
 .hc{--cw:min(58vw,380px);display:grid;justify-items:center;gap:clamp(1.25rem,3.5vh,2rem)}
 .home>.wrap{width:100%;min-width:0;box-sizing:border-box}.hc{width:100%;min-width:0}
+.home-logo{width:min(100%,24rem);aspect-ratio:2/1;margin:0 auto}
+.home-logo img{width:100%;height:100%;object-fit:cover}
+.home-logo+.hc{margin-top:clamp(.75rem,2vh,1.25rem)}
 .hc-stage{position:relative;width:min(calc(var(--cw) * 2),100%);max-width:100%;margin-inline:auto;height:calc(var(--cw) * 1.25);}
 .hc-card{position:absolute;top:0;left:50%;width:var(--cw);height:100%;margin:0 0 0 calc(var(--cw) / -2);border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 28px 56px -28px rgba(7,11,32,.55),0 2px 8px rgba(7,11,32,.08);transition:transform .8s cubic-bezier(.22,.7,.2,1),opacity .6s ease,filter .6s ease;will-change:transform;z-index:1;opacity:0;transform:scale(.7);pointer-events:none}
 .hc-card img{width:100%;height:100%;object-fit:cover;display:block;user-select:none}
@@ -165,16 +168,9 @@ footer{padding:4rem 0;color:var(--muted);font-size:.95rem;border-top:1px solid v
 .hc-card[data-p="1"],.hc-card[data-p="-1"]{z-index:2;opacity:.7;filter:saturate(.8)}
 .hc-card[data-p="1"]{transform:translateX(50%) scale(.82)}
 .hc-card[data-p="-1"]{transform:translateX(-50%) scale(.82)}
-.hc-logo{display:grid;place-items:center;box-shadow:0 28px 56px -28px rgba(7,11,32,.45),inset 0 0 0 1px #EEF1FA,0 2px 8px rgba(7,11,32,.06)}
-.hc-logo img{width:100%;height:100%;object-fit:contain}.hc-logo img.lgd{display:none}
-:root[data-theme="dark"] .hc-logo{background:#08062E;box-shadow:0 28px 56px -28px rgba(0,0,0,.7),inset 0 0 0 1px #1C2859}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .hc-logo{background:#08062E;box-shadow:0 28px 56px -28px rgba(0,0,0,.7),inset 0 0 0 1px #1C2859}}
-.hc-ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(150deg,#2B5BFF,#1647FF 50%,#0B2696);color:rgba(255,255,255,.18);font:800 clamp(5rem,18vw,8rem)/1 var(--display);letter-spacing:-.06em}
-.hc::before{content:"";display:block;height:calc(.85rem * 1.8)}
 .hc-cap{line-height:1.8;margin:0;min-height:calc(.85rem * 1.8);text-align:center;font-size:.85rem;color:var(--muted)}
 @media(max-width:640px){.hc{--cw:min(66vw,340px)}}
-/* Phones and tablets: the stacked header is tall, so balance it with matching bottom space; this puts the carousel's center at the middle of the screen instead of the middle of the area under the header. The card also shrinks on short screens so it always fits. */
-@media(max-width:900px){.home{min-height:calc(100vh - var(--hh,90px));min-height:calc(100svh - var(--hh,90px));padding:1rem 0 calc(var(--hh,90px) + 1rem)}.hc{--cw:min(66vw,340px,max(48vw,calc((100svh - 2 * var(--hh,90px) - 6rem) / 1.25)))}}
+@media(max-width:900px){.home{min-height:calc(100vh - var(--hh,90px));min-height:calc(100svh - var(--hh,90px));padding:1rem 0 2rem}.hc{--cw:min(66vw,340px,max(48vw,calc((100svh - 2 * var(--hh,90px) - 6rem) / 1.25)))}}
 @media(prefers-reduced-motion:reduce){.hc-card{transition:opacity .2s!important}}
 
 /* Schools map */

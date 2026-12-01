@@ -283,7 +283,7 @@ collections:
         file: src/content/settings/home-carousel.json
         format: json
         fields:
-          - {label: "Shuffle the photo order on every visit (the logo always shows first)", name: shuffle, widget: boolean, default: true}
+          - {label: Shuffle the photo order on every visit, name: shuffle, widget: boolean, default: true}
           - {label: Seconds per slide, name: seconds, widget: number, value_type: int, default: 8, min: 2, max: 15}
           - label: "Photos (up to 20)"
             name: photos
