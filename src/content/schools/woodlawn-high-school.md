@@ -28,6 +28,10 @@ funFacts:
   - Ben Reed c/o 1983 (University of Alabama - New England Patriots)
   - Jordan Matthews c/o 2023 (University of Tennessee/Vanderbilt University)
   - Rickie Collins c/o 2023 (LSU/Syracuse University/Kennesaw State)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/untitled-design-6-.jpg
+    alt: " "
+    photographer: Camden Lewis
 website: https://ebrschools.org/woodlawnhigh
 ---
