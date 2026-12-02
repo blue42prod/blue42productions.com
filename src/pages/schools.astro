@@ -63,6 +63,7 @@ const schoolData = schools.map((s) => ({
       <button type="button" id="schsel" class="dv-switch sch-md sch-sel" role="switch" aria-checked="false" aria-label="Show Select divisions (off shows Non-Select divisions)"><span class="dv-opt dv-n">Non-Select</span><span class="dv-opt dv-s">Select</span><span class="dv-knob" aria-hidden="true"></span></button>
       <button type="button" id="schmd" class="dv-switch sch-md" role="switch" aria-checked="false" aria-label="Show only Media Day schools"><span class="dv-opt dv-n">All schools</span><span class="dv-opt dv-s">Media Day</span><span class="dv-knob" aria-hidden="true"></span></button>
       <button type="button" id="schgotw" class="chip sch-gotw" aria-pressed="false">GOTW featured</button>
+      <button type="button" id="sch-motion" class="chip" aria-controls="schmap" aria-pressed="false" hidden>Animate map zoom</button>
     </div>
     <div class="sch-find">
       <label class="dv-search"><span class="sr">Search for a school</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="schq" type="search" autocomplete="off" placeholder="Search a school, mascot, or city" role="combobox" aria-expanded="false" aria-controls="schsug" aria-autocomplete="list" /></label>
@@ -133,7 +134,21 @@ const SCHOOL_OVERVIEW_ZOOM = 11;
 const CAMPUS_ZOOM = 18;
 const REGIONAL_MAX_ZOOM = 9.5;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const flightOptions = () => ({ animate: !reducedMotion.matches, duration: 1.2 });
+const motionButton = document.querySelector<HTMLButtonElement>('#sch-motion')!;
+function updateMotionControl() {
+  motionButton.hidden = L.Browser.mobile || !reducedMotion.matches;
+}
+updateMotionControl();
+reducedMotion.addEventListener('change', updateMotionControl);
+motionButton.addEventListener('click', () => {
+  const enabled = motionButton.getAttribute('aria-pressed') !== 'true';
+  motionButton.setAttribute('aria-pressed', String(enabled));
+  motionButton.classList.toggle('on', enabled);
+});
+const flightOptions = (targetZoom: number) => ({
+  animate: !reducedMotion.matches || (!motionButton.hidden && motionButton.getAttribute('aria-pressed') === 'true'),
+  duration: Math.min(4, Math.max(2.5, Math.abs(targetZoom - map.getZoom()) * 0.4)),
+});
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const ink = (c: string) => { const v = (i: number) => parseInt(c.slice(i, i + 2), 16); return v(1) * 0.3 + v(3) * 0.6 + v(5) * 0.1 > 150 ? '#0C1330' : '#FFFFFF'; };
@@ -142,7 +157,7 @@ const isDark = () => { const t = document.documentElement.dataset.theme; return 
 const tileUrl = () => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
 const map = L.map(el, { zoomSnap: 0.25, zoomAnimation: false, doubleClickZoom: false, scrollWheelZoom: false, minZoom: 6, maxBounds: MAP_LIMITS });
-const tiles = L.tileLayer(tileUrl(), { maxZoom: 19, className: 'sch-tiles', attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community' }).addTo(map);
+const tiles = L.tileLayer(tileUrl(), { maxZoom: 19, updateWhenIdle: true, className: 'sch-tiles', attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community' }).addTo(map);
 new MutationObserver(() => tiles.setUrl(tileUrl())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 map.on('click', () => map.scrollWheelZoom.enable());
 map.fitBounds(STATE);
@@ -176,7 +191,7 @@ data.schools.forEach((s) => {
     : L.divIcon({ className: 'sch-pin', html: `<span style="--sc:${s.color};--si:${ink(s.color)}"><b>${esc(initials(s.title))}</b></span>`, iconSize: [34, 44], iconAnchor: [17, 42] });
   const m = L.marker([s.lat, s.lng], { icon, title: s.title, keyboard: true, riseOnHover: true });
   m.on('mousemove', () => {
-    if (!canHover.matches || pinned || openAfterMove) return;
+    if (!canHover.matches || cameraMoving || pinned || openAfterMove) return;
     if (shown !== s) open(s, false);
     else clearTimeout(hideTimer);
   });
@@ -202,6 +217,7 @@ const distName = (s: { district: string; div: { div: string } | null; classifica
 const poolName = () => [division !== 'all' ? `Class ${division}` : '', district !== 'all' ? `District ${district}${division !== 'all' ? `-${division}` : ''}` : '', lhsaa !== 'all' ? `${poolLabel()} Division ${lhsaa}` : ''].filter((x, i, a) => x && !(i === 0 && a[1])).join(' ');
 let pinned = false;
 let shown: School | null = null;
+let cameraMoving = false;
 let hideTimer = 0;
 let openAfterMove: (() => void) | undefined;
 
@@ -270,8 +286,11 @@ function pick(id: string, fit = true) {
       paddingBottomRight: [36, 28] as L.PointTuple,
       maxZoom: widerRegion ? REGIONAL_MAX_ZOOM : SCHOOL_OVERVIEW_ZOOM,
     };
-    if (r) map.flyToBounds(bounds, { ...framing, ...flightOptions() });
-    else map.fitBounds(bounds, { ...framing, animate: false });
+    if (r) {
+      const padding = L.point(framing.paddingTopLeft).add(L.point(framing.paddingBottomRight));
+      const targetZoom = Math.min(framing.maxZoom, map.getBoundsZoom(bounds, false, padding));
+      map.flyToBounds(bounds, { ...framing, ...flightOptions(targetZoom) });
+    } else map.fitBounds(bounds, { ...framing, animate: false });
   }
   shownPins.forEach((marker) => marker.addTo(pinLayer));
 }
@@ -316,18 +335,24 @@ function goTo(s: School) {
   if (!markers.has(s.slug)) return;
   if (current !== s.region) pick(s.region, false);
   el.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+  zoomToSchool(s, Math.max(map.getZoom(), SCHOOL_OVERVIEW_ZOOM));
+}
+
+function zoomToSchool(s: School, zoom: number) {
   cancelSchoolOpen();
+  const campus = L.latLng(s.lat, s.lng);
+  if (map.getZoom() === zoom && map.getCenter().equals(campus)) {
+    open(s, true);
+    return;
+  }
+  closeCard();
   openAfterMove = () => { openAfterMove = undefined; open(s, true); };
   map.once('moveend', openAfterMove);
-  map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), SCHOOL_OVERVIEW_ZOOM), flightOptions());
+  map.flyTo(campus, zoom, flightOptions(zoom));
 }
 
 function openSchoolPin(s: School) {
-  cancelSchoolOpen();
-  open(s, true);
-  const campus = L.latLng(s.lat, s.lng);
-  if (map.getZoom() >= CAMPUS_ZOOM && map.getCenter().distanceTo(campus) < 30) return;
-  map.flyTo(campus, CAMPUS_ZOOM, flightOptions());
+  zoomToSchool(s, CAMPUS_ZOOM);
 }
 
 // Search: type to filter the list and get quick picks that fly to the school.
@@ -478,12 +503,17 @@ function closeCard() { clearTimeout(hideTimer); card.hidden = true; pinned = fal
 card.addEventListener('mouseenter', () => clearTimeout(hideTimer));
 card.addEventListener('mouseleave', () => { if (!pinned) hideSoon(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !card.hidden) closeCard(); });
+map.on('movestart', () => {
+  cameraMoving = true;
+  if (shown && !pinned) closeCard();
+});
+map.on('moveend', () => { cameraMoving = false; });
 map.on('move zoom', schedulePlace);
 window.addEventListener('scroll', schedulePlace, { passive: true });
 window.addEventListener('resize', schedulePlace);
 window.visualViewport?.addEventListener('scroll', schedulePlace, { passive: true });
 window.visualViewport?.addEventListener('resize', schedulePlace);
-map.on('click', () => { if (pinned) closeCard(); });
+map.on('click', () => { cancelSchoolOpen(); if (pinned) closeCard(); });
 
 regionSel.addEventListener('change', () => pick(regionSel.value));
 mdSwitch.addEventListener('click', () => setMedia(!mediaOnly));
