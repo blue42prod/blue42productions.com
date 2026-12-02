@@ -28,7 +28,11 @@ funFacts:
   - Cayden Jones c/o 2026 (LSU)
   - Jalen Lee c/o 2020 (LSU/University of Florida/Coastal Carolina)
   - C.J. Davis Jr. c/o 2022 (South Alabama/Grambling State)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/untitled-design-8-.jpg
+    alt: " "
+    photographer: Zach L
 blurb: >-
   Live Oak Eagles Football represents Live Oak High School in Watson, Louisiana
   (Denham Springs), competing at the LHSAA Class 5A level within the highly
