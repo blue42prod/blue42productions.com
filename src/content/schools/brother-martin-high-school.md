@@ -35,7 +35,7 @@ funFacts:
   - Easton Royal c/o 2027 (University of Florida)
 photos:
   - permission: true
-    image: /uploads/img_8440.jpeg
+    image: /uploads/untitled-design-1-.jpg
     alt: " "
     photographer: Cade Carlson
 website: https://www.brothermartin.com
