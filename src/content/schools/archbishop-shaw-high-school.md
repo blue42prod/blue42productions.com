@@ -4,7 +4,7 @@ mascot: Eagles
 city: Marrero
 region: new-orleans
 lat: 29.892438
-lng: 90.103555
+lng: -90.103555
 classification: 4A
 district: "10"
 selectStatus: select

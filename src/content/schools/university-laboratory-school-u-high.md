@@ -4,7 +4,7 @@ mascot: Cubs
 city: Baton Rouge
 region: baton-rouge
 lat: 30.413
-lng: 91.178
+lng: -91.178
 classification: 3A
 district: "6"
 selectStatus: select
