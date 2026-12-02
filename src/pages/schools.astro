@@ -145,9 +145,9 @@ motionButton.addEventListener('click', () => {
   motionButton.setAttribute('aria-pressed', String(enabled));
   motionButton.classList.toggle('on', enabled);
 });
-const flightOptions = (targetZoom: number) => ({
+const flightOptions = (targetZoom: number, durationScale = 1) => ({
   animate: !reducedMotion.matches || (!motionButton.hidden && motionButton.getAttribute('aria-pressed') === 'true'),
-  duration: Math.min(4, Math.max(2.5, Math.abs(targetZoom - map.getZoom()) * 0.4)),
+  duration: Math.min(4, Math.max(2.5, Math.abs(targetZoom - map.getZoom()) * 0.4)) * durationScale,
 });
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -289,7 +289,7 @@ function pick(id: string, fit = true) {
     if (r) {
       const padding = L.point(framing.paddingTopLeft).add(L.point(framing.paddingBottomRight));
       const targetZoom = Math.min(framing.maxZoom, map.getBoundsZoom(bounds, false, padding));
-      map.flyToBounds(bounds, { ...framing, ...flightOptions(targetZoom) });
+      map.flyToBounds(bounds, { ...framing, ...flightOptions(targetZoom, 0.9) });
     } else map.fitBounds(bounds, { ...framing, animate: false });
   }
   shownPins.forEach((marker) => marker.addTo(pinLayer));
