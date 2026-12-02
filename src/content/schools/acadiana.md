@@ -4,7 +4,7 @@ mascot: Wreckin' Rams
 city: Scott
 region: acadiana
 lat: 30.204323
-lng: 92.091243
+lng: -92.091243
 classification: 5A
 district: "3"
 selectStatus: select
