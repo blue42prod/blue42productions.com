@@ -14,7 +14,7 @@ const navRows = [
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{full}</title><meta name="description" content={description}>
-<link rel="canonical" href={url}><link rel="icon" href="/logo-light.png" media="(prefers-color-scheme: light)"><link rel="icon" href="/logo-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href={url}><link rel="icon" href="/apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <meta property="og:title" content={full}><meta property="og:description" content={description}><meta property="og:type" content={type}><meta property="og:url" content={url}><meta property="og:image" content={new URL(image, Astro.site)}>
 <meta name="twitter:card" content="summary_large_image">
@@ -26,7 +26,7 @@ const navRows = [
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">
-<a class="brand" href="/" aria-label="Blue 42 Productions home"><img class="lgl" src="/logo-light.png" alt="Blue 42 Productions" width="64" height="64"><img class="lgd" src="/logo-dark.png" alt="Blue 42 Productions" width="64" height="64"></a>
+<a class="brand" href="/" aria-label="Blue 42 Productions home"><img class="lgl" src="/logo-light.png" alt="Blue 42 Productions" width="64" height="64"><img class="lgd" src="/.netlify/images?url=%2Flogo-dark.png&amp;w=192" alt="Blue 42 Productions" width="64" height="64"></a>
 <nav class="site-nav" aria-label="Main">
   {navRows.map((row) => <div class="nav-row">{row.map(([label, href]) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>)}</div>)}
 </nav>
@@ -35,7 +35,7 @@ const navRows = [
 </div></header>
 <script is:inline>(function(){var h=document.querySelector('header');if(!h)return;function s(){document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}s();if(window.ResizeObserver)new ResizeObserver(s).observe(h);else addEventListener('resize',s)})();</script>
 <main id="main"><slot /></main>
-<footer><div class="wrap"><img class="lgl" src="/logo-light.png" alt="" width="44" height="44" style="border-radius:10px;margin-bottom:1rem"><img class="lgd" src="/logo-dark.png" alt="" width="44" height="44" style="border-radius:10px;margin-bottom:1rem">
+<footer><div class="wrap"><img class="lgl" src="/logo-light.png" alt="" width="44" height="44" loading="lazy" style="border-radius:10px;margin-bottom:1rem"><img class="lgd" src="/.netlify/images?url=%2Flogo-dark.png&amp;w=192" alt="" width="44" height="44" loading="lazy" style="border-radius:10px;margin-bottom:1rem">
 <p>Blue 42 Productions. Louisiana high school football, told like a magazine.</p>
 <p>See something that should come down? <a href="/contact/?topic=removal">Request removal</a>.</p></div></footer>
 <script is:inline>document.getElementById('theme').onclick=function(){var d=document.documentElement,k=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,n=k?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}}</script>

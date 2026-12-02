@@ -3,13 +3,22 @@ import { homeCarousel } from '../lib/data.js';
 const { photos, shuffle, seconds } = homeCarousel;
 const firstPhoto = photos[0];
 const firstCaption = firstPhoto && [firstPhoto.caption, firstPhoto.photographer && `Photo: ${firstPhoto.photographer}`].filter(Boolean).join('  ·  ');
+const imageUrl = (source, width) => source.startsWith('/') && !source.startsWith('//')
+  ? `/.netlify/images?url=${encodeURIComponent(source)}&w=${width}&q=75`
+  : source;
+const imageSet = (source) => source.startsWith('/') && !source.startsWith('//')
+  ? [320, 640, 960, 1440].map((width) => `${imageUrl(source, width)} ${width}w`).join(', ')
+  : undefined;
 ---
 {firstPhoto && (
 <section class="hc" id="hc" aria-roledescription="carousel" aria-label="Blue 42 Productions photos" data-shuffle={shuffle ? '1' : '0'} data-seconds={seconds}>
   <div class="hc-stage" id="hc-stack">
     {photos.map((p, i) => (
       <figure class="hc-card" data-p={i === 0 ? '0' : i === 1 ? '1' : i === photos.length - 1 ? '-1' : 'x'} data-cap={p.caption || ''} data-by={p.photographer || ''} aria-hidden={i !== 0 ? 'true' : 'false'}>
-        <img src={p.image} alt={p.alt || p.caption || 'Blue 42 photo'} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+        <img src={i === 0 ? imageUrl(p.image, 640) : undefined} srcset={i === 0 ? imageSet(p.image) : undefined}
+          data-src={i > 0 ? imageUrl(p.image, 640) : undefined} data-srcset={i > 0 ? imageSet(p.image) : undefined}
+          sizes="(max-width: 900px) min(66vw, 340px), 480px" fetchpriority={i === 0 ? 'high' : 'low'}
+          alt={p.alt || p.caption || 'Blue 42 photo'} decoding="async" draggable="false" />
       </figure>
     ))}
   </div>
@@ -20,12 +29,15 @@ const firstCaption = firstPhoto && [firstPhoto.caption, firstPhoto.photographer 
 (function(){
 var root=document.getElementById('hc'),stage=document.getElementById('hc-stack');if(!root||!stage)return;
 var deck=[].slice.call(stage.children);
-if(root.dataset.shuffle==='1'){for(var index=deck.length-1;index>0;index--){var swapIndex=Math.floor(Math.random()*(index+1)),card=deck[index];deck[index]=deck[swapIndex];deck[swapIndex]=card}}
+if(root.dataset.shuffle==='1'){for(var index=deck.length-1;index>1;index--){var swapIndex=1+Math.floor(Math.random()*index),card=deck[index];deck[index]=deck[swapIndex];deck[swapIndex]=card}}
 var N=deck.length,cur=0,ms=(Number(root.dataset.seconds)||8)*1000,timer=null,tEl=document.getElementById('hc-t');
+function loadCard(card){var image=card.querySelector('img');if(!image.dataset.src)return;if(image.dataset.srcset)image.srcset=image.dataset.srcset;image.src=image.dataset.src;delete image.dataset.src}
 function paint(){deck.forEach(function(c,k){var d=(k-cur+N)%N,pos=d===0?'0':d===1&&N>1?'1':d===N-1&&N>2?'-1':'x';c.dataset.p=pos;c.setAttribute('aria-hidden',pos==='0'?'false':'true')});
   var top=deck[cur];tEl.textContent=[top.dataset.cap,top.dataset.by?'Photo: '+top.dataset.by:''].filter(Boolean).join('  ·  ')}
-function schedule(){clearTimeout(timer);if(N<2||document.hidden)return;timer=setTimeout(function(){cur=(cur+1)%N;paint();schedule()},ms)}
-document.addEventListener('visibilitychange',schedule);
-paint();schedule();
+function schedule(){clearTimeout(timer);if(N<2||document.hidden)return;loadCard(deck[(cur+1)%N]);if(N>2)loadCard(deck[(cur+N-1)%N]);timer=setTimeout(function(){cur=(cur+1)%N;paint();schedule()},ms)}
+function start(){document.addEventListener('visibilitychange',schedule);schedule()}
+paint();
+var firstImage=deck[0].querySelector('img');
+if(firstImage.complete)start();else firstImage.decode().then(start,start);
 })();
 </script>
