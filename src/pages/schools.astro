@@ -129,6 +129,10 @@ const listItems = new Map([...listEl.querySelectorAll<HTMLElement>('li')].map((l
 const DIVISIONS_ALL = ['5A', '4A', '3A', '2A', '1A'];
 const STATE: L.LatLngBoundsExpression = [[28.9, -94.05], [33.02, -88.8]];
 const MAP_LIMITS = L.latLngBounds([[27.5, -96], [34.5, -87]]);
+const CAMPUS_ZOOM = 11;
+const REGIONAL_MAX_ZOOM = 9.5;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const flightOptions = () => ({ animate: !reducedMotion.matches, duration: 0.8 });
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const ink = (c: string) => { const v = (i: number) => parseInt(c.slice(i, i + 2), 16); return v(1) * 0.3 + v(3) * 0.6 + v(5) * 0.1 > 150 ? '#0C1330' : '#FFFFFF'; };
@@ -254,7 +258,13 @@ function pick(id: string, fit = true) {
     const bounds = pinBounds.isValid() && (!r || !pinBounds.getSouthWest().equals(pinBounds.getNorthEast()))
       ? pinBounds
       : L.latLngBounds(r?.bounds ?? STATE).extend(pinBounds);
-    map.fitBounds(bounds, { animate: false, paddingTopLeft: [36, 72], paddingBottomRight: [36, 28], maxZoom: 11 });
+    const framing = {
+      paddingTopLeft: [36, 72] as L.PointTuple,
+      paddingBottomRight: [36, 28] as L.PointTuple,
+      maxZoom: r && r.id !== 'baton-rouge' ? REGIONAL_MAX_ZOOM : CAMPUS_ZOOM,
+    };
+    if (r) map.flyToBounds(bounds, { ...framing, ...flightOptions() });
+    else map.fitBounds(bounds, { ...framing, animate: false });
   }
   shownPins.forEach((marker) => marker.addTo(pinLayer));
 }
@@ -298,11 +308,11 @@ function goTo(s: School) {
   closeSug();
   if (!markers.has(s.slug)) return;
   if (current !== s.region) pick(s.region, false);
-  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  el.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
   cancelSchoolOpen();
   openAfterMove = () => { openAfterMove = undefined; open(s, true); };
   map.once('moveend', openAfterMove);
-  map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 11), { duration: 0.8 });
+  map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), CAMPUS_ZOOM), flightOptions());
 }
 
 function openSchoolPin(s: School) {
