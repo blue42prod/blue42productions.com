@@ -25,6 +25,10 @@ funFacts:
   - Hays Marionneaux c/o 2024 (Grinnell)
   - Brock Hamilton c/o 2025 (Centenary)
   - Johnny McCarty c/o 2026 (Millsaps)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/dsc05256.jpg
+    alt: " "
+    photographer: Camden Lewis
 website: https://www.smhsbr.org
 ---
