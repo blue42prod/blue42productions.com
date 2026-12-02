@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Blue 42 Productions",
+  "short_name": "Blue 42",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
