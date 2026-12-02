@@ -34,6 +34,10 @@ funFacts:
   - Joe Washington c/o 1969 (Southern University - Atlanta Falcons)
   - Joe Williams c/o 1983 (Grambling State - Pittsburgh Steelers)
   - Calvin Nicholas c/o 1983 (Grambling State - San Francisco 49ers)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/dsc00339.jpg
+    photographer: Camden Lewis
+    alt: " "
 website: https://ebrschools.org/schools/mckinleyhigh
 ---
