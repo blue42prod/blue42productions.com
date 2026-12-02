@@ -29,7 +29,11 @@ funFacts:
   - Dashawn Spears c/o 2024 (LSU)
   - Da'Jean and Da'Sean Golmond c/o 2026 (Norfolk State)
   - Kelvin Robinson c/o 1980 (Tulane University)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/untitled-design-7-.jpg
+    alt: " "
+    photographer: Zach L
 blurb: Representing Louisiana’s largest public high school, the Denham Springs
   High School Yellow Jackets compete at the highest level of prep football in
   Class 5A (Division I Non-Select). Backed by over 30 LHSAA playoff appearances,
