@@ -136,7 +136,7 @@ const initials = (n: string) => n.replace(/\b(sample|high|school|hs|academy)\b/g
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
 const tileUrl = () => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
-const map = L.map(el, { zoomSnap: 0.25, scrollWheelZoom: false, minZoom: 6, maxBounds: MAP_LIMITS });
+const map = L.map(el, { zoomSnap: 0.25, zoomAnimation: false, doubleClickZoom: false, scrollWheelZoom: false, minZoom: 6, maxBounds: MAP_LIMITS });
 const tiles = L.tileLayer(tileUrl(), { maxZoom: 19, className: 'sch-tiles', attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community' }).addTo(map);
 new MutationObserver(() => tiles.setUrl(tileUrl())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 map.on('click', () => map.scrollWheelZoom.enable());
@@ -156,6 +156,7 @@ function drawRegions() {
     const icon = L.divIcon({ className: 'sch-rlab', html: `<span>${esc(r.label)}<i>${n} ${n === 1 ? 'school' : 'schools'}</i></span>`, iconSize: [0, 0] });
     const m = L.marker(center, { icon, keyboard: true, title: r.name, riseOnHover: true }).addTo(regionLayer);
     m.on('click', () => pick(r.id));
+    m.on('keypress', (event) => { if (event.originalEvent.key === 'Enter') pick(r.id); });
   });
 }
 
@@ -163,6 +164,7 @@ function drawRegions() {
 const pinLayer = L.layerGroup();
 const markers = new Map<string, L.Marker>();
 data.schools.forEach((s) => {
+  if (!MAP_LIMITS.contains([s.lat, s.lng])) return;
   // A logo pin is a round badge with a pointer; the logo is scaled to fit inside it whatever its size or shape.
   const icon = s.logo
     ? L.divIcon({ className: 'sch-pin sch-pin-logo', html: `<span style="--sc:${s.color};--si:${ink(s.color)}"><i><img src="${esc(s.pinLogo)}" data-full="${esc(s.logo)}" alt="" loading="lazy" decoding="async"></i></span>`, iconSize: [46, 56], iconAnchor: [23, 56] })
@@ -170,9 +172,8 @@ data.schools.forEach((s) => {
   const m = L.marker([s.lat, s.lng], { icon, title: s.title, keyboard: true, riseOnHover: true });
   m.on('mouseover', () => { if (canHover.matches && !pinned) open(s, false); });
   m.on('mouseout', () => { if (canHover.matches && !pinned) hideSoon(); });
-  m.on('click', () => zoomTo(s));
-  m.on('dblclick', L.DomEvent.stopPropagation);
-  m.on('keypress', (e: any) => { if (e.originalEvent.key === 'Enter') zoomTo(s); });
+  m.on('click', () => openSchoolPin(s));
+  m.on('keypress', (event) => { if (event.originalEvent.key === 'Enter') openSchoolPin(s); });
   markers.set(s.slug, m);
 });
 
@@ -246,16 +247,16 @@ function pick(id: string, fit = true) {
   map.removeLayer(regionLayer); pinLayer.addTo(map); back.hidden = !r;
   const only = [mediaOnly ? 'Media Day' : '', poolName()].filter(Boolean).join(', ');
   const shownSchools = pool().filter((s) => !r || s.region === id);
-  stepLabel.innerHTML = !shownSchools.length ? '<b>2</b> No schools to show on the map' : `<b>2</b> Hover or tap a pin${only ? ` (${only} schools only)` : ''}`;
+  const shownPins = shownSchools.map((s) => markers.get(s.slug)).filter((marker) => marker !== undefined);
+  stepLabel.innerHTML = !shownPins.length ? '<b>2</b> No schools to show on the map' : `<b>2</b> Hover or tap a pin${only ? ` (${only} schools only)` : ''}`;
   if (fit) {
-    const bounds = L.latLngBounds(r?.bounds ?? []);
-    shownSchools.forEach((s) => {
-      const point = L.latLng(s.lat, s.lng);
-      if (MAP_LIMITS.contains(point)) bounds.extend(point);
-    });
-    map.fitBounds(bounds.isValid() ? bounds : STATE, { animate: false, padding: [32, 56], maxZoom: 11 });
+    const pinBounds = L.latLngBounds(shownPins.map((marker) => marker.getLatLng()));
+    const bounds = pinBounds.isValid() && (!r || !pinBounds.getSouthWest().equals(pinBounds.getNorthEast()))
+      ? pinBounds
+      : L.latLngBounds(r?.bounds ?? STATE).extend(pinBounds);
+    map.fitBounds(bounds, { animate: false, paddingTopLeft: [36, 72], paddingBottomRight: [36, 28], maxZoom: 11 });
   }
-  shownSchools.forEach((s) => markers.get(s.slug)!.addTo(pinLayer));
+  shownPins.forEach((marker) => marker.addTo(pinLayer));
 }
 
 function setMedia(on: boolean) {
@@ -295,6 +296,7 @@ function setDivision(id: string, p: string = selPool, dist: string = district, l
 function goTo(s: School) {
   if (!pool().includes(s)) { if (filtered()) setDivision('all', selPool, 'all', 'all'); if (mediaOnly && !s.media) setMedia(false); }
   closeSug();
+  if (!markers.has(s.slug)) return;
   if (current !== s.region) pick(s.region, false);
   el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
   cancelSchoolOpen();
@@ -303,13 +305,9 @@ function goTo(s: School) {
   map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 11), { duration: 0.8 });
 }
 
-// Clicking a pin flies all the way in on that school and keeps its card open.
-const PIN_ZOOM = 18;
-function zoomTo(s: School) {
+function openSchoolPin(s: School) {
   cancelSchoolOpen();
   open(s, true);
-  if (map.getZoom() >= PIN_ZOOM && map.getCenter().distanceTo([s.lat, s.lng]) < 30) return;
-  map.flyTo([s.lat, s.lng], PIN_ZOOM, { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1.2 });
 }
 
 // Search: type to filter the list and get quick picks that fly to the school.
