@@ -30,6 +30,10 @@ funFacts:
     Titans/Los Angeles Chargers)
   - Craig Steltz c/o 2004 (LSU - National Champion *2007* - Chicago Bears)
   - Cyril Grayson c/o 2012 (LSU - Tampa Bay Buccaneers)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/untitled-design-2-.jpg
+    alt: Rummel High School Banner.
+    photographer: Conner Hurd
 website: https://www.rummelraiders.com
 ---
