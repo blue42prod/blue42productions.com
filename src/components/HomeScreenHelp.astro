@@ -1,0 +1,38 @@
+<details class="home-screen-help">
+  <summary>Add to iPhone Home Screen</summary>
+  <ol>
+    <li>Open this page in <strong>Safari</strong> and tap <strong>Share</strong>. If Share isn’t visible, tap <strong>More</strong> first.</li>
+    <li>Scroll down and tap <strong>Add to Home Screen</strong>. If you don’t see it, tap <strong>Edit Actions</strong> to add it.</li>
+    <li>Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
+  </ol>
+  <p>Tap the Blue 42 icon on your Home Screen to open the site.</p>
+</details>
+
+<style>
+  .home-screen-help {
+    width: min(100%, 28rem);
+    margin: 1rem auto 0;
+    color: var(--muted);
+    font-size: .9rem;
+  }
+  summary {
+    width: fit-content;
+    margin-inline: auto;
+    padding: .75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--link);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  summary:hover, summary:focus-visible {
+    border-color: var(--link);
+  }
+  ol { margin: .75rem 0 0; padding-inline-start: 1.5rem; }
+  li + li { margin-top: .35rem; }
+  p { margin: .6rem 0 0; }
+  @media (display-mode: standalone) {
+    .home-screen-help { display: none; }
+  }
+</style>
