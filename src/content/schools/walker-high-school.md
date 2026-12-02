@@ -29,7 +29,11 @@ funFacts:
   - Chris Hawkins c/o 2005 (LSU - National Champion *2007* - Jacksonville
     Jaguars/Tennessee Titans)
   - Chris Williams c/o 2002 (Tulane University)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/untitled-design-5-.jpg
+    alt: " "
+    photographer: Keith Joseph
 blurb: >-
   The Walker High School Wildcats compete in LHSAA Class 5A / Division I
   Non-Select football out of Wildcat Stadium in Walker, Louisiana.
