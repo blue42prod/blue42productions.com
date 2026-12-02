@@ -36,8 +36,8 @@ funFacts:
     Patriots/Cincinnati Bengals)
 photos:
   - permission: true
-    image: /uploads/dsc03426.jpeg
-    alt: St. Aug after Dominating Karr.
+    image: /uploads/untitled-design.jpg
+    alt: St. Aug before Dominating Karr.
     photographer: Tyler Gandy
 website: https://www.staugnola.org
 ---
