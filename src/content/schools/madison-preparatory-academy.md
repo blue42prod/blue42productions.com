@@ -32,6 +32,10 @@ funFacts:
   - Quency Wiggins* c/o 2022 (LSU/Colorado)
   - Zeon Chriss-Gremillion c/o 2022 (Louisiana/Houston/Tulane)
   - Joel Williams* c/o 2020 (Kentucky/Texas Southern)
-photos: []
+photos:
+  - permission: true
+    image: /uploads/untitled-design-4-.jpg
+    alt: " "
+    photographer: Camden Lewis
 website: https://mpa.csalcharterschools.org
 ---
