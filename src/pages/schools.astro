@@ -129,10 +129,11 @@ const listItems = new Map([...listEl.querySelectorAll<HTMLElement>('li')].map((l
 const DIVISIONS_ALL = ['5A', '4A', '3A', '2A', '1A'];
 const STATE: L.LatLngBoundsExpression = [[28.9, -94.05], [33.02, -88.8]];
 const MAP_LIMITS = L.latLngBounds([[27.5, -96], [34.5, -87]]);
-const CAMPUS_ZOOM = 11;
+const SCHOOL_OVERVIEW_ZOOM = 11;
+const CAMPUS_ZOOM = 18;
 const REGIONAL_MAX_ZOOM = 9.5;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const flightOptions = () => ({ animate: !reducedMotion.matches, duration: 0.8 });
+const flightOptions = () => ({ animate: !reducedMotion.matches, duration: 1.2 });
 
 const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const ink = (c: string) => { const v = (i: number) => parseInt(c.slice(i, i + 2), 16); return v(1) * 0.3 + v(3) * 0.6 + v(5) * 0.1 > 150 ? '#0C1330' : '#FFFFFF'; };
@@ -174,7 +175,11 @@ data.schools.forEach((s) => {
     ? L.divIcon({ className: 'sch-pin sch-pin-logo', html: `<span style="--sc:${s.color};--si:${ink(s.color)}"><i><img src="${esc(s.pinLogo)}" data-full="${esc(s.logo)}" alt="" loading="lazy" decoding="async"></i></span>`, iconSize: [46, 56], iconAnchor: [23, 56] })
     : L.divIcon({ className: 'sch-pin', html: `<span style="--sc:${s.color};--si:${ink(s.color)}"><b>${esc(initials(s.title))}</b></span>`, iconSize: [34, 44], iconAnchor: [17, 42] });
   const m = L.marker([s.lat, s.lng], { icon, title: s.title, keyboard: true, riseOnHover: true });
-  m.on('mouseover', () => { if (canHover.matches && !pinned) open(s, false); });
+  m.on('mousemove', () => {
+    if (!canHover.matches || pinned || openAfterMove) return;
+    if (shown !== s) open(s, false);
+    else clearTimeout(hideTimer);
+  });
   m.on('mouseout', () => { if (canHover.matches && !pinned) hideSoon(); });
   m.on('click', () => openSchoolPin(s));
   m.on('keypress', (event) => { if (event.originalEvent.key === 'Enter') openSchoolPin(s); });
@@ -255,13 +260,15 @@ function pick(id: string, fit = true) {
   stepLabel.innerHTML = !shownPins.length ? '<b>2</b> No schools to show on the map' : `<b>2</b> Hover or tap a pin${only ? ` (${only} schools only)` : ''}`;
   if (fit) {
     const pinBounds = L.latLngBounds(shownPins.map((marker) => marker.getLatLng()));
-    const bounds = pinBounds.isValid() && (!r || !pinBounds.getSouthWest().equals(pinBounds.getNorthEast()))
+    const fittingBounds = pinBounds.isValid() && (!r || !pinBounds.getSouthWest().equals(pinBounds.getNorthEast()))
       ? pinBounds
       : L.latLngBounds(r?.bounds ?? STATE).extend(pinBounds);
+    const widerRegion = r && r.id !== 'baton-rouge';
+    const bounds = widerRegion && fittingBounds === pinBounds ? pinBounds.pad(0.25) : fittingBounds;
     const framing = {
       paddingTopLeft: [36, 72] as L.PointTuple,
       paddingBottomRight: [36, 28] as L.PointTuple,
-      maxZoom: r && r.id !== 'baton-rouge' ? REGIONAL_MAX_ZOOM : CAMPUS_ZOOM,
+      maxZoom: widerRegion ? REGIONAL_MAX_ZOOM : SCHOOL_OVERVIEW_ZOOM,
     };
     if (r) map.flyToBounds(bounds, { ...framing, ...flightOptions() });
     else map.fitBounds(bounds, { ...framing, animate: false });
@@ -312,12 +319,15 @@ function goTo(s: School) {
   cancelSchoolOpen();
   openAfterMove = () => { openAfterMove = undefined; open(s, true); };
   map.once('moveend', openAfterMove);
-  map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), CAMPUS_ZOOM), flightOptions());
+  map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), SCHOOL_OVERVIEW_ZOOM), flightOptions());
 }
 
 function openSchoolPin(s: School) {
   cancelSchoolOpen();
   open(s, true);
+  const campus = L.latLng(s.lat, s.lng);
+  if (map.getZoom() >= CAMPUS_ZOOM && map.getCenter().distanceTo(campus) < 30) return;
+  map.flyTo(campus, CAMPUS_ZOOM, flightOptions());
 }
 
 // Search: type to filter the list and get quick picks that fly to the school.
