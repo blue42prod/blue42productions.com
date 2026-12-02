@@ -36,7 +36,7 @@ funFacts:
   - Jahkeem Stewart c/o 2025 (USC)
 photos:
   - permission: true
-    image: /uploads/img_3585.jpeg
+    image: /uploads/untitled-design-3-.jpg
     photographer: Tyler Gandy
     alt: " "
 website: https://ednakarr.inspirenolacharterschools.org
