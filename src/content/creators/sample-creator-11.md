@@ -3,7 +3,7 @@ title: Ben Tannehill
 regions:
   - baton-rouge
 specialties:
-  - Action-sports
+  - Photographer Co-Admin
 rates: ""
 email: bentannehill24@gmail.com
 phone: "2254805586"
