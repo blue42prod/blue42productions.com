@@ -2,8 +2,12 @@
 title: Sawyer Beggs
 regions:
   - north
+  - central
 specialties:
-  - Photography-Videography
+  - Photography
+  - videography
+  - sports
+  - portrait
 rates: ""
 email: sawyerbmedia@gmail.com
 phone: 318-771-2514
