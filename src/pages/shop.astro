@@ -7,7 +7,7 @@ const banner = { height: photosBanner.height, mobileHeight: photosBanner.mobileH
 ---
 <Base title="Shop" description="Blue 42 Productions merch and apparel.">
 <div class="wrap shop">
-<PhotoMasthead banner={banner} logo="/shop-blue42-logo.webp" headingId="shop-title" title="Blue 42 gear." label="Shop" description="Official merch and apparel. Checkout is handled securely by our payment partner." />
+<PhotoMasthead banner={banner} logo="/shop-blue42-logo.webp" headingId="shop-title" title="Shop" />
 <div class="products">
 <div class="grid3">{shop.map((p) => <div style="display:grid;gap:.9rem;align-content:start">
 {p.image ? <img class="pic" src={p.image} alt={p.alt || p.title} loading="lazy" /> : <div class="ph">Photo coming soon</div>}
