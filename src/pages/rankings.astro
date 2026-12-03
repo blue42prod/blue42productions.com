@@ -46,7 +46,7 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
 
 <div role="tabpanel" id="panel-players" aria-labelledby="tab-players" class="rpanel">
   {top5.length > 0 && <>
-    <div class="cards-head"><h2>{playerSource ? set.title : 'The Top 5'}</h2><p class="muted">{playerSource ? <>Top five by {playerSourceUrl ? <a href={playerSourceUrl}>{playerSource}</a> : playerSource}. Tap a card for player details.</> : 'Every one graded Gem Mint 10. Tap a slab to flip the card for stats.'}</p></div>
+    <div class="cards-head"><h2>{playerSource ? set.title : 'The Top 5'}</h2><p class="muted">{playerSource ? <>Player rankings by {playerSourceUrl ? <a href={playerSourceUrl}>{playerSource}</a> : playerSource}. Tap a card for player details.</> : 'Every one graded Gem Mint 10. Tap a slab to flip the card for stats.'}</p></div>
     <ol class="cards">
       {top5.map((p) => {
         const c = hex(p.color);
