@@ -30,6 +30,7 @@ export const gotw = {
   schoolSlugs: new Set((gotwPage.schools || []).map((entry) => entry.school)),
 };
 export const rankingSets = load(import.meta.glob('../content/rankings/*.md', { eager: true })).sort(byDate('week'));
+export const playerRankingSet = rankingSets.find((entry) => entry.players?.length);
 import siteData from '../content/settings/site.json';
 export const site = siteData;
 export const fmt = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });

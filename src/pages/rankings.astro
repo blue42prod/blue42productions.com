@@ -1,10 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { rankingSets, regions, regionName, fmt, jerseySvg } from '../lib/data.js';
-const set = rankingSets[0];
+import { rankingSets, playerRankingSet as set, regions, regionName, fmt, jerseySvg } from '../lib/data.js';
+const schoolSet = rankingSets.find((entry) => entry.entries?.length);
+const playerSource = set?.playerSourceName;
+const playerSourceUrl = /^https:\/\//i.test(set?.playerSourceUrl || '') ? set.playerSourceUrl : '';
 const byRank = (a, b) => (a.rank ?? 999) - (b.rank ?? 999);
-const teams = set ? [...(set.entries || [])].sort(byRank).slice(0, 42) : [];
-const players = set ? [...(set.players || [])].sort(byRank).slice(0, 42) : [];
+const teams = schoolSet ? [...schoolSet.entries].sort(byRank).slice(0, 42) : [];
+const rankedPlayers = set ? [...set.players].sort(byRank) : [];
+const players = rankedPlayers.slice(0, 42);
+const tiedRanks = new Set(rankedPlayers.filter((player, index) => player.rank === rankedPlayers[index - 1]?.rank).map((player) => player.rank));
 const top5 = players.slice(0, 5);
 const topSchools = teams.slice(0, 5);
 const restSchools = teams.slice(5);
@@ -22,19 +26,19 @@ const DIVS = ['I', 'II', 'III', 'IV'];
 const POOLS = [['non-select', 'Non-Select'], ['select', 'Select']];
 const normDiv = (d) => { const v = String(d ?? '').toUpperCase().replace(/^(DIVISION|DIV\.?|D)\s*/, '').trim(); return { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' }[v] || (DIVS.includes(v) ? v : ''); };
 const normPool = (v) => (v === true || /^select$/i.test(String(v ?? '')) ? 'select' : v === false || /non/i.test(String(v ?? '')) ? 'non-select' : '');
-const allTeams = set ? [...(set.entries || [])].sort(byRank).map((t) => ({ ...t, div: normDiv(t.division), pool: normPool(t.selectStatus) || (/^select$/i.test(t.classification || '') ? 'select' : '') })) : [];
+const allTeams = schoolSet ? [...schoolSet.entries].sort(byRank).map((t) => ({ ...t, div: normDiv(t.division), pool: normPool(t.selectStatus) || (/^select$/i.test(t.classification || '') ? 'select' : '') })) : [];
 const teamBy = new Map(allTeams.map((t) => [String(t.team || '').trim().toLowerCase(), t]));
-const allPlayers = set ? [...(set.players || [])].sort(byRank).map((p) => { const t = teamBy.get(String(p.school || '').trim().toLowerCase()) || {}; return { ...p, div: normDiv(p.division) || t.div || '', pool: normPool(p.selectStatus) || t.pool || '' }; }) : [];
+const allPlayers = rankedPlayers.map((p) => { const t = teamBy.get(String(p.school || '').trim().toLowerCase()) || {}; return { ...p, div: normDiv(p.division) || t.div || '', pool: normPool(p.selectStatus) || t.pool || '' }; });
 const divList = (list, d, pool) => list.filter((x) => x.div === d && x.pool === pool).slice(0, 42);
 const poolName = (pool) => (pool === 'select' ? 'Select' : 'Non-Select');
 const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classYear}` : '', regionName(p.region)].filter(Boolean).join(', ');
 ---
-<Base title="Rankings" description="Louisiana high school football rankings: the top 42 schools and the top 42 players in the state, updated weekly.">
+<Base title="Rankings" description="Explore Blue 42’s Louisiana high school football rankings for players and schools.">
 <section class="pg"><div class="wrap">
-<div class="head"><span class="kick">Rankings</span><h1>{set ? set.title : 'Rankings'}</h1>{set && <p class="muted">Week of {fmt(set.week)}. Updated every week.</p>}</div>
+<div class="head"><span class="kick">Blue 42</span><h1>{playerSource ? 'Rankings' : (set?.title || 'Rankings')}</h1>{set && !playerSource && <p class="muted">Week of {fmt(set.week)}.</p>}</div>
 
 <div class="rtabs" role="tablist" aria-label="Ranking type">
-  <button role="tab" id="tab-players" aria-controls="panel-players" aria-selected="true" class="rtab on" data-tab="players">Top 42 Players</button>
+  <button role="tab" id="tab-players" aria-controls="panel-players" aria-selected="true" class="rtab on" data-tab="players">Top {playerSource ? players.at(-1)?.rank : 42} Players</button>
   <button role="tab" id="tab-schools" aria-controls="panel-schools" aria-selected="false" class="rtab" data-tab="schools" tabindex="-1">Top 42 Schools</button>
 </div>
 
@@ -42,7 +46,7 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
 
 <div role="tabpanel" id="panel-players" aria-labelledby="tab-players" class="rpanel">
   {top5.length > 0 && <>
-    <div class="cards-head"><h2>The Top 5</h2><p class="muted">Every one graded Gem Mint 10. Tap a slab to flip the card for stats.</p></div>
+    <div class="cards-head"><h2>{playerSource ? set.title : 'The Top 5'}</h2><p class="muted">{playerSource ? <>Top five by {playerSourceUrl ? <a href={playerSourceUrl}>{playerSource}</a> : playerSource}. Tap a card for player details.</> : 'Every one graded Gem Mint 10. Tap a slab to flip the card for stats.'}</p></div>
     <ol class="cards">
       {top5.map((p) => {
         const c = hex(p.color);
@@ -50,10 +54,10 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
         const showPhoto = p.image && p.permission === true;
         return (
           <li class="cslot" data-region={p.region}>
-            <button type="button" class={`scard ${tier(p.rank)}`} style={`--sc:${c};--si:${t}`} aria-pressed="false" aria-label={`Number ${p.rank}, ${p.name}, ${details(p)}. Graded PSA Gem Mint 10. Flip card for stats.`}>
+            <button type="button" class={`scard ${tier(p.rank)}`} style={`--sc:${c};--si:${t}`} aria-pressed="false" aria-label={`Number ${p.rank}, ${p.name}, ${details(p)}. Flip card for player details.`}>
               <span class="slab-label" aria-hidden="true">
                 <span class="sl-l">
-                  <span class="sl-set">20{yr} Blue 42 Top 42 #{p.rank}</span>
+                  <span class="sl-set">{playerSource && p.classYear ? `Class of ${p.classYear}` : `20${yr} Blue 42 Top 42`} #{p.rank}</span>
                   <span class="sl-name">{p.name}</span>
                   <span class="sl-sub">{[p.school, p.position].filter(Boolean).join(' · ')}</span>
                 </span>
@@ -91,11 +95,11 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
                     <span><i>Class</i>{p.classYear || '-'}</span>
                     <span><i>Ht</i>{p.height || '-'}</span>
                     <span><i>Wt</i>{p.weight || '-'}</span>
-                    <span><i>Move</i>{arrow[p.move] || 'Even'}</span>
+                    <span><i>Move</i>{arrow[p.move] || (playerSource ? '-' : 'Even')}</span>
                   </span>
                   {p.stats && <span class="sc-stats"><i>Season</i>{p.stats}</span>}
                   {p.blurb && <span class="sc-blurb">{p.blurb}</span>}
-                  <span class="sc-foot">{regionName(p.region)} · Week of {fmt(set.week)}</span>
+                  <span class="sc-foot">{regionName(p.region)} · {playerSource || `Week of ${fmt(set.week)}`}</span>
                 </span>
               </span>
               </span>
@@ -105,11 +109,18 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
       })}
     </ol>
   </>}
-  {rest.length > 0 && <details class="more"><summary><span>See players ranked 6 to {rest[rest.length - 1].rank}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="rl">{rest.map((p) => <div class="rrow" data-region={p.region}><span class="rk">{p.rank}</span><div><h3>{p.name}</h3><p>{details(p)}</p>{p.stats ? <p>{p.stats}</p> : null}{p.blurb ? <p>{p.blurb}</p> : null}</div><span class={`mv ${p.move || 'same'}`}>{arrow[p.move] || 'Even'}</span></div>)}</div></details>}
+  {rest.length > 0 && <details class="more">
+    <summary><span>See players ranked {rest[0].rank} to {rest.at(-1).rank}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="rl">{rest.map((p) => <div class="rrow" data-region={p.region}>
+      <span class="rk">{tiedRanks.has(p.rank) ? <><span aria-hidden="true">T{p.rank}</span><span class="sr">Tied for rank {p.rank}</span></> : p.rank}</span>
+      <div><h3>{p.name}</h3><p>{details(p)}</p>{p.stats && <p>{p.stats}</p>}{p.blurb && <p>{p.blurb}</p>}</div>
+      {(!playerSource || arrow[p.move]) && <span class={`mv ${p.move || 'same'}`}>{arrow[p.move] || 'Even'}</span>}
+    </div>)}</div>
+  </details>}
   {players.length === 0 && <p class="muted">Player rankings are coming soon.</p>}
 
   <section class="dv" data-kind="players" aria-labelledby="dv-h-players">
-    <div class="cards-head"><h2 id="dv-h-players">Players by Division</h2><p class="muted">The top 42 players in every LHSAA division. Type a division or tap one, then flip the switch for select or non-select.</p></div>
+    <div class="cards-head"><h2 id="dv-h-players">Players by Division</h2><p class="muted">{playerSource ? 'Filter the ranked players by LHSAA division and select status.' : 'The top 42 players in every LHSAA division. Type a division or tap one, then flip the switch for select or non-select.'}</p></div>
     <div class="dv-tools">
       <label class="dv-search"><span class="sr">Search for a division</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" list="dv-opts" autocomplete="off" placeholder='Search a division, like "Division 2" or "D3 select"' /></label>
       <button type="button" class="dv-switch" role="switch" aria-checked="false" aria-label="Show select schools (off shows non-select)"><span class="dv-opt dv-n">Non-Select</span><span class="dv-opt dv-s">Select</span><span class="dv-knob" aria-hidden="true"></span></button>
@@ -119,7 +130,7 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
       <div class="dv-list" data-d={d} data-pool={pool} hidden>
         <h3 class="dv-title">Division {d} {poolName(pool)} <span class="muted">{list.length ? `Top ${list.length}` : ''}</span></h3>
         {list.length > 0
-          ? <div class="rl">{list.map((x, i) => <div class="rrow" data-region={x.region}><span class="rk">{i + 1}</span><div><h3>{x.name}</h3><p>{details(x)}</p><p class="dv-state">State rank #{x.rank}</p></div><span class={`mv ${x.move || 'same'}`}>{arrow[x.move] || 'Even'}</span></div>)}</div>
+          ? <div class="rl">{list.map((x, i) => <div class="rrow" data-region={x.region}><span class="rk">{i + 1}</span><div><h3>{x.name}</h3><p>{details(x)}</p><p class="dv-state">State rank #{x.rank}{tiedRanks.has(x.rank) ? ' (tie)' : ''}</p></div>{(!playerSource || arrow[x.move]) && <span class={`mv ${x.move || 'same'}`}>{arrow[x.move] || 'Even'}</span>}</div>)}</div>
           : <p class="muted">No players ranked in Division {d} {poolName(pool)} yet.</p>}
       </div>
     ); }))}
@@ -128,7 +139,7 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
 </div>
 <div role="tabpanel" id="panel-schools" aria-labelledby="tab-schools" class="rpanel" hidden>
   {topSchools.length > 0 && <>
-    <div class="cards-head"><h2>The Top 5 Schools</h2><p class="muted">Week of {fmt(set.week)}. Logos update with the rankings every week.</p></div>
+    <div class="cards-head"><h2>The Top 5 Schools</h2><p class="muted">Week of {fmt(schoolSet.week)}.</p></div>
     <ol class="logos">
       {topSchools.map((t) => {
         const c = hex(t.color);
