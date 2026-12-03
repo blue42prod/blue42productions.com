@@ -1,14 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
+import PhotoMasthead from '../components/PhotoMasthead.astro';
+import { frontmatter as photosBanner } from '../content/settings/photos-banner.md';
 import { shop } from '../lib/data.js';
+const banner = { height: photosBanner.height, mobileHeight: photosBanner.mobileHeight };
 ---
 <Base title="Shop" description="Blue 42 Productions merch and apparel.">
-<section class="pg"><div class="wrap">
-<div class="head"><span class="kick">Shop</span><h1>Blue 42 gear.</h1><p class="muted">Official merch and apparel. Checkout is handled securely by our payment partner.</p></div>
+<div class="wrap shop">
+<PhotoMasthead banner={banner} logo="/shop-blue42-logo.webp" headingId="shop-title" title="Blue 42 gear." label="Shop" description="Official merch and apparel. Checkout is handled securely by our payment partner." />
+<div class="products">
 <div class="grid3">{shop.map((p) => <div style="display:grid;gap:.9rem;align-content:start">
 {p.image ? <img class="pic" src={p.image} alt={p.alt || p.title} loading="lazy" /> : <div class="ph">Photo coming soon</div>}
 <h3>{p.title}</h3><span class="muted">{p.details}</span><strong>{p.price}</strong>
 <a class="pill" style="justify-self:start" href={p.buyLink} rel="noopener">Buy now</a></div>)}</div>
 {shop.length === 0 && <p class="muted">New gear is coming soon.</p>}
-</div></section>
+</div>
+</div>
 </Base>
+
+<style>
+  .shop { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 8vw, 6rem); }
+  .products { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+</style>

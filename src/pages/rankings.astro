@@ -1,6 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import { rankingSets, playerRankingSet as set, regions, regionName, fmt, jerseySvg } from '../lib/data.js';
+import { rankingSets, playerRankingSet, schools, regions, regionName, fmt, jerseySvg } from '../lib/data.js';
+import { addRankingMetadata, loadSyncedRankings } from '../lib/synced-player-rankings.js';
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store');
+const editorial = rankingSets.find((entry) => entry.slug === 'louisiana-class-of-2027');
+const manual = rankingSets.find((entry) => entry.waitForSyncAfter && entry.players?.length);
+const synced = await loadSyncedRankings(editorial, schools, manual?.waitForSyncAfter);
+const set = synced ?? (manual ? { ...manual, players: addRankingMetadata(manual.players, editorial, schools) } : playerRankingSet);
 const schoolSet = rankingSets.find((entry) => entry.entries?.length);
 const playerSource = set?.playerSourceName;
 const playerSourceUrl = /^https:\/\//i.test(set?.playerSourceUrl || '') ? set.playerSourceUrl : '';
@@ -21,7 +28,7 @@ const ink = (c) => {
   return v(1) * 0.3 + v(3) * 0.6 + v(5) * 0.1 > 150 ? '#0C1330' : '#FFFFFF';
 };
 const tier = (r) => (r === 1 ? 'gold' : r === 2 ? 'silver' : r === 3 ? 'bronze' : 'blue');
-const yr = set ? new Date(set.week).getUTCFullYear().toString().slice(2) : '';
+const yr = playerSource ? String(top5[0]?.classYear ?? '').slice(-2) : set ? new Date(set.week).getUTCFullYear().toString().slice(2) : '';
 const DIVS = ['I', 'II', 'III', 'IV'];
 const POOLS = [['non-select', 'Non-Select'], ['select', 'Select']];
 const normDiv = (d) => { const v = String(d ?? '').toUpperCase().replace(/^(DIVISION|DIV\.?|D)\s*/, '').trim(); return { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' }[v] || (DIVS.includes(v) ? v : ''); };
@@ -35,10 +42,10 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
 ---
 <Base title="Rankings" description="Explore Blue 42’s Louisiana high school football rankings for players and schools.">
 <section class="pg"><div class="wrap">
-<div class="head"><span class="kick">Blue 42</span><h1>{playerSource ? 'Rankings' : (set?.title || 'Rankings')}</h1>{set && !playerSource && <p class="muted">Week of {fmt(set.week)}.</p>}</div>
+<h1 class="sr">Rankings</h1>
 
 <div class="rtabs" role="tablist" aria-label="Ranking type">
-  <button role="tab" id="tab-players" aria-controls="panel-players" aria-selected="true" class="rtab on" data-tab="players">Top {playerSource ? players.at(-1)?.rank : 42} Players</button>
+  <button role="tab" id="tab-players" aria-controls="panel-players" aria-selected="true" class="rtab on" data-tab="players">Top 42 Players</button>
   <button role="tab" id="tab-schools" aria-controls="panel-schools" aria-selected="false" class="rtab" data-tab="schools" tabindex="-1">Top 42 Schools</button>
 </div>
 
@@ -46,7 +53,7 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
 
 <div role="tabpanel" id="panel-players" aria-labelledby="tab-players" class="rpanel">
   {top5.length > 0 && <>
-    <div class="cards-head"><h2>{playerSource ? set.title : 'The Top 5'}</h2><p class="muted">{playerSource ? <>Player rankings by {playerSourceUrl ? <a href={playerSourceUrl}>{playerSource}</a> : playerSource}. Tap a card for player details.</> : 'Every one graded Gem Mint 10. Tap a slab to flip the card for stats.'}</p></div>
+    <div class="cards-head"><h2>Top Louisiana Rankings</h2><p class="muted">{playerSource ? <>Player rankings by {playerSourceUrl ? <a href={playerSourceUrl}>{playerSource}</a> : playerSource}. Tap a card for player details.</> : 'Every one graded Gem Mint 10. Tap a slab to flip the card for stats.'}</p></div>
     <ol class="cards">
       {top5.map((p) => {
         const c = hex(p.color);
