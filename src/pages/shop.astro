@@ -1,13 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import PhotoMasthead from '../components/PhotoMasthead.astro';
-import { frontmatter as photosBanner } from '../content/settings/photos-banner.md';
 import { shop } from '../lib/data.js';
-const banner = { height: photosBanner.height, mobileHeight: photosBanner.mobileHeight };
 ---
 <Base title="Shop" description="Blue 42 Productions merch and apparel.">
 <div class="wrap shop">
-<PhotoMasthead banner={banner} logo="/shop-blue42-logo.webp" headingId="shop-title" title="Shop" />
+<PhotoMasthead logo={{ src: '/shop-blue42-logo.webp', width: 1200, height: 625 }} headingId="shop-title" title="Shop" />
 <div class="products">
 <div class="grid3">{shop.map((p) => <div style="display:grid;gap:.9rem;align-content:start">
 {p.image ? <img class="pic" src={p.image} alt={p.alt || p.title} loading="lazy" /> : <div class="ph">Photo coming soon</div>}
@@ -19,6 +17,6 @@ const banner = { height: photosBanner.height, mobileHeight: photosBanner.mobileH
 </Base>
 
 <style>
-  .shop { padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 8vw, 6rem); }
-  .products { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+  .shop { padding-block: clamp(.75rem, 2vw, 1.5rem) clamp(3rem, 8vw, 6rem); }
+  .products { margin-top: clamp(.75rem, 2vw, 1.5rem); }
 </style>

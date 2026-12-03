@@ -132,6 +132,7 @@ const MAP_LIMITS = L.latLngBounds([[27.5, -96], [34.5, -87]]);
 const SCHOOL_OVERVIEW_ZOOM = 11;
 const CAMPUS_ZOOM = 18;
 const REGIONAL_MAX_ZOOM = 9.5;
+const MAP_ZOOM_STEP = 0.25;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const flightOptions = (targetZoom: number, durationScale = 1) => ({
   animate: true,
@@ -144,11 +145,57 @@ const initials = (n: string) => n.replace(/\b(sample|high|school|hs|academy)\b/g
 const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
 const tileUrl = () => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
-const map = L.map(el, { zoomSnap: 0.25, zoomAnimation: false, doubleClickZoom: false, scrollWheelZoom: false, minZoom: 6, maxBounds: MAP_LIMITS });
+const map = L.map(el, { zoomSnap: MAP_ZOOM_STEP, zoomAnimation: false, doubleClickZoom: false, scrollWheelZoom: false, minZoom: 6, maxBounds: MAP_LIMITS });
 const tiles = L.tileLayer(tileUrl(), { maxZoom: 19, updateWhenIdle: true, className: 'sch-tiles', attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community' }).addTo(map);
 new MutationObserver(() => tiles.setUrl(tileUrl())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 map.on('click', () => map.scrollWheelZoom.enable());
 map.fitBounds(STATE);
+
+function pinchZoom(point: L.Point, zoom: number) {
+  const target = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), Math.round(zoom / MAP_ZOOM_STEP) * MAP_ZOOM_STEP));
+  if (target === map.getZoom()) return;
+  cancelSchoolOpen();
+  map.setZoomAround(point, target);
+}
+
+let wheelRemainder = 0;
+let lastPinchWheel = -Infinity;
+let safariPinch: { point: L.Point; zoom: number } | undefined;
+el.addEventListener('wheel', (event) => {
+  if (!event.ctrlKey) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (safariPinch) return;
+  if (event.timeStamp - lastPinchWheel > 160) wheelRemainder = 0;
+  lastPinchWheel = event.timeStamp;
+  wheelRemainder += L.DomEvent.getWheelDelta(event) / 60;
+  const change = Math.trunc(wheelRemainder / MAP_ZOOM_STEP) * MAP_ZOOM_STEP;
+  wheelRemainder -= change;
+  if (change) pinchZoom(map.mouseEventToContainerPoint(event), map.getZoom() + change);
+}, { capture: true, passive: false });
+
+let lastMouse: PointerEvent | undefined;
+el.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'mouse') lastMouse = event;
+});
+document.addEventListener('gesturestart', (event) => {
+  if (!canHover.matches || !el.matches(':hover')) return;
+  event.preventDefault();
+  const point = lastMouse ? map.mouseEventToContainerPoint(lastMouse) : map.getSize().divideBy(2);
+  safariPinch = { point, zoom: map.getZoom() };
+}, { passive: false });
+document.addEventListener('gesturechange', (event) => {
+  if (!safariPinch) return;
+  event.preventDefault();
+  const { scale } = event as Event & { scale: number };
+  if (Number.isFinite(scale) && scale > 0) pinchZoom(safariPinch.point, map.getScaleZoom(scale, safariPinch.zoom));
+}, { passive: false });
+document.addEventListener('gestureend', (event) => {
+  if (!safariPinch) return;
+  event.preventDefault();
+  safariPinch = undefined;
+}, { passive: false });
+
 L.geoJSON(louisianaBoundary as GeoJSON.Feature<GeoJSON.MultiPolygon>, {
   interactive: false,
   style: { color: '#fff', weight: 2, opacity: 1, fill: false },
