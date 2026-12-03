@@ -1,19 +1,80 @@
-<details class="home-screen-help">
-  <summary>Add to iPhone Home Screen</summary>
-  <ol>
-    <li>Open this page in <strong>Safari</strong> and tap <strong>Share</strong>. If Share isn’t visible, tap <strong>More</strong> first.</li>
-    <li>Scroll down and tap <strong>Add to Home Screen</strong>. If you don’t see it, tap <strong>Edit Actions</strong> to add it.</li>
-    <li>Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
-  </ol>
-  <p>Tap the Blue 42 icon on your Home Screen to open the site.</p>
-</details>
+<div class="home-screen-help">
+  <details>
+    <summary>Add to iPhone Home Screen</summary>
+    <ol>
+      <li>Open this page in <strong>Safari</strong> and tap <strong>Share</strong>. If Share isn’t visible, tap <strong>More</strong> first.</li>
+      <li>Scroll down and tap <strong>Add to Home Screen</strong>. If you don’t see it, tap <strong>Edit Actions</strong> to add it.</li>
+      <li>Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
+    </ol>
+    <p>Tap the Blue 42 icon on your Home Screen to open the site.</p>
+  </details>
+  <details>
+    <summary>Add to Desktop or Dock</summary>
+    <button type="button" class="pill install-app" data-install-app hidden>Install Blue 42</button>
+    <p data-install-fallback role="status" hidden>The install prompt didn’t open. Follow the steps for your browser below.</p>
+    <ul>
+      <li><strong>Chrome:</strong> Open the three-dot menu and look under <strong>Cast, save, and share</strong>. Choose <strong>Create shortcut</strong> for a desktop icon or <strong>Install page as app</strong> for a separate app window.</li>
+      <li><strong>Microsoft Edge:</strong> Open the three-dot menu and choose <strong>More tools → Apps → Install this site as an app</strong>. To put the icon on your desktop, open <code>edge://apps</code>, select <strong>Details</strong> for Blue 42, then choose <strong>Create Desktop shortcut</strong>.</li>
+      <li><strong>Safari on Mac (macOS Sonoma 14 or later):</strong> Choose <strong>File → Add to Dock</strong>, then click <strong>Add</strong>.</li>
+      <li><strong>Firefox:</strong> Resize the browser window so you can see your desktop, then drag the padlock icon beside the address to your desktop to make a shortcut.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  type InstallPromptEvent = Event & { prompt(): Promise<unknown> };
+
+  const installButton = document.querySelector<HTMLButtonElement>('[data-install-app]');
+  const fallback = document.querySelector<HTMLElement>('[data-install-fallback]');
+  let installPrompt: InstallPromptEvent | undefined;
+
+  if (installButton) {
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      installPrompt = event as InstallPromptEvent;
+      installButton.hidden = false;
+      if (fallback) fallback.hidden = true;
+    });
+
+    installButton.addEventListener('click', async () => {
+      if (!installPrompt) return;
+      const prompt = installPrompt;
+      installPrompt = undefined;
+      installButton.disabled = true;
+      try {
+        await prompt.prompt();
+      } catch {
+        if (fallback) fallback.hidden = false;
+      } finally {
+        if (!installPrompt && document.activeElement === installButton) {
+          installButton.closest('details')?.querySelector('summary')?.focus();
+        }
+        installButton.hidden = !installPrompt;
+        installButton.disabled = false;
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installPrompt = undefined;
+      installButton.hidden = true;
+      if (fallback) fallback.hidden = true;
+    });
+  }
+</script>
 
 <style>
   .home-screen-help {
-    width: min(100%, 28rem);
+    display: grid;
+    gap: .5rem 1.25rem;
+    width: min(100%, 54rem);
     margin: 1rem auto 0;
     color: var(--muted);
     font-size: .9rem;
+  }
+  @media (min-width: 640px) {
+    .home-screen-help { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    details:first-child:not([open]) { justify-self: end; }
+    details:last-child:not([open]) { justify-self: start; }
   }
   summary {
     width: fit-content;
@@ -29,7 +90,9 @@
   summary:hover, summary:focus-visible {
     border-color: var(--link);
   }
-  ol { margin: .75rem 0 0; padding-inline-start: 1.5rem; }
+  .install-app { display: block; margin: .75rem auto 0; }
+  .install-app[hidden] { display: none; }
+  ol, ul { margin: .75rem 0 0; padding-inline-start: 1.5rem; }
   li + li { margin-top: .35rem; }
   p { margin: .6rem 0 0; }
   @media (display-mode: standalone) {
