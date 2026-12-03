@@ -124,6 +124,7 @@ collections:
       - {label: Week of, name: week, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false}
       - {label: Player rankings source name, name: playerSourceName, widget: string, required: false}
       - {label: Player rankings source URL, name: playerSourceUrl, widget: string, required: false}
+      - {label: Manual player rankings start, name: waitForSyncAfter, widget: datetime, required: false, default: '', hint: "Set only for a temporary manual list. The next successful Dandy Don sync after this time replaces it."}
       - label: "Teams (the top 42 by rank show on the main list; add more to fill each division up to 42)"
         name: entries
         widget: list

@@ -10,8 +10,7 @@ import { regionName } from '../../lib/data.js';
 ---
 <Base title="Stories" description="Game recaps, player spotlights, features, news, and culture from Louisiana high school football.">
 <section class="pg"><div class="wrap">
-<div class="head"><span class="kick">Stories</span><h1>Stories</h1><p class="muted">Game stories, spotlights, and features from across the state.</p></div>
-{feat && <Feature s={feat} />}
+{feat ? <Feature s={feat} /> : <h1 class="sr">Stories</h1>}
 {top.length > 0 && <div class="sp"><span class="kick">Stories of the week</span><div class="list">{top.map((s, i) => <div class="li"><span class="n">{i + 1}</span><div><h3 class="story-title"><a href={`/stories/${s.slug}/`} style="text-decoration:none">{s.title}</a></h3><span class="meta"><b>{s.category}</b>{s.region ? `, ${regionName(s.region)}` : ''}</span></div></div>)}</div></div>}
 <div class="sp"><span class="kick">Game stories and more</span>
 <div class="chips" id="cats" role="group" aria-label="Filter by category">{cats.map((c, i) => <button class={`chip${i === 0 ? ' on' : ''}`} data-v={c}>{c}</button>)}</div>
