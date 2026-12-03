@@ -36,11 +36,11 @@ const zoom = numberInRange(banner.zoom, 100, 200, 100) / 100;
     {logo ? <img class="masthead-logo" src={logo} alt="" fetchpriority="high" /> : bannerImage && <div class="masthead-photo" aria-hidden="true">
       <img src={bannerImage} alt="" fetchpriority="high" style={{ '--photo-focus': focus, '--photo-zoom': zoom }} />
     </div>}
-    <div class="masthead-copy">
+    {logo ? <h1 id={headingId} class="masthead-accessible-title">{title}</h1> : <div class="masthead-copy">
       {label && <span class="masthead-label">{label}</span>}
       <h1 id={headingId}>{title}</h1>
       {description && <p>{description}</p>}
-    </div>
+    </div>}
   </div>
   <slot />
 </section>
@@ -65,15 +65,12 @@ const zoom = numberInRange(banner.zoom, 100, 200, 100) / 100;
   .masthead-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--photo-focus); transform: scale(var(--photo-zoom)); transform-origin: var(--photo-focus); }
   .masthead-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(85deg, #0c1526d9, #0c15261a), linear-gradient(0deg, #0c1526bf, transparent 85%); }
   .masthead-copy { position: relative; }
-  .masthead.with-logo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; align-items: center; gap: 1.25rem; color: #111d3b; background: #fff; }
-  .with-logo .masthead-copy { grid-area: 1 / 1; }
-  .masthead-logo { grid-area: 1 / 2; align-self: center; width: 100%; height: clamp(8rem, 21vw, 17rem); object-fit: contain; }
-  .masthead.with-logo p { color: #465575; }
+  .masthead.with-logo { place-items: center; align-content: center; background: #fff; }
+  .masthead-logo { width: calc(40% - .5rem); height: clamp(6.4rem, 16.8vw, 13.6rem); object-fit: contain; }
   @media (max-width: 600px) {
-    .masthead.with-logo { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
-    .masthead-logo { grid-area: 1 / 1; height: clamp(6rem, 25vw, 9rem); }
-    .with-logo .masthead-copy { grid-area: 2 / 1; }
+    .masthead-logo { width: 80%; height: clamp(4.8rem, 20vw, 7.2rem); }
   }
+  .masthead-accessible-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .masthead h1 { max-width: 19ch; margin-top: .65rem; font-size: clamp(2.5rem, 7vw, 6rem); overflow-wrap: anywhere; }
   .masthead p { margin: .65rem 0 0; max-width: 52ch; color: #e0e8ff; }
   .masthead-label { display: inline-block; padding: .35rem .65rem; border: 1px solid #9ab2ff88; font: .8rem/1.5 var(--tabs); letter-spacing: .08em; }
