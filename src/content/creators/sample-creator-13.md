@@ -2,8 +2,11 @@
 title: Trenton Hebert
 regions:
   - acadiana
+  - central
 specialties:
-  - Sports/Portraits
+  - Sports
+  - portrait
+  - photography
 rates: ""
 email: ""
 phone: "3372015222"
