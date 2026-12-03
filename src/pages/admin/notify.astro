@@ -1,13 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { polls, rankingSets, photosOfWeek, stories, fmt } from '../../lib/data.js';
+import { polls, playerRankingSet as latest, photosOfWeek, stories, fmt } from '../../lib/data.js';
 // Ready-made drafts, built from the latest published content. Admins can edit before sending.
 const closed = polls.filter((p) => p.status === 'closed');
 const open = polls.filter((p) => p.status !== 'closed');
 const pollMsg = closed.length
   ? closed.slice(0, 3).map((p) => `${(p.title || '').trim()}: ${p.winner || 'winner coming soon'}`).join('\n') + (open.length ? `\n\nThis week's polls are open now. Go vote!` : '')
   : open.length ? `This week's polls are open: ${open.map((p) => (p.title || '').trim()).join(', ')}. Go vote!` : '';
-const latest = rankingSets[0];
 const top5 = ((latest && latest.players) || []).filter((p) => p && p.name).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)).slice(0, 5);
 const top5Msg = top5.map((p) => `#${p.rank} ${p.name}${p.school ? ` (${p.school})` : ''}${p.stats ? ` - ${p.stats}` : ''}`).join('\n');
 const potw = photosOfWeek.photos || [];

@@ -122,9 +122,12 @@ collections:
     fields:
       - {label: Title, name: title, widget: string}
       - {label: Week of, name: week, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false}
+      - {label: Player rankings source name, name: playerSourceName, widget: string, required: false}
+      - {label: Player rankings source URL, name: playerSourceUrl, widget: string, required: false}
       - label: "Teams (the top 42 by rank show on the main list; add more to fill each division up to 42)"
         name: entries
         widget: list
+        required: false
         fields:
           - {label: Rank, name: rank, widget: number, value_type: int}
           - {label: Team, name: team, widget: string}
@@ -162,7 +165,7 @@ collections:
           - {label: Jersey number, name: number, widget: string, required: false}
           - {label: "School color for the card (like #1647FF)", name: color, widget: string, required: false}
           - {label: "Season stats line (like 1,385 rush yds, 17 TD)", name: stats, widget: string, required: false}
-          - {label: Movement, name: move, widget: select, options: [{label: Up, value: up}, {label: Down, value: down}, {label: No change, value: same}], default: same}
+          - {label: Movement, name: move, widget: select, required: false, options: [{label: Up, value: up}, {label: Down, value: down}, {label: No change, value: same}]}
           - {label: "Player photo (used on the sports card for the top 5; a tall photo works best)", name: image, widget: image, required: false}
           - {label: "Permission on file for the player photo (photo stays hidden unless checked)", name: permission, widget: boolean, default: false}
           - {label: Short blurb, name: blurb, widget: text, required: false}
