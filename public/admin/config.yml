@@ -95,14 +95,14 @@ collections:
     fields:
       - {label: Poll title, name: title, widget: string}
       - {label: Type, name: kind, widget: select, hint: "Game of the Week polls appear on the GOTW tab; the newest open poll appears first.", options: [{label: Best Jersey, value: jersey}, {label: Player of the Week, value: player}, {label: Game of the Week (GOTW), value: game}]}
-      - {label: Week of, name: week, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false}
+      - {label: Week of, name: week, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, hint: "Set this to the new week when reusing a poll. Publishing a different week starts voting from zero."}
       - {label: Status, name: status, widget: select, options: [{label: Open for voting, value: open}, {label: Closed, value: closed}], default: open}
       - {label: "Winner (fill in when you close the poll)", name: winner, widget: string, required: false}
       - label: Options
         name: options
         widget: list
         max: 20
-        hint: "Once voting starts, keep the options in the same order. Start a new poll for a new set of matchups."
+        hint: "Changing the choices or their order starts voting from zero, even within the same week. Photo and game time edits keep existing votes."
         fields:
           - {label: "Name (for a game, the matchup like Team A vs Team B)", name: label, widget: string}
           - {label: "School (for a game, the date, time or stadium)", name: school, widget: string, required: false}

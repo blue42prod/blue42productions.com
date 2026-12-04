@@ -1,8 +1,9 @@
 ---
 import { jerseySvg, fmt } from '../lib/data.js';
+import { pollVotingKey } from '../lib/poll-voting.js';
 const { poll, heading, id, class: className, tabLabel } = Astro.props;
 ---
-<div class={className} id={id} role={tabLabel ? 'tabpanel' : undefined} aria-labelledby={tabLabel} data-poll={poll.slug}>
+<div class={className} id={id} role={tabLabel ? 'tabpanel' : undefined} aria-labelledby={tabLabel} data-poll={poll.slug} data-voting-key={pollVotingKey(poll)}>
   {heading && <h2>{heading}</h2>}
   <p class="muted poll-week">Week of {fmt(poll.week)}</p>
   <div class="opts">
@@ -28,9 +29,9 @@ const { poll, heading, id, class: className, tabLabel } = Astro.props;
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-poll]').forEach((ballot) => {
-    const slug = ballot.dataset.poll!;
-    const storageKey = `b42-${slug}`;
+  document.querySelectorAll<HTMLElement>('[data-voting-key]').forEach((ballot) => {
+    const votingKey = ballot.dataset.votingKey!;
+    const storageKey = `b42-${votingKey}`;
     const message = ballot.querySelector<HTMLElement>('[data-msg]')!;
     const buttons = [...ballot.querySelectorAll<HTMLButtonElement>('[data-vote]')];
     let choice: string | null = null;
@@ -52,7 +53,7 @@ const { poll, heading, id, class: className, tabLabel } = Astro.props;
     }
 
     if (choice !== null) {
-      fetch(`/api/vote?poll=${encodeURIComponent(slug)}`).then(async (response) => {
+      fetch(`/api/vote?poll=${encodeURIComponent(votingKey)}`).then(async (response) => {
         if (!response.ok) return;
         const { counts } = await response.json();
         if (!submitting && !voted && Array.isArray(counts)) showResults(counts);
@@ -67,7 +68,7 @@ const { poll, heading, id, class: className, tabLabel } = Astro.props;
       try {
         const response = await fetch('/api/vote', {
           method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ poll: slug, option: Number(button.dataset.vote) }),
+          body: JSON.stringify({ poll: votingKey, option: Number(button.dataset.vote) }),
         });
         const result = await response.json();
         if (!response.ok || !Number.isInteger(result.choice) || !Array.isArray(result.counts)) throw new Error('Vote unavailable');
