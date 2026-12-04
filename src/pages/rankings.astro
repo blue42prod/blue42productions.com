@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import PhotoMasthead from '../components/PhotoMasthead.astro';
+import { frontmatter as banner } from '../content/settings/rankings-banner.md';
 import { rankingSets, playerRankingSet, schools, regions, regionName, fmt, jerseySvg } from '../lib/data.js';
 import { addRankingMetadata, loadSyncedRankings } from '../lib/synced-player-rankings.js';
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'no-store');
+const showBanner = banner.enabled !== false;
 const editorial = rankingSets.find((entry) => entry.slug === 'louisiana-class-of-2027');
 const manual = rankingSets.find((entry) => entry.waitForSyncAfter && entry.players?.length);
 const synced = await loadSyncedRankings(editorial, schools, manual?.waitForSyncAfter);
@@ -41,8 +44,12 @@ const poolName = (pool) => (pool === 'select' ? 'Select' : 'Non-Select');
 const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classYear}` : '', regionName(p.region)].filter(Boolean).join(', ');
 ---
 <Base title="Rankings" description="Explore Blue 42’s Louisiana high school football rankings for players and schools.">
-<section class="pg"><div class="wrap">
-<h1 class="sr">Rankings</h1>
+<section class:list={['pg', { 'rankings-with-banner': showBanner }]}><div class="wrap">
+{showBanner ? (
+  <div class="rankings-banner">
+    <PhotoMasthead banner={banner} headingId="rankings-title" title={banner.title?.trim() || 'Rankings'} description={banner.description?.trim()} />
+  </div>
+) : <h1 class="sr">Rankings</h1>}
 
 <div class="rtabs" role="tablist" aria-label="Ranking type">
   <button role="tab" id="tab-players" aria-controls="panel-players" aria-selected="true" class="rtab on" data-tab="players">Top 42 Players</button>
@@ -232,3 +239,8 @@ document.querySelectorAll('.scard').forEach(function(k){
 })();
 </script>
 </Base>
+
+<style>
+  section.pg.rankings-with-banner { padding-top: clamp(1.5rem, 4vw, 3rem); }
+  .rankings-banner { margin-bottom: clamp(1.25rem, 3vw, 2rem); }
+</style>

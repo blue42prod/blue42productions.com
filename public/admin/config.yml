@@ -319,6 +319,20 @@ collections:
           - {label: Home subheading, name: heroSubhead, widget: text}
           - {label: About page text, name: aboutText, widget: text}
           - {label: "YouTube channel link (e.g. https://www.youtube.com/@yourchannel). Leave blank until the channel is live; the newest video then shows on Home and About automatically.", name: youtubeUrl, widget: string, required: false}
+      - label: Rankings banner
+        name: rankings-banner
+        file: src/content/settings/rankings-banner.md
+        format: frontmatter
+        fields:
+          - {label: Show banner, name: enabled, widget: boolean, default: true, required: false, hint: "One banner appears above both the Top 42 Players and Top 42 Schools tabs."}
+          - {label: Headline, name: title, widget: string, default: Rankings}
+          - {label: Description, name: description, widget: text, required: false}
+          - {label: Banner photo, name: image, widget: image, required: false, hint: "Choose a photo you have permission to publish, or clear it to restore the navy background."}
+          - {label: Minimum banner height (px), name: height, widget: number, value_type: int, min: 180, max: 640, required: false, hint: "Leave blank for automatic sizing."}
+          - {label: Minimum banner height on phones (px), name: mobileHeight, widget: number, value_type: int, min: 180, max: 640, required: false, hint: "Leave blank to use the same sizing as larger screens."}
+          - {label: Horizontal photo focus (%), name: focusX, widget: number, value_type: int, min: 0, max: 100, default: 50, required: false, hint: "0 = left, 50 = center, 100 = right."}
+          - {label: Vertical photo focus (%), name: focusY, widget: number, value_type: int, min: 0, max: 100, default: 50, required: false, hint: "0 = top, 50 = center, 100 = bottom."}
+          - {label: Photo zoom (%), name: zoom, widget: number, value_type: int, min: 100, max: 200, default: 100, required: false, hint: "100 fills the banner without extra zoom."}
       - label: Homepage carousel
         name: home-carousel
         file: src/content/settings/home-carousel.json
