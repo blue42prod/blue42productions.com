@@ -7,7 +7,6 @@ regions:
 specialties:
   - Photography
   - Team media days
-  - Co–admin
 rates: ""
 email: shotzbytylerwork@gmail.com
 phone: 225-828-9778
