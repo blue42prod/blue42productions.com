@@ -6,7 +6,6 @@ regions:
   - north
 specialties:
   - Photographer
-  - Co-Admin
   - Head web dev.
   - Team media days
 rates: ""
