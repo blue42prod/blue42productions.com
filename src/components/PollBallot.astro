@@ -1,6 +1,7 @@
 ---
 import { jerseySvg, fmt } from '../lib/data.js';
 import { pollVotingKey } from '../lib/poll-voting.js';
+import SiteImage from './SiteImage.astro';
 const { poll, heading, id, class: className, tabLabel } = Astro.props;
 ---
 <div class={className} id={id} role={tabLabel ? 'tabpanel' : undefined} aria-labelledby={tabLabel} data-poll={poll.slug} data-voting-key={pollVotingKey(poll)}>
@@ -9,7 +10,7 @@ const { poll, heading, id, class: className, tabLabel } = Astro.props;
   <div class="opts">
     {(poll.options || []).map((option, index) => <div class="opt" data-opt={index}>
       <div class="art">{option.image && option.permission === true
-        ? <img src={option.image} alt="" loading="lazy" />
+        ? <SiteImage src={option.image} alt="" widths={[160, 320, 480]} fallback={320} sizes="145px" />
         : poll.kind === 'jersey' ? <Fragment set:html={jerseySvg(option.color, option.number)} />
         : poll.kind === 'game' ? <div class="av vs" aria-hidden="true">VS</div>
         : <div class="av" aria-hidden="true">{(option.label || '?').slice(0, 1)}</div>}</div>

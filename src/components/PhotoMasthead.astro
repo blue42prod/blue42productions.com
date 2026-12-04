@@ -1,4 +1,7 @@
 ---
+import SiteImage from './SiteImage.astro';
+import { pageSizes } from '../lib/site-images.js';
+
 interface Props {
   banner?: {
     image?: string;
@@ -33,8 +36,8 @@ const zoom = numberInRange(banner.zoom, 100, 200, 100) / 100;
 ---
 <section class="masthead-frame" aria-labelledby={headingId}>
   <div class:list={['masthead', { 'has-photo': bannerImage || logo, 'with-logo': logo }]} style={bannerSize}>
-    {logo ? <img class="masthead-logo" src={logo.src} alt="" width={logo.width} height={logo.height} fetchpriority="high" /> : bannerImage && <div class="masthead-photo" aria-hidden="true">
-      <img src={bannerImage} alt="" fetchpriority="high" style={{ '--photo-focus': focus, '--photo-zoom': zoom }} />
+    {logo ? <SiteImage class="masthead-logo" src={logo.src} alt="" width={logo.width} height={logo.height} widths={[160, 320, 480]} fallback={320} sizes="clamp(88px, 15vw, 152px)" loading="eager" /> : bannerImage && <div class="masthead-photo" aria-hidden="true">
+      <SiteImage src={bannerImage} alt="" widths={[480, 640, 960, 1440, 1920]} fallback={960} sizes={pageSizes} loading="eager" fetchpriority="high" style={{ '--photo-focus': focus, '--photo-zoom': zoom }} />
     </div>}
     {logo ? <h1 id={headingId}>{title}</h1> : <div class="masthead-copy">
       {label && <span class="masthead-label">{label}</span>}

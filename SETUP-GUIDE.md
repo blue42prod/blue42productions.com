@@ -66,6 +66,8 @@ When signup is open, visitors can make a free account with the **Sign up** butto
 ## Rules for players (they are minors)
 Only publish photos and names with permission. Never enter phone numbers or home addresses for players. Use the Request removal link on any page to take something down: delete the item in the admin.
 
+For faster photo publishing, keep camera originals separately and upload web-ready copies in Admin. For most photos, a JPEG or WebP around 2,000–2,500 pixels on the long edge is enough. The site automatically serves smaller copies for thumbnails, but uploading a large original still sends the whole file through the publishing workflow. Admin edits go live after the Netlify production deploy finishes.
+
 ## Good to know
 - Polls: votes are stored by Netlify automatically. A repeat visitor is blocked by a cookie and by their network address, so two people on the same Wi-Fi may be counted as one.
 - Contact form messages arrive in Netlify under Forms. Turn on email notifications there.

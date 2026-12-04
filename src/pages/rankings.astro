@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PhotoMasthead from '../components/PhotoMasthead.astro';
+import SiteImage from '../components/SiteImage.astro';
 import { frontmatter as banner } from '../content/settings/rankings-banner.md';
 import { rankingSets, playerRankingSet, schools, regions, regionName, fmt, jerseySvg } from '../lib/data.js';
 import { addRankingMetadata, loadSyncedRankings } from '../lib/synced-player-rankings.js';
@@ -10,6 +11,7 @@ const showBanner = banner.enabled !== false;
 const editorial = rankingSets.find((entry) => entry.slug === 'louisiana-class-of-2027');
 const manual = rankingSets.find((entry) => entry.waitForSyncAfter && entry.players?.length);
 const synced = await loadSyncedRankings(editorial, schools, manual?.waitForSyncAfter);
+if (synced) Astro.response.headers.set('Netlify-CDN-Cache-Control', 'public, durable, s-maxage=30');
 const set = synced ?? (manual ? { ...manual, players: addRankingMetadata(manual.players, editorial, schools) } : playerRankingSet);
 const schoolSet = rankingSets.find((entry) => entry.entries?.length);
 const playerSource = set?.playerSourceName;
@@ -90,7 +92,7 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
                 <span class="sc-face sc-front" aria-hidden="true">
                   <span class="sc-art">
                     {showPhoto
-                      ? <img src={p.image} alt="" loading="lazy" />
+                      ? <SiteImage src={p.image} alt="" widths={[320, 480, 640, 960]} />
                       : <span class="sc-ph"><span class="sc-num">{p.number || p.rank}</span><span class="sc-jer" set:html={jerseySvg(c, p.number)} /></span>}
                   </span>
                   <span class="sc-rank"><small>No.</small>{p.rank}</span>
@@ -162,7 +164,7 @@ const details = (p) => [p.position, p.school, p.classYear ? `Class of ${p.classY
             <span class="lrank" aria-hidden="true">{t.rank}</span>
             <span class="lbadge">
               {t.logo
-                ? <img src={t.logo} alt={`${t.team} football logo`} loading="lazy" />
+                ? <SiteImage src={t.logo} alt={`${t.team} football logo`} widths={[128, 256, 384]} fallback={256} sizes="96px" />
                 : <span class="lmono" role="img" aria-label={`${t.team} logo placeholder`}>{initials(t.team)}</span>}
             </span>
             <span class="lname"><span class="sr">Number {t.rank}, </span>{t.team}</span>
