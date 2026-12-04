@@ -22,6 +22,7 @@ players:
     classYear: "2027"
     permission: true
     region: north
+    image: /uploads/1.png
   - rank: 3
     name: Elijah Haven
     position: QB
@@ -29,6 +30,7 @@ players:
     classYear: "2027"
     permission: true
     region: baton-rouge
+    image: /uploads/3.png
   - rank: 4
     name: Albert Simien
     position: IOL
