@@ -1,7 +1,10 @@
 ---
 import '../styles/global.css';
 import AccountMenu from '../components/AccountMenu.astro';
+import { imageUrl } from '../lib/site-images.js';
 const { title, description, type = 'website', image = '/logo-dark.png', schema } = Astro.props;
+const lightLogo = imageUrl('/logo-light.png', 192);
+const darkLogo = imageUrl('/logo-dark.png', 192);
 const full = title === 'Home' ? 'Blue 42 Productions | Louisiana High School Football' : `${title} | Blue 42 Productions`;
 const url = new URL(Astro.url.pathname, Astro.site);
 const navRows = [
@@ -26,7 +29,7 @@ const navRows = [
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">
-<a class="brand" href="/" aria-label="Blue 42 Productions home"><img class="lgl" src="/logo-light.png" alt="Blue 42 Productions" width="64" height="64"><img class="lgd" src="/.netlify/images?url=%2Flogo-dark.png&amp;w=192" alt="Blue 42 Productions" width="64" height="64"></a>
+<a class="brand" href="/" aria-label="Blue 42 Productions home"><img class="lgl" src={lightLogo} alt="Blue 42 Productions" width="64" height="64"><img class="lgd" src={darkLogo} alt="Blue 42 Productions" width="64" height="64"></a>
 <nav class="site-nav" aria-label="Main">
   {navRows.map((row) => <div class="nav-row">{row.map(([label, href]) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>)}</div>)}
 </nav>
@@ -35,7 +38,7 @@ const navRows = [
 </div></header>
 <script is:inline>(function(){var h=document.querySelector('header');if(!h)return;function s(){document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}s();if(window.ResizeObserver)new ResizeObserver(s).observe(h);else addEventListener('resize',s)})();</script>
 <main id="main"><slot /></main>
-<footer><div class="wrap"><img class="lgl" src="/logo-light.png" alt="" width="44" height="44" loading="lazy" style="border-radius:10px;margin-bottom:1rem"><img class="lgd" src="/.netlify/images?url=%2Flogo-dark.png&amp;w=192" alt="" width="44" height="44" loading="lazy" style="border-radius:10px;margin-bottom:1rem">
+<footer><div class="wrap"><img class="lgl" src={lightLogo} alt="" width="44" height="44" loading="lazy" style="border-radius:10px;margin-bottom:1rem"><img class="lgd" src={darkLogo} alt="" width="44" height="44" loading="lazy" style="border-radius:10px;margin-bottom:1rem">
 <p>Blue 42 Productions. Louisiana high school football, told like a magazine.</p>
 <p>See something that should come down? <a href="/contact/?topic=removal">Request removal</a>.</p></div></footer>
 <script is:inline>document.getElementById('theme').onclick=function(){var d=document.documentElement,k=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,n=k?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}}</script>

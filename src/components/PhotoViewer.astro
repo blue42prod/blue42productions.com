@@ -3,7 +3,7 @@
 // arrows step through the other photos in the same group.
 ---
 <dialog id="lb" class="lb" aria-label="Photo viewer">
-<img id="lbi" alt="" style="display:none">
+<img id="lbi" alt="" sizes="min(92vw, 960px)" decoding="async" style="display:none">
 <div id="lbph" class="ph" style="display:none">Photo coming soon</div>
 <p id="lbc"></p>
 <div class="lbbar">
@@ -18,7 +18,7 @@
 (function(){
 var d=document.getElementById('lb'),im=document.getElementById('lbi'),ph=document.getElementById('lbph'),cap=document.getElementById('lbc'),num=document.getElementById('lbn'),prev=document.getElementById('lbp'),next=document.getElementById('lbnx');
 var set=[],i=0;
-function show(){var b=set[i];cap.textContent=b.dataset.cap;if(b.dataset.src){im.src=b.dataset.src;im.alt=b.dataset.alt||'';im.style.display='block';ph.style.display='none'}else{im.style.display='none';ph.style.display='grid'}num.textContent=set.length>1?(i+1)+' of '+set.length:'';prev.hidden=next.hidden=set.length<2}
+function show(){var b=set[i];cap.textContent=b.dataset.cap;if(b.dataset.src){im.srcset=b.dataset.srcset||'';im.src=b.dataset.src;im.alt=b.dataset.alt||'';im.style.display='block';ph.style.display='none'}else{im.style.display='none';ph.style.display='grid'}num.textContent=set.length>1?(i+1)+' of '+set.length:'';prev.hidden=next.hidden=set.length<2}
 document.querySelectorAll('.ptile').forEach(function(b){b.addEventListener('click',function(){var g=b.closest('[data-group]');set=g?Array.prototype.slice.call(g.querySelectorAll('.ptile')):[b];i=set.indexOf(b);show();d.showModal()})});
 prev.onclick=function(){i=(i-1+set.length)%set.length;show()};next.onclick=function(){i=(i+1)%set.length;show()};
 document.getElementById('lbx').onclick=function(){d.close()};d.onclick=function(e){if(e.target===d)d.close()};

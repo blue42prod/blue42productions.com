@@ -99,6 +99,7 @@ const schoolData = schools.map((s) => ({
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import louisianaBoundary from '../lib/louisiana-boundary.json';
+import { imageUrl } from '../lib/site-images.js';
 
 type Stat = { label: string; value?: string };
 type Photo = { image: string; alt: string; photographer: string };
@@ -492,8 +493,8 @@ function cardHtml(s: School) {
   const photo = s.photos[0];
   const facts = [['Record', s.record], ['Class', s.div ? s.div.div : s.classification], ['Division', [s.lhsaa ? `Division ${s.lhsaa}` : '', s.sel === 'select' ? 'Select' : s.sel === 'non-select' ? 'Non-Select' : ''].filter(Boolean).join(' ')], ['District', distName(s)], ['Coach', s.coach], ['Stadium', s.stadium], ['Founded', s.founded], ['Enrollment', s.enrollment]].filter(([, v]) => v);
   const hero = photo
-    ? `<img class="sch-hero" src="${esc(photo.image)}" alt="${esc(photo.alt)}">`
-    : `<span class="sch-hero sch-hero-ph" style="--sc:${s.color};--si:${ink(s.color)}">${s.logo ? `<img src="${esc(s.logo)}" alt="">` : `<b>${esc(initials(s.title))}</b>`}</span>`;
+    ? `<img class="sch-hero" src="${esc(imageUrl(photo.image, 960))}" alt="${esc(photo.alt)}" decoding="async">`
+    : `<span class="sch-hero sch-hero-ph" style="--sc:${s.color};--si:${ink(s.color)}">${s.logo ? `<img src="${esc(imageUrl(s.logo, 320))}" alt="">` : `<b>${esc(initials(s.title))}</b>`}</span>`;
   const front = `
     <div class="sch-top" style="--sc:${s.color};--si:${ink(s.color)}">${hero}
       ${photo && photo.photographer ? `<span class="sch-credit">Photo: ${esc(photo.photographer)}</span>` : ''}
@@ -507,7 +508,7 @@ function cardHtml(s: School) {
       ${facts.length ? `<dl class="sch-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       ${s.stats.length ? `<div class="sch-stats">${s.stats.map((x) => `<span><b>${esc(x.value || '-')}</b>${esc(x.label)}</span>`).join('')}</div>` : ''}
       ${s.funFacts.length ? `<div class="sch-fun"><span>Fun facts</span><ul>${s.funFacts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
-      ${s.photos.length > 1 ? `<div class="sch-thumbs">${s.photos.slice(0, 6).map((p, i) => `<button type="button" data-i="${i}" aria-label="Show photo ${i + 1}"${i === 0 ? ' class="on"' : ''}><img src="${esc(p.image)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+      ${s.photos.length > 1 ? `<div class="sch-thumbs">${s.photos.slice(0, 6).map((p, i) => `<button type="button" data-i="${i}" aria-label="Show photo ${i + 1}"${i === 0 ? ' class="on"' : ''}><img src="${esc(imageUrl(p.image, 160))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : ''}
       ${s.website ? `<a class="lnk" href="${esc(s.website)}" rel="noopener" target="_blank">School website &#8599;</a>` : ''}
     </div>`;
   return `
@@ -585,7 +586,7 @@ function open(s: School, pin: boolean) {
   }
   card.querySelectorAll<HTMLButtonElement>('.sch-thumbs button').forEach((b) => b.addEventListener('click', () => {
     const p = s.photos[Number(b.dataset.i)]; const img = card.querySelector<HTMLImageElement>('img.sch-hero');
-    if (img && p) { img.src = p.image; img.alt = p.alt; }
+    if (img && p) { img.src = imageUrl(p.image, 960); img.alt = p.alt; }
     const cr = card.querySelector('.sch-credit'); if (cr) cr.textContent = p && p.photographer ? `Photo: ${p.photographer}` : '';
     card.querySelectorAll('.sch-thumbs button').forEach((x) => x.classList.toggle('on', x === b));
   }));

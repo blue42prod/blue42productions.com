@@ -1,22 +1,18 @@
 ---
 import { homeCarousel } from '../lib/data.js';
+import { imageSet, imageUrl } from '../lib/site-images.js';
 const { photos, shuffle, seconds } = homeCarousel;
 const firstPhoto = photos[0];
 const firstCaption = firstPhoto && [firstPhoto.caption, firstPhoto.photographer && `Photo: ${firstPhoto.photographer}`].filter(Boolean).join('  ·  ');
-const imageUrl = (source, width) => source.startsWith('/') && !source.startsWith('//')
-  ? `/.netlify/images?url=${encodeURIComponent(source)}&w=${width}&q=75`
-  : source;
-const imageSet = (source) => source.startsWith('/') && !source.startsWith('//')
-  ? [320, 640, 960, 1440].map((width) => `${imageUrl(source, width)} ${width}w`).join(', ')
-  : undefined;
+const widths = [320, 640, 960, 1440];
 ---
 {firstPhoto && (
 <section class="hc" id="hc" aria-roledescription="carousel" aria-label="Blue 42 Productions photos" data-shuffle={shuffle ? '1' : '0'} data-seconds={seconds}>
   <div class="hc-stage" id="hc-stack">
     {photos.map((p, i) => (
       <figure class="hc-card" data-p={i === 0 ? '0' : i === 1 ? '1' : i === photos.length - 1 ? '-1' : 'x'} data-cap={p.caption || ''} data-by={p.photographer || ''} aria-hidden={i !== 0 ? 'true' : 'false'}>
-        <img src={i === 0 ? imageUrl(p.image, 640) : undefined} srcset={i === 0 ? imageSet(p.image) : undefined}
-          data-src={i > 0 ? imageUrl(p.image, 640) : undefined} data-srcset={i > 0 ? imageSet(p.image) : undefined}
+        <img src={i === 0 ? imageUrl(p.image, 640) : undefined} srcset={i === 0 ? imageSet(p.image, widths) : undefined}
+          data-src={i > 0 ? imageUrl(p.image, 640) : undefined} data-srcset={i > 0 ? imageSet(p.image, widths) : undefined}
           sizes="(max-width: 900px) min(66vw, 340px), 480px" fetchpriority={i === 0 ? 'high' : 'low'}
           alt={p.alt || p.caption || 'Blue 42 photo'} decoding="async" draggable="false" />
       </figure>

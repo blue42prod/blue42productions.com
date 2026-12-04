@@ -1,9 +1,10 @@
 ---
+import SiteImage from './SiteImage.astro';
 const { s } = Astro.props;
 const show = s.image && s.imagePermission;
 ---
 <div class="feat">
-  {show ? <img class="pic wide" src={s.image} alt={s.imageAlt || s.title} /> : <div class="ph wide">Photo coming soon</div>}
+  {show ? <SiteImage class="pic wide" src={s.image} alt={s.imageAlt || s.title} widths={[480, 640, 960, 1440]} sizes="(min-width: 1120px) 540px, (min-width: 900px) 48vw, 88vw" loading="eager" fetchpriority="high" /> : <div class="ph wide">Photo coming soon</div>}
   <div><span class="kick">{s.featured ? 'Story of the week' : 'Latest story'}</span><h1 class="story-title">{s.title}</h1><p class="muted story-dek">{s.dek}</p><p><a class="pill" href={`/stories/${s.slug}/`}>Read the story</a></p></div>
 </div>
 

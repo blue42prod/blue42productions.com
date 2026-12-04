@@ -1,0 +1,14 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { cardSizes, imageSet, imageUrl } from '../lib/site-images.js';
+
+interface Props extends HTMLAttributes<'img'> {
+  src: string;
+  widths?: number[];
+  fallback?: number;
+}
+
+const { src, widths = [320, 480, 640, 960], fallback = 640, sizes = cardSizes, loading = 'lazy', ...attrs } = Astro.props;
+const srcset = imageSet(src, widths);
+---
+<img {...attrs} src={imageUrl(src, fallback)} srcset={srcset} sizes={srcset ? sizes : undefined} loading={loading} decoding="async" />

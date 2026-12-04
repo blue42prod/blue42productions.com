@@ -2,14 +2,15 @@
 import Base from '../layouts/Base.astro';
 import HomeCarousel from '../components/HomeCarousel.astro';
 import HomeScreenHelp from '../components/HomeScreenHelp.astro';
+import SiteImage from '../components/SiteImage.astro';
 import { site } from '../lib/data.js';
 ---
 <Base title="Home" description="Blue 42 Productions covers Louisiana high school football with stories, photos, polls, rankings, and a map of every school.">
 <section class="home"><div class="wrap">
 <h1 class="sr">{site.heroHeadline}</h1>
 <div class="home-logo" aria-hidden="true">
-  <img class="lgl" src="/logo-light.png" alt="" width="600" height="600" />
-  <img class="lgd" src="/.netlify/images?url=%2Flogo-dark.png&amp;w=960" alt="" width="3375" height="4219" />
+  <SiteImage class="lgl" src="/logo-light.png" alt="" width={600} height={600} sizes="min(88vw, 384px)" loading="eager" />
+  <SiteImage class="lgd" src="/logo-dark.png" alt="" width={3375} height={4219} sizes="min(88vw, 384px)" loading="eager" />
 </div>
 <HomeCarousel />
 <HomeScreenHelp />

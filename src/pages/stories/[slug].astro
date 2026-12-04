@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import SiteImage from '../../components/SiteImage.astro';
+import { pageSizes } from '../../lib/site-images.js';
 import { stories, regionName, fmt } from '../../lib/data.js';
 export function getStaticPaths() { return stories.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
 const { s } = Astro.props;
@@ -11,7 +13,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'NewsArticle', headl
 <article class="pg"><div class="wrap prose story-body">
 <span class="meta"><b>{s.category}</b>{s.region ? `, ${regionName(s.region)}` : ''}</span>
 <h1 class="story-title" style="font-size:clamp(2.2rem,6vw,3.75rem);margin:1rem 0 2rem">{s.title}</h1>
-{show ? <img class="pic wide" src={s.image} alt={s.imageAlt || s.title} /> : null}
+{show ? <SiteImage class="pic wide" src={s.image} alt={s.imageAlt || s.title} widths={[480, 640, 960, 1440, 1920]} fallback={960} sizes={pageSizes} loading="eager" fetchpriority="high" /> : null}
 {s.photographer && show ? <p class="note">Photo: {s.photographer}</p> : null}
 <p class="muted">{fmt(s.date)}{s.school ? `, ${s.school}` : ''}</p>
 <p style="font-size:1.2rem">{s.dek}</p>

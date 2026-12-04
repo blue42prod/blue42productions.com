@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PhotoMasthead from '../components/PhotoMasthead.astro';
+import SiteImage from '../components/SiteImage.astro';
 import { shop } from '../lib/data.js';
 ---
 <Base title="Shop" description="Blue 42 Productions merch and apparel.">
@@ -8,7 +9,7 @@ import { shop } from '../lib/data.js';
 <PhotoMasthead logo={{ src: '/shop-blue42-logo.webp', width: 1200, height: 625 }} headingId="shop-title" title="Shop" />
 <div class="products">
 <div class="grid3">{shop.map((p) => <div style="display:grid;gap:.9rem;align-content:start">
-{p.image ? <img class="pic" src={p.image} alt={p.alt || p.title} loading="lazy" /> : <div class="ph">Photo coming soon</div>}
+{p.image ? <SiteImage class="pic" src={p.image} alt={p.alt || p.title} /> : <div class="ph">Photo coming soon</div>}
 <h3>{p.title}</h3><span class="muted">{p.details}</span><strong>{p.price}</strong>
 <a class="pill" style="justify-self:start" href={p.buyLink} rel="noopener">Buy now</a></div>)}</div>
 {shop.length === 0 && <p class="muted">New gear is coming soon.</p>}

@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import PhotoMasthead from '../../components/PhotoMasthead.astro';
 import PhotoTile from '../../components/PhotoTile.astro';
 import PhotoViewer from '../../components/PhotoViewer.astro';
+import SiteImage from '../../components/SiteImage.astro';
 import { frontmatter as banner } from '../../content/settings/photos-banner.md';
 import { galleries, photosOfWeek, fmt } from '../../lib/data.js';
 const potw = photosOfWeek.photos;
@@ -22,7 +23,7 @@ const weekLabel = photosOfWeek.week ? `Week of ${fmt(photosOfWeek.week)}` : 'Thi
   const cover = g.cover ? { image: g.cover } : g.photos.find((p) => p.image) || {};
   return (
   <a class="st gcard" href={`/photos/${g.slug}/`}>
-  <span class="pframe">{cover.image ? <img class="pic" src={cover.image} alt="" loading="lazy" /> : <span class="ph">Photos coming soon</span>}<span class="count">{g.photos.length} {g.photos.length === 1 ? 'photo' : 'photos'}</span></span>
+  <span class="pframe">{cover.image ? <SiteImage class="pic" src={cover.image} alt="" /> : <span class="ph">Photos coming soon</span>}<span class="count">{g.photos.length} {g.photos.length === 1 ? 'photo' : 'photos'}</span></span>
   <span class="meta">{g.date ? <b>{fmt(g.date)}</b> : null}{g.date && g.school ? ', ' : ''}{g.school}</span>
   <h3>{g.title}</h3>
   </a>);
