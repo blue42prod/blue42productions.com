@@ -1,31 +1,31 @@
 ---
 title: Best Jersey
 kind: jersey
-week: 2026-11-30
+week: 2026-12-04
 status: open
 options:
-  - label: Mandeville Blue
-    school: Mandeville High School
+  - label: "Broth Martin Full Crimson "
+    school: Brother Martin
     color: ""
     number: ""
-    image: /uploads/dsc00213.jpg
+    image: /uploads/2.png
     permission: true
-  - label: Destrehan Red/Black Combo
-    school: Destrehan High School
+  - label: St. Aug Gold combo
+    school: St. Augustine
     color: ""
     number: ""
-    image: /uploads/dsc00557.jpg
+    image: /uploads/dsc03426.jpeg
     permission: true
-  - label: Ruston ALL WHITE
+  - label: Ruston Grey/White and Red Combo
     school: Ruston
     color: ""
     number: ""
-    image: /uploads/dsc00431.jpg
+    image: /uploads/bearcats_9.11_18.jpeg
     permission: true
-  - label: Zachary ALL Black
+  - label: Zachary ALL Red
     school: Zachary High School
     color: ""
     number: ""
-    image: /uploads/dsc09060.jpeg
+    image: /uploads/8v5a0489.jpeg
     permission: true
 ---
