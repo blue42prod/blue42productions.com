@@ -24,7 +24,7 @@ city: Zachary
 latitude: 30.6485
 longitude: -91.1565
 travelRadius: 100
-cover: /uploads/img_4292.jpeg
+cover: /uploads/img_4297.jpeg
 accent: "#281dd8"
 instagram: https://www.instagram.com/flixby.ben?jplx=dHZyN29nd3Jxa3Q%3D&utm_source=qr
 paymentUrl: https://cash.app/$CashKoala0
