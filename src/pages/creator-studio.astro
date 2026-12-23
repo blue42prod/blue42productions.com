@@ -10,9 +10,10 @@ const contactFields = [
 ---
 <Base title="Creator studio">
   <section class="studio pg"><div class="wrap">
-    <header><a href="/creators/">← Creator directory</a><h1>Creator profile</h1></header>
+    <header><a href="/creators/">← Creator directory</a><h1>Creator Studio</h1></header>
     <p id="studio-status" role="status">Checking profile access…</p>
-    <a id="studio-login" href="/account/" hidden>Sign in to your account</a>
+    <a id="studio-login" href="/account/?from=creator-studio" hidden>Sign in to your account</a>
+    <p id="studio-access" hidden>New creator? <a href="/contact/">Contact Blue 42</a> with your email and creator name to request an invitation. If you already have an account, ask Blue 42 to give it access to your profile.</p>
     <form id="studio-form" hidden>
       <label id="studio-picker" hidden>Profile to edit <select id="studio-profile"></select></label>
       <div class="section-nav" role="group" aria-label="Profile sections">
@@ -397,6 +398,7 @@ picker.addEventListener('change', () => {
     const e = error as Error & { status?: number };
     $('studio-status').textContent = e.message;
     $('studio-login').hidden = e.status !== 401;
+    $('studio-access').hidden = e.status !== 401 && e.status !== 403;
   }
 })();
 </script>

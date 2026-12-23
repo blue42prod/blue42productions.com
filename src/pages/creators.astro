@@ -18,6 +18,7 @@ import creatorMap from '../lib/louisiana-creator-map.json';
         <button type="button" id="creator-geolocate" disabled>Use my location</button>
       </div>
       <p id="creator-location-status" role="status"></p>
+      <a class="lnk" id="creator-location-tab" href="/creators/" target="_blank" rel="noopener" hidden>Open the directory in a new tab</a>
     </form>
     <fieldset class="segments">
       <legend>Within</legend>
@@ -125,7 +126,7 @@ import creatorMap from '../lib/louisiana-creator-map.json';
         </li>)}
       </ul>
     </section>
-    <p><a class="lnk" href="/creator-studio/">Edit your creator profile</a></p>
+    <p><a class="lnk" href="/creator-studio/">Creator Studio</a> · Get an account or edit your profile</p>
   </div></section>
 </Base>
 
@@ -142,6 +143,7 @@ const near = document.querySelector<HTMLFormElement>('#creator-near')!;
 const city = document.querySelector<HTMLInputElement>('#creator-city')!;
 const locationStatus = document.querySelector<HTMLElement>('#creator-location-status')!;
 const geolocate = document.querySelector<HTMLButtonElement>('#creator-geolocate')!;
+const locationTab = document.querySelector<HTMLAnchorElement>('#creator-location-tab')!;
 const weekday = document.querySelector<HTMLSelectElement>('#creator-weekday')!;
 const budget = document.querySelector<HTMLInputElement>('#creator-budget')!;
 
@@ -156,6 +158,8 @@ near.addEventListener('submit', async (event) => {
   const query = city.value.trim();
   if (!query) return;
   const request = ++locationRequest;
+  geolocate.disabled = false;
+  locationTab.hidden = true;
   locationStatus.textContent = 'Finding that location…';
   try {
     // The place geocoder accepts city/state and ZIP queries without a street address.
@@ -177,19 +181,33 @@ near.addEventListener('submit', async (event) => {
 });
 
 geolocate.addEventListener('click', () => {
-  if (!navigator.geolocation) {
-    locationStatus.textContent = 'Device location is unavailable. Enter a city and state or ZIP code.';
+  const request = ++locationRequest;
+  const embedded = window.self !== window.top;
+  locationTab.hidden = true;
+  if (!window.isSecureContext || !navigator.geolocation) {
+    locationStatus.textContent = 'Device location requires a secure browser tab. Enter a city and state or ZIP code.';
+    locationTab.hidden = !embedded;
     return;
   }
-  const request = ++locationRequest;
+  geolocate.disabled = true;
   locationStatus.textContent = 'Getting your location…';
   navigator.geolocation.getCurrentPosition(({ coords }) => {
     if (request !== locationRequest) return;
+    geolocate.disabled = false;
     city.value = '';
     setOrigin({ lat: coords.latitude, lon: coords.longitude }, 'your location');
-  }, () => {
-    if (request === locationRequest) locationStatus.textContent = 'Could not get your location. Enter a city and state or ZIP code.';
-  }, { timeout: 10000 });
+  }, (error) => {
+    if (request !== locationRequest) return;
+    geolocate.disabled = false;
+    if (error.code === 1 && embedded) {
+      locationStatus.textContent = 'Location access is blocked here. Open the directory in its own tab or enter a city or ZIP code.';
+      locationTab.hidden = false;
+      return;
+    }
+    const reason = error.code === 1 ? 'Allow location access in your browser settings and try again.'
+      : error.code === 3 ? 'The location request timed out.' : 'Your device could not determine its location.';
+    locationStatus.textContent = reason + ' You can also enter a city and state or ZIP code.';
+  }, { timeout: 20000, maximumAge: 60000 });
 });
 
 function bindSegments(attribute: string, select: (value: string) => void) {
@@ -326,7 +344,11 @@ for (const region of mapRegions) {
 </script>
 
 <style>
-  .creator-directory{background:#101112;color:#f7f8fa;--fg:#f7f8fa;--bg:#101112;--soft:#202123;--r1:#282a2d;--r2:#303235;--line:#36383b;--muted:#afb3ba;--link:#72dfec;color-scheme:dark}
+  .creator-directory{color-scheme:light dark}
+  :global(:root[data-theme="light"]) .creator-directory{color-scheme:light}
+  :global(:root[data-theme="dark"]) .creator-directory{color-scheme:dark}
+  .creator-directory :is(button,input,select):focus-visible{outline:2px solid var(--link);outline-offset:2px}
+  .near-controls button:disabled{opacity:.65;cursor:wait}
   .wrap{max-width:54rem}
   .head{margin-bottom:1.35rem;text-align:center}
   .head h1{font-size:clamp(1.65rem,5vw,2.5rem)}
@@ -344,7 +366,6 @@ for (const region of mapRegions) {
   .view-switch button{flex:1}
   .segments .view-switch button{min-width:0;padding:.55rem .2rem;font-size:clamp(.75rem,3.5vw,1rem)}
   .profile-action strong{display:block;color:var(--fg);font-size:1rem}
-  .creator-directory .creator-map{--map-fill:#292d38;--map-line:#a4aab6;--map-hover:#3d4351;--map-active:#4b576e}
   .directory-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;background:var(--soft);border:1px solid var(--line);border-radius:1rem;padding:1rem}
   .directory-tools label{display:grid;gap:.45rem;font-weight:700;font-size:.85rem;color:var(--muted)}
   .directory-tools :is(select,input){width:100%;min-width:0;padding:.7rem .8rem;border:1px solid var(--line);border-radius:.55rem;background:var(--bg);color:var(--fg);font:inherit;font-size:1rem}
@@ -355,11 +376,7 @@ for (const region of mapRegions) {
   .view-switch [aria-pressed="true"]{background:var(--r2);color:var(--link)}
   .creator-layout:has(.creator-map-panel:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start;gap:1.5rem}
   .creator-map-panel{min-width:0}
-  .creator-map{display:block;width:100%;height:auto;max-height:34rem;--map-fill:#f0f1f3;--map-line:#7f8590;--map-hover:#dce0e6;--map-active:#c9d2e0}
-  :global(:root[data-theme="dark"]) .creator-map{--map-fill:#292d38;--map-line:#a4aab6;--map-hover:#3d4351;--map-active:#4b576e}
-  @media(prefers-color-scheme:dark){
-    :global(:root:not([data-theme="light"])) .creator-map{--map-fill:#292d38;--map-line:#a4aab6;--map-hover:#3d4351;--map-active:#4b576e}
-  }
+  .creator-map{display:block;width:100%;height:auto;max-height:34rem;--map-fill:var(--r1);--map-line:var(--muted);--map-hover:var(--r2);--map-active:color-mix(in srgb,var(--link) 32%,var(--r2))}
   .creator-region>path{fill:var(--map-fill);stroke:var(--map-line);stroke-width:1;stroke-linejoin:round}
   .creator-region text{fill:var(--fg);font:600 15px var(--body);text-anchor:middle;dominant-baseline:central;pointer-events:none}
   .creator-region[data-map-region="northshore"] text,.creator-region[data-map-region="new-orleans"] text{font-size:13px}

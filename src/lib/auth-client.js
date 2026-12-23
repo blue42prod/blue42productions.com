@@ -3,6 +3,10 @@
 import { getUser, handleAuthCallback, onAuthChange } from '@netlify/identity';
 
 export const ready = (async () => {
+  if (location.hash.startsWith('#invite_token=') && !/^\/account\/?$/.test(location.pathname)) {
+    location.replace('/account/' + location.hash);
+    return { user: null, callback: null };
+  }
   let callback = null;
   try { callback = await handleAuthCallback(); } catch (e) { callback = { type: 'error', message: e && e.message }; }
   const user = await getUser();

@@ -66,16 +66,18 @@ const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats']
 </div></section>
 
 <script>
-  import { signup, login, logout, requestPasswordRecovery, updateUser, AuthError } from '@netlify/identity';
+  import { acceptInvite, signup, login, logout, requestPasswordRecovery, updateUser, AuthError } from '@netlify/identity';
   import { publicAlertSignupEnabled } from '../lib/alert-signup.js';
   import { ready, api } from '../lib/auth-client.js';
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
   const forms = publicAlertSignupEnabled ? ['signup', 'login', 'forgot', 'reset', 'prefs'] : ['login', 'forgot', 'reset', 'prefs'];
+  const fromStudio = new URLSearchParams(location.search).get('from') === 'creator-studio';
+  let inviteToken: string | undefined;
   const msg = $('a-msg');
   const say = (t: string, kind: 'ok' | 'err' | '' = '') => { msg.hidden = !t; msg.textContent = t; msg.className = 'msg' + (kind ? ' ' + kind : ''); };
   const titles: Record<string, [string, string]> = {
     signup: ['Never miss a drop.', "Make a free account and we'll email you when weekly poll results, the Top 5 player stats and Photos of the Week go live."],
-    login: ['Welcome back.', 'Log in to change your alerts.'],
+    login: ['Welcome back.', fromStudio ? 'Log in to open Creator Studio.' : 'Log in to change your alerts.'],
     forgot: ['Reset your password.', "Enter your email and we'll send you a link."],
     reset: ['Choose a new password.', ''],
     prefs: ['Your alerts.', 'Pick how and what we send you. Changes save when you press Save.'],
@@ -130,7 +132,11 @@ const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats']
   ($('f-login') as HTMLFormElement).addEventListener('submit', async (ev) => {
     ev.preventDefault(); const f = ev.target as HTMLFormElement, d = fd(f);
     busy(f, true); say('Logging in…');
-    try { await login(String(d.get('email') || '').trim(), String(d.get('password') || '')); say(''); await loadPrefs(); }
+    try {
+      await login(String(d.get('email') || '').trim(), String(d.get('password') || ''));
+      if (fromStudio) location.assign('/creator-studio/');
+      else { say(''); await loadPrefs(); }
+    }
     catch (e) { say(errText(e), 'err'); } finally { busy(f, false); }
   });
 
@@ -145,8 +151,18 @@ const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats']
     ev.preventDefault(); const f = ev.target as HTMLFormElement, pw = String(fd(f).get('password') || '');
     if (pw.length < 8) return say('Your password needs at least 8 characters.', 'err');
     busy(f, true);
-    try { await updateUser({ password: pw }); sessionStorage.removeItem('b42-reset'); await loadPrefs('Password saved.'); }
-    catch (e) { say(errText(e), 'err'); } finally { busy(f, false); }
+    try {
+      if (inviteToken) {
+        await acceptInvite(inviteToken, pw);
+        location.replace('/creator-studio/');
+      } else {
+        await updateUser({ password: pw });
+        sessionStorage.removeItem('b42-reset');
+        await loadPrefs('Password saved.');
+      }
+    } catch (e) {
+      say(inviteToken ? 'Could not accept this invitation. Check your password or ask Blue 42 for a new link.' : errText(e), 'err');
+    } finally { busy(f, false); }
   });
 
   ($('f-prefs') as HTMLFormElement).addEventListener('submit', async (ev) => {
@@ -166,6 +182,11 @@ const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats']
 
   ready.then(({ user, callback }) => {
     const q = new URLSearchParams(location.search);
+    if (callback?.type === 'invite' && callback.token) {
+      inviteToken = callback.token;
+      titles.reset = ['Set up your account.', 'Choose a password to accept your Blue 42 invitation.'];
+      return show('reset');
+    }
     if (callback?.type === 'error') say(callback.message || 'That link has expired. Try again.', 'err');
     if (user && (callback?.type === 'recovery' || q.get('mode') === 'reset' && sessionStorage.getItem('b42-reset'))) return show('reset');
     if (user) return loadPrefs(callback?.type === 'confirmation' || q.get('welcome') ? 'Email confirmed. Your alerts are on.' : '');
