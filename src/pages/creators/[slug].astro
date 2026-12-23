@@ -20,11 +20,21 @@ const actions = [
   { label: 'Text', href: !person.hideText && textPhone && `sms:${textPhone}` },
   { label: 'Call', href: phone && `tel:${phone}` },
   { label: 'Email', href: email && `mailto:${email}` },
-  { label: 'Book', href: creatorUrl(person.bookingUrl) },
-  { label: 'Full gallery', href: creatorUrl(person.galleryUrl) },
-  { label: 'Pay', href: creatorUrl(person.paymentUrl) },
-  ...(person.links || []).map((link) => ({ label: link.label, href: creatorUrl(link.url) })),
-].filter((action, index, all) => action.label && action.href && all.findIndex((item) => item.href === action.href) === index);
+].filter((action) => action.href);
+const instagram = actions.find((action) => action.label === 'Instagram')?.href;
+const contact = [
+  { label: 'Phone', value: phone && person.phone, href: phone && `tel:${phone}` },
+  { label: 'Email', value: email, href: email && `mailto:${email}` },
+  { label: 'Instagram', value: instagram && '@' + new URL(instagram).pathname.split('/').filter(Boolean)[0], href: instagram },
+  ...(person.links || []).map((link) => ({ label: link.label, value: link.label, href: creatorUrl(link.url) }))
+    .filter((link) => link.href && /(^|\.)tiktok\.com$/i.test(new URL(link.href).hostname))
+    .map((link) => ({ ...link, label: 'TikTok', value: new URL(link.href).pathname.split('/').find((part) => part.startsWith('@')) || link.value })),
+].filter((item) => item.value && item.href);
+const offers = Object.entries(services).filter(([key]) => person.services?.[key]?.enabled);
+const paymentOptions = Object.entries(payments).filter(([key]) => person.paymentMethods?.[key]);
+const paymentMarks = { venmo: 'V', cashapp: '$', paypal: 'P', apple: 'A', zelle: 'Z' };
+const gallery = creatorUrl(person.galleryUrl);
+const role = person.headline || person.specialties?.join(' · ');
 const price = creatorNumber(person.startingPrice);
 const travel = creatorNumber(person.travelRadius);
 const icons = {
@@ -39,22 +49,19 @@ const portfolio = (person.portfolio || []).filter((photo) => photo.image && phot
 <Base title={person.title} description={person.bio || `${person.title} · Blue 42 Creator Directory`} image={person.image}>
   <section class="pg creator-page"><div class="wrap">
     <div class="profile" style={creatorAccent(person.accent)}>
-      <a href="/creators/" class="lnk">← Creator directory</a>
-      <header class:list={['profile-header', { 'has-cover': person.cover }]}>
-        {person.cover && <img class="cover" src={person.cover} alt="" />}
+      <div class="profile-top">
+        <a href="/creators/" class="lnk">← Creators</a>
+        {role && <span class="muted">{role}</span>}
+      </div>
+      <div class="profile-header">
         <div class="portrait" aria-hidden="true">
           {person.image ? <img src={person.image} alt="" width="100" height="100" /> : person.title.slice(0, 1)}
         </div>
-        {person.headline && <span class="muted">{person.headline}</span>}
         <h1>{person.title}</h1>
         {(person.city || travel !== undefined) && <p class="muted">
           {[person.city && `Based in ${person.city}`, travel !== undefined && `travels ${travel} mi`].filter(Boolean).join(' · ')}
         </p>}
-        {coverage && <p class="muted">Covers {coverage}</p>}
-        {person.specialties?.length > 0 && <ul class="specialties" aria-label="Specialties">
-          {person.specialties.map((specialty) => <li>{specialty}</li>)}
-        </ul>}
-      </header>
+      </div>
       {actions.length > 0 && <nav class="profile-actions" aria-label="Creator links">
         {actions.map((action) => <a href={action.href}>
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -63,34 +70,71 @@ const portfolio = (person.portfolio || []).filter((photo) => photo.image && phot
           {action.label}
         </a>)}
       </nav>}
-      {portfolio.length > 0 && <section class="portfolio">
-        <h2>Portfolio</h2>
-        <div class="photo-grid">
+      {(portfolio.length > 0 || gallery) && <section class="portfolio" aria-label="Sample photos">
+        {portfolio.length > 0 && <div class="photo-grid">
           {portfolio.map((photo) => <a href={photo.image}><img src={photo.image} alt={photo.alt} loading="lazy" /></a>)}
-        </div>
+        </div>}
+        {gallery && <p><a href={gallery}>Full gallery</a></p>}
       </section>}
-      {Object.entries(services).some(([key]) => person.services?.[key]?.enabled) && <section class="profile-details">
-        <h2>Services</h2>
-        {Object.entries(services).filter(([key]) => person.services?.[key]?.enabled).map(([key, label]) => <div>
-          <h3>{label}</h3>
-          {person.services[key].price != null && (key !== 'player' || person.playerPricing !== 'team') && <p>From ${person.services[key].price} {key === 'player' ? 'per player' : key === 'game' ? 'per game' : key === 'tournament' ? 'per day' : ''}</p>}
-          {key === 'player' && person.playerPricing === 'team' && person.teamRates?.map(({ players, price }) => <p>{players}+ {players === 1 ? 'player' : 'players'} · ${price} each</p>)}
-          {key === 'player' && person.photosMin && <p>{person.photosMin}{person.photosMax ? `–${person.photosMax}` : ''} photos per player</p>}
-        </div>)}
+      {person.bio && <section class="profile-details">
+        <h2>About</h2>
+        <p class="profile-copy">{person.bio}</p>
       </section>}
-      {Object.keys(payments).some((key) => person.paymentMethods?.[key]) && <section class="profile-details">
-        <h2>Payment methods</h2>
-        {Object.entries(payments).filter(([key]) => person.paymentMethods[key]).map(([key, label]) => <p>
-          <strong>{label}</strong> · {creatorUrl(person.paymentMethods[key]) ? <a href={creatorUrl(person.paymentMethods[key])}>{person.paymentMethods[key]}</a> : person.paymentMethods[key]}
-        </p>)}
+      {(person.openAvailability || person.availability?.length || person.availabilityNote || travel !== undefined || coverage) && <section class="profile-details">
+        <h2>Availability</h2>
+        {person.openAvailability ? <p>Open availability: any day, any time.</p> : person.availability?.length > 0 && <p>{person.availability.join(' · ')}</p>}
+        {person.availabilityNote && <p class="profile-copy">{person.availabilityNote}</p>}
+        {travel !== undefined && <p class="muted">Travels up to {travel} miles{person.city && ` from ${person.city}`}.</p>}
+        {coverage && <p class="muted">Covers {coverage}.</p>}
       </section>}
-      {(person.bio || person.rates || price !== undefined || person.availability?.length || person.openAvailability || person.availabilityNote) && <section class="profile-details" aria-label="Creator details">
-        {person.bio && <p>{person.bio}</p>}
-        {price !== undefined && <p><strong>Starting at</strong> · ${price.toLocaleString('en-US')}</p>}
-        {person.rates && <p><strong>Rates</strong> · {person.rates}</p>}
-        {person.openAvailability && <p><strong>Open availability</strong></p>}
-        {person.availabilityNote && <p>{person.availabilityNote}</p>}
-        {!person.openAvailability && person.availability?.length > 0 && <p><strong>Weekly availability</strong> · {person.availability.join(' · ')}</p>}
+      {(offers.length > 0 || price !== undefined || person.rates) && <section class="profile-details">
+        <h2>What I offer</h2>
+        {offers.map(([key, label]) => {
+          const teamRates = key === 'player' && person.playerPricing === 'team' ? person.teamRates || [] : [];
+          const amount = teamRates.length ? Math.min(...teamRates.map((rate) => rate.price)) : creatorNumber(person.services[key].price);
+          const unit = { player: 'per player', game: 'per game', tournament: 'per day' }[key];
+          return <div class="offer">
+            <div class="detail-row">
+              <h3>{label}</h3>
+              {amount !== undefined && <span class="offer-price"><span class="muted">from</span> ${amount.toLocaleString('en-US')}</span>}
+            </div>
+            {unit && <p class="muted">{unit}</p>}
+            {teamRates.map(({ players, price }) => <p class="rate">${price} each · {players}+ {players === 1 ? 'player' : 'players'}</p>)}
+            {key === 'player' && person.photosMin && <p>{person.photosMin}{person.photosMax ? `–${person.photosMax}` : ''} photos per player</p>}
+          </div>;
+        })}
+        {offers.length === 0 && price !== undefined && <p>Starting at ${price.toLocaleString('en-US')}</p>}
+        {person.rates && <p class="profile-copy">{person.rates}</p>}
+      </section>}
+      {(paymentOptions.length > 0 || creatorUrl(person.paymentUrl)) && <section class="profile-details">
+        <h2>Pay with</h2>
+        <ul class="payment-options">
+          {paymentOptions.map(([key, label]) => {
+            const value = person.paymentMethods[key];
+            const href = creatorUrl(value);
+            return <li>
+              <span class="payment-mark" data-method={key} title={label} aria-hidden="true">{paymentMarks[key]}</span>
+              <span class="sr-only">{label}: </span>
+              {href ? <a href={href}>{value}</a> : <span>{value}</span>}
+            </li>;
+          })}
+        </ul>
+        {creatorUrl(person.paymentUrl) && <p><a href={creatorUrl(person.paymentUrl)}>Payment link</a></p>}
+        <p class="muted fine-print">Pay after the game or when your photos arrive. Blue 42 does not handle payments.</p>
+      </section>}
+      {(contact.length > 0 || creatorUrl(person.bookingUrl)) && <section class="profile-details">
+        <h2>Contact</h2>
+        <dl>
+          {contact.map(({ label, value, href }) => <div class="detail-row">
+            <dt class="muted">{label}</dt>
+            <dd><a href={href}>{value}</a></dd>
+          </div>)}
+          {creatorUrl(person.bookingUrl) && <div class="detail-row">
+            <dt class="muted">Booking</dt>
+            <dd><a href={creatorUrl(person.bookingUrl)}>Book directly</a></dd>
+          </div>}
+        </dl>
+        <p class="muted fine-print">Book and pay the creator directly.</p>
       </section>}
     </div>
   </div></section>
@@ -98,22 +142,44 @@ const portfolio = (person.portfolio || []).filter((photo) => photo.image && phot
 
 <style>
   .creator-page{background:var(--bg);color:var(--fg)}
-  .profile{max-width:52rem;margin:auto;overflow-wrap:anywhere}
-  .profile-header{position:relative;top:auto;z-index:auto;background:var(--soft);backdrop-filter:none;border:1px solid var(--line);border-radius:1rem;text-align:center;margin-top:1.25rem;padding:1.5rem 1rem;overflow:hidden}
-  .cover{display:block;width:calc(100% + 2rem);max-width:none;aspect-ratio:4/1;min-height:8rem;object-fit:cover;margin:-1.5rem -1rem 0}
-  .portrait{position:relative;display:grid;place-items:center;margin:0 auto .85rem;width:clamp(6.25rem,26vw,9rem);height:clamp(6.25rem,26vw,9rem);border:3px solid var(--creator-accent,var(--link));border-radius:50%;overflow:hidden;background:var(--r1);font-size:2rem;font-weight:800}
-  .has-cover .portrait{margin-top:-2rem}
+  .profile{max-width:36rem;margin:auto;overflow-wrap:anywhere}
+  .profile-top{display:flex;justify-content:space-between;align-items:start;gap:1rem;font-size:.875rem}
+  .profile-top .muted{text-align:right}
+  .profile-top a{flex-shrink:0}
+  .profile-header{text-align:center;padding:1.25rem 0}
+  .portrait{display:grid;place-items:center;margin:0 auto .65rem;width:6.5rem;height:6.5rem;border:2px solid var(--creator-accent,var(--link));border-radius:50%;overflow:hidden;background:var(--r1);font-size:2rem;font-weight:800}
   .portrait img{width:100%;height:100%;object-fit:cover}
-  h1{font-size:clamp(2rem,6vw,3.6rem);margin:.25rem 0}
+  h1{font-size:1.8rem;margin:.25rem 0}
   p{margin:.35rem 0}
-  .specialties{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;list-style:none;padding:0;margin:1rem 0 0}
-  .specialties li{background:var(--r1);border-radius:2rem;padding:.25rem .65rem;font-size:.85rem}
-  .profile-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;padding:1rem 0;border-block:1px solid var(--line)}
-  .profile-actions a{flex:1 0 max(16%,3.65rem);display:grid;justify-items:center;gap:.5rem;padding:.4rem .15rem;color:inherit;text-decoration:none;font-size:clamp(.75rem,3vw,1rem)}
-  .profile-actions svg{fill:none;stroke:var(--creator-accent,var(--link));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .profile-actions{display:flex;justify-content:space-around;padding:.7rem 0;border-block:1px solid var(--line)}
+  .profile-actions a{flex:1;display:grid;justify-items:center;gap:.35rem;padding:.25rem .1rem;color:inherit;text-decoration:none;font-size:.8rem}
+  .profile-actions svg{width:1.25rem;height:1.25rem;fill:none;stroke:var(--link);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .profile-actions a:hover{background:var(--r1);text-decoration:underline}
-  .profile-details,.portfolio{margin-top:1.5rem}
-  .profile-details a{color:var(--link)}
-  .photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;margin-top:.65rem}
+  .portfolio{padding:1.25rem 0}
+  .photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}
   .photo-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+  .profile-details{border-top:1px solid var(--line);padding:1.25rem 0}
+  .profile-details h2{color:var(--link);font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;margin:0 0 .8rem}
+  .profile-copy{white-space:pre-line}
+  .detail-row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+  .offer{padding:.75rem 0}
+  .offer + .offer{border-top:1px solid var(--line)}
+  .offer h3{font-size:1rem;margin:0}
+  .offer-price{white-space:nowrap}
+  .offer-price .muted{margin-right:.4rem}
+  .offer p,.fine-print{font-size:.875rem}
+  .offer .rate{margin:.1rem 0}
+  .payment-options{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0;margin:0 0 .75rem}
+  .payment-options li{flex:1 1 5.5rem;display:grid;justify-items:center;text-align:center;gap:.35rem;font-size:.8rem}
+  .payment-mark{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.65rem;background:#23549a;color:white;font-size:1.4rem;font-weight:800}
+  .payment-mark[data-method="venmo"]{background:#0874c4}
+  .payment-mark[data-method="cashapp"]{background:#087d35}
+  .payment-mark[data-method="zelle"]{background:#6220a5}
+  .payment-mark[data-method="apple"]{background:#313136}
+  dl{margin:0}
+  dl .detail-row{padding:.35rem 0}
+  dd{margin:0;text-align:right;min-width:0}
+  dl + .fine-print{margin-top:1.5rem}
+  .profile-details a,.portfolio a{color:var(--link)}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
