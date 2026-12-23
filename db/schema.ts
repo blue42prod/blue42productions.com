@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, integer, boolean } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, integer, boolean, jsonb } from "drizzle-orm/pg-core";
 
 // One row per site account. user_id is the Netlify Identity user id.
 export const subscribers = pgTable("subscribers", {
@@ -32,4 +32,10 @@ export const notifications = pgTable("notifications", {
   sentBy: text("sent_by").notNull().default(""),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   finishedAt: timestamp("finished_at"),
+});
+
+export const creatorProfiles = pgTable("creator_profiles", {
+  slug: text().primaryKey(),
+  profile: jsonb().$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

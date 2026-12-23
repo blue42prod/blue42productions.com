@@ -1,0 +1,438 @@
+---
+import Base from '../layouts/Base.astro';
+import { regions } from '../lib/data.js';
+import { days, payments, services } from '../lib/creator-editor.js';
+const contactFields = [
+  ['instagram', 'Instagram URL', 'url'], ['website', 'Website URL', 'url'], ['bookingUrl', 'Booking page URL', 'url'],
+  ['link', 'Other website or social URL', 'url'], ['phone', 'Public call number', 'tel'], ['textPhone', 'Separate text number', 'tel'],
+  ['email', 'Public email', 'email'], ['paymentUrl', 'Payment page URL', 'url'],
+];
+---
+<Base title="Creator studio">
+  <section class="studio pg"><div class="wrap">
+    <header><a href="/creators/">← Creator directory</a><h1>Creator profile</h1></header>
+    <p id="studio-status" role="status">Checking profile access…</p>
+    <a id="studio-login" href="/account/" hidden>Sign in to your account</a>
+    <form id="studio-form" hidden>
+      <label id="studio-picker" hidden>Profile to edit <select id="studio-profile"></select></label>
+      <div class="section-nav" role="group" aria-label="Profile sections">
+        {['You & your area', 'Contact & payment', 'Services & hours', 'Sample photos'].map((label, i) =>
+          <button type="button" data-section={i} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+      </div>
+      <div class="guided">
+        <button type="button" id="studio-guide">Walk me through it</button>
+        <div id="studio-steps" class="choices" hidden>
+          <button type="button" id="studio-back">Back</button><span id="studio-step"></span>
+          <button type="button" id="studio-next">Next</button>
+        </div>
+      </div>
+      <section data-panel="0">
+        <h2>You and your area</h2>
+        <label>Your name or business name <input name="title" maxlength="150" required /></label>
+        <label>Profile headline <input name="headline" placeholder="Sports photographer" maxlength="150" /></label>
+        <label>Short bio <textarea name="bio" maxlength="1800" rows="3"></textarea></label>
+        <label>Specialties <input name="specialties" placeholder="Game action, portraits, video" /></label>
+        <label>Age group <span class="private-note">Optional and private</span>
+          <select name="ageGroup"><option value="">Prefer not to say</option><option value="adult">18 or older</option>
+            <option value="teen">13 to 17</option><option value="under13">Under 13</option></select>
+        </label>
+        <label>City or ZIP code <input id="studio-location" type="search" placeholder="City, state or ZIP" /></label>
+        <button type="button" id="studio-lookup">Find town</button>
+        <p id="studio-location-status" role="status"></p>
+        <div id="studio-towns" class="choices"></div>
+        <label>Which town should clients see? <input name="city" maxlength="150" /></label>
+        <input name="latitude" type="hidden" /><input name="longitude" type="hidden" />
+        <div id="studio-map" aria-label="Travel coverage map" hidden></div>
+        <label>How far will you travel? <span>Up to <output id="studio-radius">0</output> miles</span>
+          <input type="range" name="travelRadius" min="0" max="250" step="5" />
+        </label>
+        <fieldset><legend>Other areas you shoot</legend><div class="choices">
+          {regions.map(({ id, name }) => <label><input type="checkbox" name="regions" value={id} /> {name}</label>)}
+        </div></fieldset>
+        <label>Profile accent color <input type="color" name="accent" /></label>
+        <div class="photo-pickers">
+          <label>Profile photo or logo <img id="studio-image-preview" alt="Profile photo preview" hidden /><input type="file" accept="image/*" data-image="image" /></label>
+          <label>Cover photo <img id="studio-cover-preview" alt="Cover photo preview" hidden /><input type="file" accept="image/*" data-image="cover" /></label>
+        </div>
+        <div class="choices"><button type="button" data-clear-image="image">Remove profile photo</button><button type="button" data-clear-image="cover">Remove cover</button></div>
+      </section>
+      <section data-panel="1" hidden>
+        <h2>Contact and payment</h2>
+        <p>These details appear publicly on your profile.</p>
+        {contactFields.map(([name, label, type]) => <label>{label}<input name={name} type={type} maxlength="500" /></label>)}
+        <label class="check"><input name="hideText" type="checkbox" /> Hide the text button</label>
+        <h3>How clients pay you</h3>
+        {Object.entries(payments).map(([key, label]) => <label>{label}<input name={`pay-${key}`} maxlength="150" placeholder="Public handle or payment link" /></label>)}
+        <h3>Additional links</h3>
+        <div id="studio-links"></div><button type="button" id="studio-add-link">Add a link</button>
+      </section>
+      <section data-panel="2" hidden>
+        <h2>Services and hours</h2>
+        <label>Directory starting price (USD)<input name="startingPrice" type="number" min="0" max="100000" step=".01" /></label>
+        <label>Rate notes<input name="rates" maxlength="150" /></label>
+        <h3>What do you offer?</h3>
+        {Object.entries(services).map(([key, label]) => <fieldset>
+          <legend>{label}</legend>
+          <label class="check"><input type="checkbox" name={`offer-${key}`} /> Offer {label.toLowerCase()}</label>
+          <label>{key === 'player' ? 'Same price per player' : key === 'game' ? 'Starting price per game' : key === 'tournament' ? 'Starting price per day' : 'Starting price'} (USD)
+            <input name={`price-${key}`} type="number" min="0" max="100000" step=".01" />
+          </label>
+          {key === 'player' && <>
+            <label>Player pricing
+              <select name="playerPricing"><option value="flat">Same price</option><option value="team">Team rate</option></select>
+            </label>
+            <h3>Team rates</h3>
+            <div id="studio-rates"></div><button type="button" id="studio-add-rate">Add a group size</button>
+            <div class="pair">
+              <label>Minimum photos per player<input name="photosMin" type="number" min="1" max="1000" /></label>
+              <label>Maximum photos per player<input name="photosMax" type="number" min="1" max="1000" /></label>
+            </div>
+          </>}
+        </fieldset>)}
+        <fieldset><legend>When do you shoot?</legend>
+          <label class="check"><input name="openAvailability" type="checkbox" /> Open availability</label>
+          <div class="choices">{days.map((day) => <label><input type="checkbox" name="availability" value={day} /> {day}</label>)}</div>
+          <label>Availability notes<textarea name="availabilityNote" maxlength="300" rows="2"></textarea></label>
+        </fieldset>
+      </section>
+      <section data-panel="3" hidden>
+        <h2>Sample photos</h2>
+        <p>Show up to nine photos. Only add work you have permission to publish.</p>
+        <div id="studio-photos"></div>
+        <label>Add a photo <input id="studio-upload" type="file" accept="image/*" /></label>
+        <label>Full gallery link <input name="galleryUrl" type="url" maxlength="500" /></label>
+      </section>
+      <footer class="studio-footer"><button type="submit">Save profile</button><a id="studio-public">View public profile</a></footer>
+      <p id="studio-feedback" role="status"></p>
+    </form>
+  </div></section>
+</Base>
+
+<script>
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { api, ready } from '../lib/auth-client.js';
+import { findCreatorCity, payments, services } from '../lib/creator-editor.js';
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const form = $<HTMLFormElement>('studio-form');
+const picker = $<HTMLSelectElement>('studio-profile');
+const feedback = $('studio-feedback');
+const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+const panels = [...form.querySelectorAll<HTMLElement>('[data-panel]')];
+const sections = [...form.querySelectorAll<HTMLButtonElement>('[data-section]')];
+const editable = ['title','headline','bio','ageGroup','city','latitude','longitude','travelRadius','accent','instagram','website',
+  'bookingUrl','link','phone','textPhone','email','paymentUrl','rates','galleryUrl','startingPrice','photosMin','photosMax','availabilityNote','playerPricing'];
+let slug = '';
+let images = { image: '', cover: '' };
+let map: L.Map | undefined;
+let circle: L.Circle | undefined;
+let busy = false;
+let sectionIndex = 0;
+
+function selectSection(index: number) {
+  sectionIndex = index;
+  $('studio-step').textContent = `Step ${index + 1} of ${panels.length}`;
+  $<HTMLButtonElement>('studio-back').disabled = index === 0;
+  $<HTMLButtonElement>('studio-next').disabled = index === panels.length - 1;
+  panels.forEach((panel, i) => { panel.hidden = i !== index; });
+  sections.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+  if (index === 0) requestAnimationFrame(updateMap);
+}
+sections.forEach((button, i) => button.addEventListener('click', () => selectSection(i)));
+$('studio-guide').addEventListener('click', () => {
+  $('studio-steps').hidden = !$('studio-steps').hidden;
+  $('studio-guide').textContent = $('studio-steps').hidden ? 'Walk me through it' : 'Close guided steps';
+});
+$('studio-back').addEventListener('click', () => selectSection(Math.max(0, sectionIndex - 1)));
+$('studio-next').addEventListener('click', () => selectSection(Math.min(panels.length - 1, sectionIndex + 1)));
+function updateMap() {
+  const radius = Number(field('travelRadius').value);
+  $('studio-radius').textContent = String(radius);
+  const element = $('studio-map');
+  const lat = field('latitude').value;
+  const lon = field('longitude').value;
+  element.hidden = !lat || !lon;
+  if (element.hidden || panels[0].hidden) return;
+  const point: L.LatLngTuple = [Number(lat), Number(lon)];
+  if (!map) {
+    map = L.map(element, { scrollWheelZoom: false }).setView(point, 8);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+    circle = L.circle(point, { color: '#49d9ec' }).addTo(map);
+  }
+  circle!.setLatLng(point).setRadius(Math.max(500, radius * 1609.344));
+  map.invalidateSize().fitBounds(circle!.getBounds(), { maxZoom: 12, padding: [16,16] });
+}
+field('travelRadius').addEventListener('input', updateMap);
+field('city').addEventListener('input', () => {
+  field('latitude').value = field('longitude').value = '';
+  updateMap();
+});
+$('studio-lookup').addEventListener('click', async () => {
+  const input = $<HTMLInputElement>('studio-location');
+  const output = $('studio-location-status');
+  const towns = $('studio-towns');
+  const button = $<HTMLButtonElement>('studio-lookup');
+  if (!input.value.trim()) { output.textContent = 'Enter a city and state or ZIP code.'; return; }
+  button.disabled = true;
+  output.textContent = 'Looking up towns…';
+  towns.replaceChildren();
+  try {
+    const results = await findCreatorCity(input.value.trim());
+    output.textContent = results.length ? 'Choose the town to show on your profile.' : 'No town found. Try a city and state.';
+    for (const result of results) {
+      const choice = makeButton(result.city, () => {
+        field('city').value = result.city;
+        field('latitude').value = String(result.latitude);
+        field('longitude').value = String(result.longitude);
+        output.textContent = `Selected ${result.city}.`;
+        updateMap();
+      });
+      towns.append(choice);
+    }
+  } catch { output.textContent = 'Location search is unavailable. Try again.'; }
+  finally { button.disabled = false; }
+});
+
+function makeButton(label: string, action: () => void) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.addEventListener('click', action);
+  return button;
+}
+
+function makeInput(label: string, value: string, type = 'text') {
+  const wrapper = document.createElement('label');
+  wrapper.textContent = label;
+  const input = document.createElement('input');
+  input.type = type;
+  input.value = value;
+  wrapper.append(input);
+  return wrapper;
+}
+
+function addRow(id: string, entries: [string, string, string?][], limit: number) {
+  const root = $(id);
+  if (root.childElementCount >= limit) return;
+  const row = document.createElement('div');
+  row.className = 'repeat-row';
+  row.append(...entries.map(([label, value, type]) => makeInput(label, value, type)));
+  row.append(makeButton('Remove', () => row.remove()));
+  root.append(row);
+  return row;
+}
+
+function addRate(rate = { players: '', price: '' }) {
+  const row = addRow('studio-rates', [['Players', String(rate.players), 'number'], ['Price each (USD)', String(rate.price), 'number']], 8);
+  const [players, price] = row?.querySelectorAll('input') || [];
+  if (players && price) { players.min = '1'; players.max = '100'; price.min = '0'; price.step = '.01'; }
+}
+function addLink(link = { label: '', url: '' }) {
+  addRow('studio-links', [['Label', link.label], ['URL', link.url, 'url']], 8);
+}
+$('studio-add-rate').addEventListener('click', () => addRate());
+$('studio-add-link').addEventListener('click', () => addLink());
+
+function addPhoto(photo: { image: string; alt: string; permission: boolean }) {
+  const root = $('studio-photos');
+  if (root.childElementCount >= 9) return;
+  const item = document.createElement('div');
+  item.className = 'sample';
+  item.dataset.image = photo.image;
+  const image = document.createElement('img');
+  image.src = photo.image;
+  image.alt = '';
+  const description = makeInput('Photo description', photo.alt);
+  description.querySelector('input')!.maxLength = 150;
+  const permission = makeInput('Permission to publish', '', 'checkbox');
+  permission.className = 'check';
+  permission.querySelector('input')!.checked = photo.permission;
+  item.append(image, description, permission,
+    makeButton('Move earlier', () => { if (item.previousElementSibling) root.insertBefore(item, item.previousElementSibling); }),
+    makeButton('Move later', () => { if (item.nextElementSibling) root.insertBefore(item.nextElementSibling, item); }),
+    makeButton('Remove', () => item.remove()));
+  root.append(item);
+}
+
+function previewImage(key: 'image' | 'cover') {
+  const preview = $<HTMLImageElement>(`studio-${key}-preview`);
+  preview.hidden = !images[key];
+  if (images[key]) preview.src = images[key];
+  else preview.removeAttribute('src');
+}
+form.querySelectorAll<HTMLButtonElement>('[data-clear-image]').forEach((button) => button.addEventListener('click', () => {
+  const key = button.dataset.clearImage as 'image' | 'cover';
+  images[key] = '';
+  previewImage(key);
+}));
+
+async function upload(file: File) {
+  await ready;
+  const original = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(1, 1400 / Math.max(original.width, original.height));
+  canvas.width = Math.max(1, Math.round(original.width * scale));
+  canvas.height = Math.max(1, Math.round(original.height * scale));
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = 'white';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(original, 0, 0, canvas.width, canvas.height);
+  original.close();
+  const jpeg = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', .8));
+  if (!jpeg || jpeg.size > 1024 * 1024) throw new Error('Choose a smaller photo.');
+  return api(`/api/creator-editor?slug=${encodeURIComponent(slug)}`, {
+    method: 'POST', headers: { 'content-type': 'image/jpeg' }, body: jpeg,
+  });
+}
+
+form.querySelectorAll<HTMLInputElement>('input[type=file]').forEach((input) => input.addEventListener('change', async () => {
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file || busy) return;
+  const key = input.dataset.image as 'image' | 'cover' | undefined;
+  if (!key && $('studio-photos').childElementCount >= 9) { feedback.textContent = 'Remove a photo before adding another.'; return; }
+  busy = true;
+  feedback.textContent = 'Uploading photo…';
+  try {
+    const { image } = await upload(file);
+    if (key) { images[key] = image; previewImage(key); }
+    else addPhoto({ image, alt: '', permission: false });
+    feedback.textContent = 'Photo added. Save your profile to publish it.';
+  } catch (error) { feedback.textContent = (error as Error).message; }
+  finally { busy = false; }
+}));
+
+async function loadProfile(selected: string) {
+  form.hidden = true;
+  const { profile } = await api(`/api/creator-editor?slug=${encodeURIComponent(selected)}`);
+  slug = selected;
+  for (const name of editable) field(name).value = profile[name] ?? (name === 'travelRadius' ? '0' : name === 'accent' ? '#72dfec' : name === 'playerPricing' ? 'flat' : '');
+  field('specialties').value = (profile.specialties || []).join(', ');
+  for (const name of ['hideText', 'openAvailability']) field(name).checked = profile[name] === true;
+  for (const name of ['regions','availability']) {
+    form.querySelectorAll<HTMLInputElement>(`[name="${name}"]`).forEach((input) => { input.checked = profile[name]?.includes(input.value) ?? false; });
+  }
+  for (const key of Object.keys(payments)) field(`pay-${key}`).value = profile.paymentMethods?.[key] || '';
+  for (const key of Object.keys(services)) {
+    field(`offer-${key}`).checked = profile.services?.[key]?.enabled === true;
+    field(`price-${key}`).value = profile.services?.[key]?.price ?? '';
+  }
+  $('studio-rates').replaceChildren();
+  $('studio-links').replaceChildren();
+  $('studio-photos').replaceChildren();
+  (profile.teamRates || []).forEach(addRate);
+  (profile.links || []).forEach(addLink);
+  (profile.portfolio || []).forEach(addPhoto);
+  images = { image: profile.image || '', cover: profile.cover || '' };
+  previewImage('image');
+  previewImage('cover');
+  $<HTMLAnchorElement>('studio-public').href = `/creators/${encodeURIComponent(slug)}/`;
+  $('studio-status').textContent = '';
+  $('studio-location-status').textContent = '';
+  $('studio-towns').replaceChildren();
+  $<HTMLInputElement>('studio-location').value = '';
+  feedback.textContent = '';
+  form.hidden = false;
+  selectSection(0);
+}
+
+function rowValues(id: string) {
+  return Array.from($(id).children, (row) => Array.from(row.querySelectorAll('input'), (input) => input.value));
+}
+
+form.addEventListener('invalid', (event) => {
+  const index = panels.findIndex((panel) => panel.contains(event.target as Node));
+  if (index >= 0 && panels[index].hidden) selectSection(index);
+}, true);
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (busy) return;
+  const portfolio = Array.from($('studio-photos').children, (item) => {
+    const [alt, permission] = item.querySelectorAll('input');
+    return { image: (item as HTMLElement).dataset.image, alt: alt.value.trim(), permission: permission.checked };
+  });
+  if (portfolio.some((photo) => !photo.alt || !photo.permission)) {
+    selectSection(3);
+    feedback.textContent = 'Add a description and confirm permission for each photo, or remove it.';
+    return;
+  }
+  const data = new FormData(form);
+  const profile = {
+    ...Object.fromEntries(editable.map((name) => [name, data.get(name)])),
+    ...images, portfolio,
+    regions: data.getAll('regions'), availability: data.getAll('availability'),
+    specialties: field('specialties').value.split(',').map((item) => item.trim()).filter(Boolean),
+    hideText: field('hideText').checked, openAvailability: field('openAvailability').checked,
+    paymentMethods: Object.fromEntries(Object.keys(payments).map((key) => [key, data.get(`pay-${key}`)])),
+    services: Object.fromEntries(Object.keys(services).map((key) => [key, { enabled: field(`offer-${key}`).checked, price: data.get(`price-${key}`) }])),
+    teamRates: rowValues('studio-rates').map(([players, price]) => ({ players, price })),
+    links: rowValues('studio-links').map(([label, url]) => ({ label, url })),
+  };
+  busy = true;
+  picker.disabled = true;
+  feedback.textContent = 'Saving profile…';
+  try {
+    await api(`/api/creator-editor?slug=${encodeURIComponent(slug)}`, { method: 'PUT', body: JSON.stringify(profile) });
+    feedback.textContent = 'Profile saved.';
+  } catch (error) { feedback.textContent = (error as Error).message; }
+  finally { busy = false; picker.disabled = false; }
+});
+
+picker.addEventListener('change', () => {
+  if (busy) { picker.value = slug; return; }
+  loadProfile(picker.value).catch(() => { $('studio-status').textContent = 'Could not load this profile. Reload and try again.'; });
+});
+(async () => {
+  try {
+    await ready;
+    const { profiles } = await api('/api/creator-editor');
+    profiles.forEach(({ slug, title }: { slug: string; title: string }) => picker.add(new Option(title, slug)));
+    $('studio-picker').hidden = profiles.length < 2;
+    await loadProfile(picker.value);
+  } catch (error) {
+    const e = error as Error & { status?: number };
+    $('studio-status').textContent = e.message;
+    $('studio-login').hidden = e.status !== 401;
+  }
+})();
+</script>
+
+<style>
+.studio{background:#101112;color:#f5f7f8;--accent:#72dfec;--line:#34363a;color-scheme:dark;min-height:75vh}
+.wrap{max-width:42rem}
+header{border-bottom:1px solid var(--line);padding-bottom:1rem;margin-bottom:1rem}
+header h1{font-size:clamp(1.7rem,6vw,2.5rem);margin:.45rem 0 0}
+a{color:var(--accent)}
+form{display:grid;gap:1rem}
+.studio :global([hidden]){display:none!important}
+.section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem;background:#1d1f21;padding:.25rem;border-radius:.8rem}
+button,.studio :global(button){font:inherit;cursor:pointer;color:var(--accent);background:#232629;border:1px solid transparent;border-radius:.55rem;padding:.5rem .65rem}
+button[aria-pressed=true]{background:#36393d;border-color:#50565b;font-weight:800}
+h2{font-size:1.4rem;padding-bottom:.5rem;border-bottom:2px solid var(--accent);margin-bottom:1rem}
+h3{margin:.75rem 0 .3rem;font-size:1.05rem}
+label,.studio :global(label){display:grid;gap:.35rem;margin:.65rem 0;font-weight:650}
+input,select,textarea,.studio :global(.repeat-row input),.studio :global(.sample input[type=text]){font:inherit;min-width:0;width:100%;padding:.6rem .7rem;background:#202225;color:inherit;border:1px solid #3c4044;border-radius:.5rem}
+input[type=checkbox],.studio :global(.sample input[type=checkbox]){width:1rem;height:1rem;accent-color:var(--accent)}
+input[type=range]{accent-color:var(--accent);padding:0}
+input[type=color]{width:4rem;height:2.3rem;padding:.2rem}
+fieldset{border:1px solid var(--line);border-radius:.6rem;padding:.3rem .75rem .7rem;margin:1rem 0}
+legend{font-weight:750;padding:0 .25rem}
+.private-note{color:#b5bbc2;font-size:.85rem;font-weight:400}
+.check,.choices label,.studio :global(.sample .check){display:flex;align-items:center;gap:.45rem}
+.choices{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .85rem}
+.pair,.photo-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.photo-pickers img{width:6rem;aspect-ratio:1;object-fit:cover;border-radius:.5rem}
+#studio-map{height:16rem;border-radius:.65rem;overflow:hidden;background:#24282d}
+#studio-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.55rem}
+.studio :global(.sample),.studio :global(.repeat-row){padding:.5rem;border:1px solid var(--line);border-radius:.55rem}
+.studio :global(.sample img){display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:.3rem}
+.studio :global(.sample button){font-size:.8rem;margin:.15rem}
+.studio :global(.repeat-row){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:.45rem;align-items:end;margin-bottom:.45rem}
+.studio-footer{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem;padding-top:.8rem;border-top:1px solid var(--line)}
+.studio-footer button{background:var(--accent);color:#121517;font-weight:800;padding:.65rem 1rem}
+#studio-feedback,#studio-location-status{margin:.35rem 0;color:var(--accent)}
+</style>

@@ -14,3 +14,9 @@ Here are some ideas to get you started:
 - 😄 Pronouns: ...
 - ⚡ Fun fact: ...
 -->
+
+### Creator studio
+
+The private creator editor is at `/creator-studio/`. It uses the site's existing Netlify Identity login. A creator needs an existing directory entry and an Identity account. Add the role `creator:<profile-slug>` to that account in Netlify Identity, keeping its existing roles. For example, the role for `/creators/camden-lewis/` is `creator:camden-lewis`. The Identity `admin` role can edit all directory entries. Creators with more than one assigned profile can select which one to edit in the studio.
+
+The Markdown entries in the CMS supply the initial profiles. Once a creator or administrator saves through the studio, the public directory and profile use the saved edits. Use the studio for subsequent edits to those fields.

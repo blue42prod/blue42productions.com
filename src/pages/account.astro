@@ -58,6 +58,7 @@ const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats']
   <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center">
     <button class="pill" type="submit">Save my alerts</button>
     <a class="pill line" href="/admin/notify/" id="p-admin" hidden>Send notifications</a>
+    <a class="pill line" href="/creator-studio/" id="p-creator" hidden>Creator studio</a>
     <button class="pill line" type="button" id="p-logout">Log out</button>
   </div>
   <p class="hint" style="margin:0"><button type="button" class="linkbtn" id="p-delete">Stop all alerts and remove my details</button></p>
@@ -106,6 +107,7 @@ const topics = [['polls', 'Weekly poll results'], ['top5', 'Top 5 player stats']
       (f.elements.namedItem('emailOn') as HTMLInputElement).checked = me.emailOn;
       f.querySelectorAll<HTMLInputElement>('input[name=topics]').forEach((c) => (c.checked = me.topics.includes(c.value)));
       $('p-admin').hidden = !me.isAdmin;
+      $('p-creator').hidden = !me.canEditCreator;
       show('prefs'); if (note) say(note, 'ok');
     } catch (e: any) { show('login'); say(e.status === 401 ? 'Please log in again.' : errText(e), 'err'); }
   }
