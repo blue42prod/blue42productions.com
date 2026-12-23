@@ -1,12 +1,44 @@
 ---
 import Base from '../layouts/Base.astro';
-import { creators, regions, regionName, schools } from '../lib/data.js';
-import { creatorAccent } from '../lib/creator-profile.js';
+import { regions, regionName, schools } from '../lib/data.js';
+import { creatorAccent, creatorNumber } from '../lib/creator-profile.js';
+import { listCreatorProfiles } from '../lib/creator-records';
+export const prerender = false;
+const creators = await listCreatorProfiles();
 import creatorMap from '../lib/louisiana-creator-map.json';
 ---
 <Base title="Creators" description="Find a Louisiana high school sports creator by coverage area and get their contact details.">
-  <section class="pg"><div class="wrap">
-    <div class="head"><span class="kick">Louisiana creator directory</span><h1>Find a creator.</h1></div>
+  <section class="pg creator-directory"><div class="wrap">
+    <div class="head"><h1>Find a creator</h1></div>
+    <form id="creator-near" class="near">
+      <label for="creator-city">Near</label>
+      <div class="near-controls">
+        <input id="creator-city" type="search" placeholder="City, state or ZIP" required disabled />
+        <button type="submit" disabled>Find city</button>
+        <button type="button" id="creator-geolocate" disabled>Use my location</button>
+      </div>
+      <p id="creator-location-status" role="status"></p>
+    </form>
+    <fieldset class="segments">
+      <legend>Within</legend>
+      <div class="view-switch">
+        {[25, 50, 100, 250, 'any'].map((radius) => <button type="button" data-radius={radius}
+          aria-pressed={radius === 'any' ? 'true' : 'false'} disabled>{radius === 'any' ? 'Any' : `${radius} mi`}</button>)}
+      </div>
+    </fieldset>
+    <fieldset class="segments">
+      <legend>Available</legend>
+      <div class="view-switch availability">
+        {['Any day', 'Saturday', 'Sunday', 'Weeknight'].map((day, i) => <button type="button" data-day={day}
+          aria-pressed={i === 0 ? 'true' : 'false'} disabled>{['Any day', 'Sat', 'Sun', 'Weeknight'][i]}</button>)}
+      </div>
+      <label class="weekday">Specific weekday
+        <select id="creator-weekday" disabled>
+          <option value="">Choose a weekday</option>
+          {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map((day) => <option>{day}</option>)}
+        </select>
+      </label>
+    </fieldset>
 
     <div class="directory-tools">
       <label>Coverage area
@@ -18,14 +50,23 @@ import creatorMap from '../lib/louisiana-creator-map.json';
       <label>Search
         <input id="creator-search" type="search" placeholder="Name, city, or specialty" disabled />
       </label>
+      <label>Maximum starting price
+        <input id="creator-budget" type="number" min="0" step="any" placeholder="Any price (USD)" disabled />
+      </label>
     </div>
 
     <div class="creator-results-bar">
       <div><h2 id="creator-heading">All regions</h2>
       <p class="muted" id="creator-count" role="status">{creators.length} {creators.length === 1 ? 'creator' : 'creators'}</p></div>
+      <div class="result-controls">
+      <div class="view-switch" role="group" aria-label="Sort creators">
+        <button type="button" data-sort="nearest" aria-pressed="true" disabled>Nearest</button>
+        <button type="button" data-sort="price" aria-pressed="false" disabled>Price</button>
+      </div>
       <div class="view-switch" role="group" aria-label="Directory view">
         <button type="button" data-view="list" aria-pressed="true" disabled>List</button>
         <button type="button" data-view="map" aria-pressed="false" aria-controls="creator-map-panel" disabled>Map</button>
+      </div>
       </div>
     </div>
 
@@ -53,6 +94,8 @@ import creatorMap from '../lib/louisiana-creator-map.json';
           const coverage = (person.regions || []).map(regionName).filter(Boolean).join(', ');
           const specialties = (person.specialties || []).join(' · ');
           return <article class="creator-row" style={creatorAccent(person.accent)}
+            data-lat={creatorNumber(person.latitude)} data-lon={creatorNumber(person.longitude)}
+            data-price={creatorNumber(person.startingPrice)} data-days={person.openAvailability ? '*' : (person.availability || []).join(',')}
             data-regions={(person.regions || []).join(' ')}
             data-search={[person.title, person.city, specialties, coverage].filter(Boolean).join(' ').toLowerCase()}>
             <a class="creator-card" href={`/creators/${person.slug}/`}>
@@ -61,10 +104,11 @@ import creatorMap from '../lib/louisiana-creator-map.json';
               </span>
               <span class="card-copy">
                 <strong>{person.title}</strong>
-                {(person.city || coverage) && <span class="muted">{person.city || coverage}</span>}
+                <span class="muted">{person.city || coverage}<span class="distance"></span></span>
+                <span class="muted">{person.openAvailability ? 'Open availability' : person.availability?.length ? person.availability.join(' · ') : 'Availability on request'}</span>
                 {specialties && <span class="muted">{specialties}</span>}
               </span>
-              <span class="profile-action">{person.rates && <small>{person.rates}</small>}<b>Profile <span aria-hidden="true">›</span></b></span>
+              <span class="profile-action">{creatorNumber(person.startingPrice) !== undefined ? <small>from <strong>${Number(person.startingPrice).toLocaleString('en-US')}</strong></small> : person.rates && <small>{person.rates}</small>}<b>Profile <span aria-hidden="true">›</span></b></span>
             </a>
           </article>;
         })}
@@ -81,10 +125,85 @@ import creatorMap from '../lib/louisiana-creator-map.json';
         </li>)}
       </ul>
     </section>
+    <p><a class="lnk" href="/creator-studio/">Edit your creator profile</a></p>
   </div></section>
 </Base>
 
 <script>
+import { creatorNumber, milesBetween } from '../lib/creator-profile.js';
+
+type Point = { lat: number; lon: number };
+let origin: Point | undefined;
+let locationRequest = 0;
+let radius = Infinity;
+let day = 'Any day';
+let sort = 'nearest';
+const near = document.querySelector<HTMLFormElement>('#creator-near')!;
+const city = document.querySelector<HTMLInputElement>('#creator-city')!;
+const locationStatus = document.querySelector<HTMLElement>('#creator-location-status')!;
+const geolocate = document.querySelector<HTMLButtonElement>('#creator-geolocate')!;
+const weekday = document.querySelector<HTMLSelectElement>('#creator-weekday')!;
+const budget = document.querySelector<HTMLInputElement>('#creator-budget')!;
+
+function setOrigin(point: Point, label: string) {
+  origin = point;
+  locationStatus.textContent = `Searching near ${label}.`;
+  update();
+}
+
+near.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const query = city.value.trim();
+  if (!query) return;
+  const request = ++locationRequest;
+  locationStatus.textContent = 'Finding that location…';
+  try {
+    // The place geocoder accepts city/state and ZIP queries without a street address.
+    const places = new URL('https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates');
+    places.search = new URLSearchParams({ singleLine: query, f: 'json', category: 'City,Postal', sourceCountry: 'USA', maxLocations: '1' }).toString();
+    const response = await fetch(places);
+    if (!response.ok) throw new Error('Location search unavailable');
+    const { candidates } = await response.json();
+    if (request !== locationRequest) return;
+    const match = candidates?.[0];
+    if (!match || match.score < 80) {
+      locationStatus.textContent = 'Location not found. Try a city and state or a ZIP code.';
+      return;
+    }
+    setOrigin({ lat: match.location.y, lon: match.location.x }, match.address);
+  } catch {
+    if (request === locationRequest) locationStatus.textContent = 'Location search is unavailable. Try again or use your device location.';
+  }
+});
+
+geolocate.addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    locationStatus.textContent = 'Device location is unavailable. Enter a city and state or ZIP code.';
+    return;
+  }
+  const request = ++locationRequest;
+  locationStatus.textContent = 'Getting your location…';
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    if (request !== locationRequest) return;
+    city.value = '';
+    setOrigin({ lat: coords.latitude, lon: coords.longitude }, 'your location');
+  }, () => {
+    if (request === locationRequest) locationStatus.textContent = 'Could not get your location. Enter a city and state or ZIP code.';
+  }, { timeout: 10000 });
+});
+
+function bindSegments(attribute: string, select: (value: string) => void) {
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(`[data-${attribute}]`)];
+  for (const button of buttons) {
+    button.disabled = false;
+    button.addEventListener('click', () => {
+      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+      select(button.getAttribute(`data-${attribute}`)!);
+      update();
+    });
+  }
+}
+
 const area = document.querySelector<HTMLSelectElement>('#creator-region')!;
 const search = document.querySelector<HTMLInputElement>('#creator-search')!;
 const mapPanel = document.querySelector<HTMLElement>('#creator-map-panel')!;
@@ -95,6 +214,13 @@ const status = document.querySelector<HTMLElement>('#creator-count')!;
 const creatorList = document.querySelector<HTMLElement>('.creator-list')!;
 const cards = [...creatorList.querySelectorAll<HTMLElement>('.creator-row')].map((element) => ({
   element, regions: (element.dataset.regions || '').split(' '),
+  lat: creatorNumber(element.dataset.lat),
+  lon: creatorNumber(element.dataset.lon),
+  price: creatorNumber(element.dataset.price),
+  days: element.dataset.days?.split(',') || [],
+  distanceLabel: element.querySelector<HTMLElement>('.distance')!,
+  distance: Infinity,
+
 }));
 const schoolHeading = document.querySelector<HTMLElement>('#creator-schools-heading')!;
 const schoolStatus = document.querySelector<HTMLElement>('#creator-schools-status')!;
@@ -121,15 +247,26 @@ function update() {
   const name = regionId === 'all' ? 'All regions' : area.selectedOptions[0].text;
   const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let count = 0;
+  const maxPrice = creatorNumber(budget.value);
   for (const card of cards) {
+    card.distance = origin && card.lat !== undefined && card.lon !== undefined
+      ? milesBetween(origin, { lat: card.lat, lon: card.lon })
+      : Infinity;
+    card.distanceLabel.textContent = Number.isFinite(card.distance) ? ` · ${Math.round(card.distance)} mi` : '';
     const matchesArea = regionId === 'all' || card.regions.includes(regionId);
-    const visible = matchesArea && terms.every((term) => card.element.dataset.search!.includes(term));
+    const visible = matchesArea
+      && (radius === Infinity || !origin || card.distance <= radius)
+      && (day === 'Any day' || card.days.includes('*') || card.days.includes(day))
+      && (maxPrice === undefined || (card.price ?? Infinity) <= maxPrice)
+      && terms.every((term) => card.element.dataset.search!.includes(term));
     card.element.hidden = !visible;
     if (visible) count++;
   }
+  const value = (card: typeof cards[number]) => sort === 'price' ? card.price ?? Infinity : card.distance;
+  for (const card of [...cards].sort((a, b) => value(a) - value(b))) creatorList.append(card.element);
   heading.textContent = name;
   status.textContent = count ? `${count} ${count === 1 ? 'creator' : 'creators'}`
-    : 'No creators match. Try a different area or search.';
+    : 'No creators match these filters.';
   creatorList.hidden = count === 0;
   showSchools(regionId, name);
   for (const region of mapRegions) {
@@ -137,6 +274,29 @@ function update() {
   }
 }
 
+for (const control of [...near.querySelectorAll('input, button'), weekday, budget]) {
+  (control as HTMLInputElement).disabled = false;
+}
+bindSegments('radius', (value) => {
+  radius = value === 'any' ? Infinity : Number(value);
+  if (!origin && radius !== Infinity) locationStatus.textContent = 'Enter a location to apply the mileage filter.';
+});
+bindSegments('day', (value) => {
+  weekday.value = '';
+  day = value;
+});
+bindSegments('sort', (value) => {
+  sort = value;
+  if (!origin && sort === 'nearest') locationStatus.textContent = 'Enter a location to sort by distance.';
+});
+weekday.addEventListener('change', () => {
+  day = weekday.value || 'Any day';
+  for (const button of document.querySelectorAll('[data-day]')) {
+    button.setAttribute('aria-pressed', String(button.getAttribute('data-day') === day));
+  }
+  update();
+});
+budget.addEventListener('input', update);
 area.disabled = false;
 search.disabled = false;
 area.addEventListener('change', update);
@@ -166,11 +326,29 @@ for (const region of mapRegions) {
 </script>
 
 <style>
-  .head{margin-bottom:1.75rem}
-  .directory-tools{display:grid;grid-template-columns:1fr 1.3fr;gap:1rem;background:var(--soft);border:1px solid var(--line);border-radius:1rem;padding:1rem}
+  .creator-directory{background:#101112;color:#f7f8fa;--fg:#f7f8fa;--bg:#101112;--soft:#202123;--r1:#282a2d;--r2:#303235;--line:#36383b;--muted:#afb3ba;--link:#72dfec;color-scheme:dark}
+  .wrap{max-width:54rem}
+  .head{margin-bottom:1.35rem;text-align:center}
+  .head h1{font-size:clamp(1.65rem,5vw,2.5rem)}
+  .near,.segments{margin:0 0 1rem}
+  .near label,.segments legend{display:block;padding:0;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;font-size:.8rem;color:var(--muted)}
+  .near-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+  .near-controls input,.weekday select{min-width:0;max-width:100%;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.65rem;background:var(--soft);color:var(--fg);font:inherit}
+  .near-controls input{flex:1 1 9rem}
+  .near-controls button{background:none;border:0;padding:.4rem;color:var(--link);font:inherit;font-weight:700;cursor:pointer}
+  #creator-location-status:empty{display:none}
+  #creator-location-status{color:var(--muted);font-size:.85rem}
+  .segments{padding:0;border:0;min-width:0}
+  .weekday{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.55rem;color:var(--muted);font-size:.85rem}
+  .result-controls{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .view-switch button{flex:1}
+  .segments .view-switch button{min-width:0;padding:.55rem .2rem;font-size:clamp(.75rem,3.5vw,1rem)}
+  .profile-action strong{display:block;color:var(--fg);font-size:1rem}
+  .creator-directory .creator-map{--map-fill:#292d38;--map-line:#a4aab6;--map-hover:#3d4351;--map-active:#4b576e}
+  .directory-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;background:var(--soft);border:1px solid var(--line);border-radius:1rem;padding:1rem}
   .directory-tools label{display:grid;gap:.45rem;font-weight:700;font-size:.85rem;color:var(--muted)}
   .directory-tools :is(select,input){width:100%;min-width:0;padding:.7rem .8rem;border:1px solid var(--line);border-radius:.55rem;background:var(--bg);color:var(--fg);font:inherit;font-size:1rem}
-  .creator-results-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:1.6rem 0 .5rem}
+  .creator-results-bar{display:grid;gap:.65rem;margin:1.6rem 0 .5rem}
   .creator-results-bar h2{font-size:clamp(1.3rem,4vw,1.8rem)}
   .view-switch{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:.65rem;padding:.2rem}
   .view-switch button{min-width:3.6rem;padding:.45rem .6rem;border:0;border-radius:.45rem;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
@@ -191,7 +369,8 @@ for (const region of mapRegions) {
   .creator-region:focus{outline:none}
   .creator-region:focus-visible text{text-decoration:underline}
   .creator-outline{fill:none;stroke:var(--map-line);stroke-width:1.5;stroke-linejoin:round;pointer-events:none}
-  #creator-count{margin:.25rem 0 0}
+  #creator-heading{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #creator-count{margin:.25rem 0 0;color:var(--fg);font-weight:800}
   .creator-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.85rem;padding:1rem .5rem;color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
   .creator-card:hover{background:var(--soft)}
   .avatar{display:grid;place-items:center;width:3.5rem;height:3.5rem;overflow:hidden;border-radius:50%;border:2px solid var(--creator-accent,var(--link));background:var(--r1);font-weight:800}

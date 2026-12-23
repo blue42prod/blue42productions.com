@@ -5,21 +5,22 @@ import { db } from "../../db/index.js";
 import { subscribers } from "../../db/schema.js";
 import { json, cleanTopics, randomToken, getAdmin } from "../lib/notify-shared.js";
 
-const view = (s: typeof subscribers.$inferSelect, isAdmin: boolean) => ({
-  email: s.email, name: s.name, emailOn: s.emailOn, topics: s.topics, isAdmin,
+const view = (s: typeof subscribers.$inferSelect, isAdmin: boolean, canEditCreator: boolean) => ({
+  email: s.email, name: s.name, emailOn: s.emailOn, topics: s.topics, isAdmin, canEditCreator,
 });
 
 export default async (req: Request) => {
   const user = await getUser();
   if (!user || !user.email) return json({ error: "Please log in." }, 401);
   const isAdmin = !!(await getAdmin());
+  const canEditCreator = !!user.roles?.some((role) => role === "admin" || role.startsWith("creator:"));
   const [existing] = await db.select().from(subscribers).where(eq(subscribers.userId, user.id));
 
   if (req.method === "GET") {
     if (existing) {
       // Keep the email in sync with the account's (confirmed) login email.
       if (existing.email !== user.email) await db.update(subscribers).set({ email: user.email }).where(eq(subscribers.userId, user.id));
-      return json(view({ ...existing, email: user.email }, isAdmin));
+      return json(view({ ...existing, email: user.email }, isAdmin, canEditCreator));
     }
     // First visit after signup: create the row from the choices saved at signup.
     const m = (user.userMetadata || {}) as Record<string, unknown>;
@@ -30,7 +31,7 @@ export default async (req: Request) => {
       topics: Array.isArray(m.topics) ? topics : undefined, unsubToken: randomToken(),
     }).onConflictDoNothing().returning();
     const [s] = row ? [row] : await db.select().from(subscribers).where(eq(subscribers.userId, user.id));
-    return json(view(s, isAdmin));
+    return json(view(s, isAdmin, canEditCreator));
   }
 
   if (req.method === "PUT") {
@@ -43,7 +44,7 @@ export default async (req: Request) => {
     const [s] = existing
       ? await db.update(subscribers).set(values).where(eq(subscribers.userId, user.id)).returning()
       : await db.insert(subscribers).values({ userId: user.id, unsubToken: randomToken(), ...values }).returning();
-    return json(view(s, isAdmin));
+    return json(view(s, isAdmin, canEditCreator));
   }
 
   if (req.method === "DELETE") {

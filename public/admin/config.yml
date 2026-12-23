@@ -52,12 +52,25 @@ collections:
         options: [{label: North Louisiana, value: north}, {label: Central, value: central}, {label: Southwest, value: southwest}, {label: Acadiana, value: acadiana}, {label: Baton Rouge Area, value: baton-rouge}, {label: Northshore, value: northshore}, {label: Greater New Orleans, value: new-orleans}]
       - {label: Specialties, name: specialties, widget: list, default: ["Game action"]}
       - {label: Rates, name: rates, widget: string, required: false}
+      - {label: Starting price (USD), name: startingPrice, widget: number, value_type: float, min: 0, required: false}
+      - label: Weekly availability
+        name: availability
+        widget: select
+        multiple: true
+        required: false
+        hint: "Choose the days you normally take bookings. Weeknight is a separate option."
+        options: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, Weeknight]
       - {label: Business email, name: email, widget: string, required: false}
-      - {label: Business phone, name: phone, widget: string, required: false}
+      - {label: Public call number, name: phone, widget: string, required: false}
+      - {label: Public text number, name: textPhone, widget: string, required: false, hint: "Leave blank to use your call number."}
+      - {label: Hide text contact, name: hideText, widget: boolean, required: false, default: false}
       - {label: Website or Instagram link, name: link, widget: string, required: false}
       - {label: Short bio, name: bio, widget: text, required: false}
       - {label: Photo of the creator, name: image, widget: image, required: false}
       - {label: Home city, name: city, widget: string, required: false}
+      - {label: City center latitude, name: latitude, widget: number, value_type: float, min: -90, max: 90, required: false, hint: "Use the public city center. Set both coordinates to appear in mileage searches."}
+      - {label: City center longitude, name: longitude, widget: number, value_type: float, min: -180, max: 180, required: false}
+      - {label: Travel radius (miles), name: travelRadius, widget: number, value_type: int, min: 0, required: false}
       - {label: Profile headline, name: headline, widget: string, required: false}
       - {label: Profile cover image, name: cover, widget: image, required: false}
       - {label: Profile accent color, name: accent, widget: color, required: false}
@@ -73,7 +86,8 @@ collections:
         fields:
           - {label: Link label, name: label, widget: string}
           - {label: URL, name: url, widget: string}
-      - label: Profile portfolio
+      - label: Showcase photos
+        hint: "Upload and reorder photos here. Enable permission on each photo to display it publicly."
         name: portfolio
         widget: list
         required: false
