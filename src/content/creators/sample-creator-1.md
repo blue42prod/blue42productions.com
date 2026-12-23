@@ -13,6 +13,7 @@ availability:
   - Weeknight
 email: sawyerbmedia@gmail.com
 phone: 318-771-2514
+textPhone: 318-771-2514
 link: https://www.instagram.com/sawyerb.media?srtk=MWR4bW1iN3lscGowZg==
 bio: I'm Sawyer Beggs, a NWLA photographer and videographer. I have a strong
   passion for capturing the best athletes and schools in my area.
