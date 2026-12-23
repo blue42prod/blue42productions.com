@@ -10,14 +10,7 @@ specialties:
   - Team media days
 rates: ""
 availability:
-  - Monday
-  - Wednesday
-  - Thursday
   - Weeknight
-  - Saturday
-  - Friday
-  - Sunday
-  - Tuesday
 email: bentannehill24@gmail.com
 phone: "2254805586"
 textPhone: "2254805586"
