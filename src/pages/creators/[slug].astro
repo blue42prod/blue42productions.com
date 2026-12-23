@@ -97,9 +97,9 @@ const portfolio = (person.portfolio || []).filter((photo) => photo.image && phot
 </Base>
 
 <style>
-  .creator-page{background:#101112;color:#f7f8fa;--line:#36383b;--muted:#afb3ba;--link:#72dfec;--r1:#242628}
+  .creator-page{background:var(--bg);color:var(--fg)}
   .profile{max-width:52rem;margin:auto;overflow-wrap:anywhere}
-  .profile-header{text-align:center;margin-top:1.25rem;padding:1.5rem 1rem;overflow:hidden}
+  .profile-header{position:relative;top:auto;z-index:auto;background:var(--soft);backdrop-filter:none;border:1px solid var(--line);border-radius:1rem;text-align:center;margin-top:1.25rem;padding:1.5rem 1rem;overflow:hidden}
   .cover{display:block;width:calc(100% + 2rem);max-width:none;aspect-ratio:4/1;min-height:8rem;object-fit:cover;margin:-1.5rem -1rem 0}
   .portrait{position:relative;display:grid;place-items:center;margin:0 auto .85rem;width:clamp(6.25rem,26vw,9rem);height:clamp(6.25rem,26vw,9rem);border:3px solid var(--creator-accent,var(--link));border-radius:50%;overflow:hidden;background:var(--r1);font-size:2rem;font-weight:800}
   .has-cover .portrait{margin-top:-2rem}
@@ -113,6 +113,7 @@ const portfolio = (person.portfolio || []).filter((photo) => photo.image && phot
   .profile-actions svg{fill:none;stroke:var(--creator-accent,var(--link));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .profile-actions a:hover{background:var(--r1);text-decoration:underline}
   .profile-details,.portfolio{margin-top:1.5rem}
+  .profile-details a{color:var(--link)}
   .photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;margin-top:.65rem}
   .photo-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 </style>
