@@ -136,6 +136,7 @@ import { creatorNumber, milesBetween } from '../lib/creator-profile.js';
 type Point = { lat: number; lon: number };
 let origin: Point | undefined;
 let locationRequest = 0;
+let deviceDeadline: number | undefined;
 let radius = Infinity;
 let day = 'Any day';
 let sort = 'nearest';
@@ -149,7 +150,9 @@ const budget = document.querySelector<HTMLInputElement>('#creator-budget')!;
 
 function setOrigin(point: Point, label: string) {
   origin = point;
-  locationStatus.textContent = `Searching near ${label}.`;
+  locationStatus.textContent = hasDistances
+    ? `Searching near ${label}.`
+    : `Location set to ${label}. Mileage filters are unavailable until creators add their base towns.`;
   update();
 }
 
@@ -158,6 +161,7 @@ near.addEventListener('submit', async (event) => {
   const query = city.value.trim();
   if (!query) return;
   const request = ++locationRequest;
+  window.clearTimeout(deviceDeadline);
   geolocate.disabled = false;
   locationTab.hidden = true;
   locationStatus.textContent = 'Finding that location…';
@@ -184,30 +188,52 @@ geolocate.addEventListener('click', () => {
   const request = ++locationRequest;
   const embedded = window.self !== window.top;
   locationTab.hidden = true;
+  const policy = (document as Document & {
+    permissionsPolicy?: { allowsFeature(feature: string): boolean };
+    featurePolicy?: { allowsFeature(feature: string): boolean };
+  });
+  const locationAllowed = (policy.permissionsPolicy ?? policy.featurePolicy)?.allowsFeature('geolocation');
+  const showTabFallback = () => {
+    locationStatus.textContent = 'Location access is blocked in this preview. Open the directory in its own tab or enter a city or ZIP code.';
+    locationTab.hidden = false;
+  };
+  if (embedded && (locationAllowed === false || !window.isSecureContext || !navigator.geolocation)) {
+    showTabFallback();
+    return;
+  }
   if (!window.isSecureContext || !navigator.geolocation) {
-    locationStatus.textContent = 'Device location requires a secure browser tab. Enter a city and state or ZIP code.';
-    locationTab.hidden = !embedded;
+    locationStatus.textContent = 'Device location is unavailable in this browser. Enter a city and state or ZIP code.';
     return;
   }
   geolocate.disabled = true;
   locationStatus.textContent = 'Getting your location…';
-  navigator.geolocation.getCurrentPosition(({ coords }) => {
-    if (request !== locationRequest) return;
+
+  function finish() {
+    if (request !== locationRequest) return false;
+    window.clearTimeout(deviceDeadline);
+    locationRequest++;
     geolocate.disabled = false;
-    city.value = '';
-    setOrigin({ lat: coords.latitude, lon: coords.longitude }, 'your location');
-  }, (error) => {
-    if (request !== locationRequest) return;
-    geolocate.disabled = false;
-    if (error.code === 1 && embedded) {
-      locationStatus.textContent = 'Location access is blocked here. Open the directory in its own tab or enter a city or ZIP code.';
-      locationTab.hidden = false;
+    return true;
+  }
+
+  function showLocationError(code: number) {
+    if (!finish()) return;
+    if (code === 1 && embedded) {
+      showTabFallback();
       return;
     }
-    const reason = error.code === 1 ? 'Allow location access in your browser settings and try again.'
-      : error.code === 3 ? 'The location request timed out.' : 'Your device could not determine its location.';
+    const reason = code === 1 ? 'Allow location access in your browser settings and try again.'
+      : code === 3 ? 'The location request timed out. Try again.' : 'Your device could not determine its location.';
     locationStatus.textContent = reason + ' You can also enter a city and state or ZIP code.';
-  }, { timeout: 20000, maximumAge: 60000 });
+  }
+
+  // The browser's timeout can exclude time spent waiting for permission.
+  deviceDeadline = window.setTimeout(() => showLocationError(3), 25000);
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    if (!finish()) return;
+    city.value = '';
+    setOrigin({ lat: coords.latitude, lon: coords.longitude }, 'your location');
+  }, (error) => showLocationError(error.code), { timeout: 20000, maximumAge: 60000 });
 });
 
 function bindSegments(attribute: string, select: (value: string) => void) {
@@ -238,8 +264,8 @@ const cards = [...creatorList.querySelectorAll<HTMLElement>('.creator-row')].map
   days: element.dataset.days?.split(',') || [],
   distanceLabel: element.querySelector<HTMLElement>('.distance')!,
   distance: Infinity,
-
 }));
+const hasDistances = cards.some(({ lat, lon }) => lat !== undefined && lon !== undefined);
 const schoolHeading = document.querySelector<HTMLElement>('#creator-schools-heading')!;
 const schoolStatus = document.querySelector<HTMLElement>('#creator-schools-status')!;
 const schoolList = document.querySelector<HTMLUListElement>('.creator-school-list')!;
@@ -273,7 +299,7 @@ function update() {
     card.distanceLabel.textContent = Number.isFinite(card.distance) ? ` · ${Math.round(card.distance)} mi` : '';
     const matchesArea = regionId === 'all' || card.regions.includes(regionId);
     const visible = matchesArea
-      && (radius === Infinity || !origin || card.distance <= radius)
+      && (radius === Infinity || !origin || !hasDistances || card.distance <= radius)
       && (day === 'Any day' || card.days.includes('*') || card.days.includes(day))
       && (maxPrice === undefined || (card.price ?? Infinity) <= maxPrice)
       && terms.every((term) => card.element.dataset.search!.includes(term));
