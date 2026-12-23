@@ -57,6 +57,31 @@ collections:
       - {label: Website or Instagram link, name: link, widget: string, required: false}
       - {label: Short bio, name: bio, widget: text, required: false}
       - {label: Photo of the creator, name: image, widget: image, required: false}
+      - {label: Home city, name: city, widget: string, required: false}
+      - {label: Profile headline, name: headline, widget: string, required: false}
+      - {label: Profile cover image, name: cover, widget: image, required: false}
+      - {label: Profile accent color, name: accent, widget: color, required: false}
+      - {label: Website URL, name: website, widget: string, required: false}
+      - {label: Instagram URL, name: instagram, widget: string, required: false}
+      - {label: Booking URL, name: bookingUrl, widget: string, required: false}
+      - {label: Payment URL, name: paymentUrl, widget: string, required: false}
+      - label: Additional links
+        name: links
+        widget: list
+        required: false
+        summary: "{{fields.label}}"
+        fields:
+          - {label: Link label, name: label, widget: string}
+          - {label: URL, name: url, widget: string}
+      - label: Profile portfolio
+        name: portfolio
+        widget: list
+        required: false
+        summary: "{{fields.alt}}"
+        fields:
+          - {label: Image, name: image, widget: image}
+          - {label: Photo description (alt text), name: alt, widget: string}
+          - {label: Permission on file, name: permission, widget: boolean, default: false}
 
   - name: galleries
     label: Photo galleries (one per game)
